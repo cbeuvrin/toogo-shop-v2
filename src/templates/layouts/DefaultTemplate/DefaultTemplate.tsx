@@ -136,6 +136,16 @@ export const DefaultTemplate = (props: any) => {
 
     // Modal handlers
     const openProductModalLocal = (product: any) => {
+        // Como las otras 9 plantillas: usar el ProductDetailModal compartido de
+        // Tienda.tsx (descripción, precio, características, WhatsApp). Se le pasa
+        // el producto original del RPC, no el formateado, para no perder campos
+        // como cta_label o pricing_mode. El diálogo local de abajo queda solo
+        // como respaldo si alguien renderiza esta plantilla sin onProductClick.
+        if (props.onProductClick) {
+            const raw = products?.find((p: any) => p.id === product.id);
+            props.onProductClick(raw || product);
+            return;
+        }
         setSelectedProduct(product);
         setProductModalOpen(true);
         setSelectedVariation(null);
