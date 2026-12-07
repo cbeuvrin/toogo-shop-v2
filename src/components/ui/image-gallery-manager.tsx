@@ -24,6 +24,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/utils/compressImage";
 import { useToast } from "@/hooks/use-toast";
 
 interface ImageGalleryManagerProps {
@@ -144,13 +145,15 @@ export const ImageGalleryManager = ({
 
   const uploadFileToStorage = async (file: File): Promise<string | null> => {
     try {
+      file = await compressImage(file);
       const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
       const fileName = `${tenantId || 'unknown'}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      
+
+      // Caché de 1 año: cada subida usa un nombre nuevo, el archivo nunca cambia.
       const { data, error } = await supabase.storage
         .from('product-images')
         .upload(fileName, file, {
-          cacheControl: '3600',
+          cacheControl: '31536000',
           upsert: false
         });
 

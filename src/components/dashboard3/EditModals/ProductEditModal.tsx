@@ -22,6 +22,7 @@ import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { getProductAspectRatio, getProductAspectLabel } from "@/lib/productAspect";
 import { ImageCropperModal } from "@/components/ui/ImageCropperModal";
 import { fileToDataUrl } from "@/utils/cropImage";
+import { compressImage } from "@/utils/compressImage";
 import { Switch } from "@/components/ui/switch";
 interface ProductData {
   name: string;
@@ -129,16 +130,20 @@ export const ProductEditModal = ({
     }
 
     try {
+      file = await compressImage(file);
+      console.log('🚀 [ProductEditModal] Tras comprimir:', file.name, 'Tamaño:', file.size);
+
       const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
       const fileName = `${tenantId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
       console.log('🚀 [ProductEditModal] fileName generado:', fileName);
       console.log('🚀 [ProductEditModal] Subiendo a bucket: product-images');
 
+      // Caché de 1 año: cada subida usa un nombre nuevo, el archivo nunca cambia.
       const { data, error } = await supabase.storage
         .from('product-images')
         .upload(fileName, file, {
-          cacheControl: '3600',
+          cacheControl: '31536000',
           upsert: false
         });
 

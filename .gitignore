@@ -35,3 +35,6 @@ scripts/*
 !scripts/build-landing-html.mjs
 !scripts/capture-landing-snippet.mjs
 !scripts/landing-root-snippet.html
+
+# Respaldos de scripts/optimize-product-images.mjs
+image-backups/
