@@ -232,7 +232,13 @@ serve(async (req) => {
       .from('order_items')
       .insert(orderItems);
 
-    if (itemsError) throw new Error(`Order items error: ${itemsError.message}`);
+    if (itemsError) {
+      // Sin esto el pedido quedaba guardado sin productos: el comprador veía un
+      // error, lo reintentaba y la tienda acumulaba pedidos vacíos.
+      const { error: cleanupError } = await supabaseClient.from('orders').delete().eq('id', order.id);
+      if (cleanupError) logStep("Could not remove order without items", { order_id: order.id, error: cleanupError.message });
+      throw new Error(`Order items error: ${itemsError.message}`);
+    }
     logStep("Order items created", { count: orderItems.length });
 
     // Register coupon usage if a coupon was applied
