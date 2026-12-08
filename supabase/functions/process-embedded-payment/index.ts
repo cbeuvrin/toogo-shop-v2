@@ -34,6 +34,13 @@ interface EmbeddedPaymentRequest {
 // Utility function to round to 2 decimal places
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
+// Sitio público del dashboard (no SUPABASE_URL, que no sirve rutas de la app).
+const SITE_URL = 'https://www.toogo.store';
+
+// Meses por ciclo de cobro y su nombre visible.
+const PERIOD_MONTHS: Record<string, number> = { monthly: 1, semi_annual: 6, annual: 12 };
+const PLAN_LABEL: Record<string, string> = { monthly: 'Mensual', semi_annual: 'Semestral', annual: 'Anual' };
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -68,19 +75,48 @@ serve(async (req) => {
       throw new Error('MercadoPago credentials not configured');
     }
 
-    // Get domain and plan pricing
-    const domainResponse = await supabase.functions.invoke('openprovider-domains', {
-      body: {
-        action: 'check-availability',
-        domain: requestData.domain
-      }
-    });
+    const tenantIdForUpgrade: string | undefined = (requestData as any).tenantId;
 
-    if (domainResponse.error || !domainResponse.data?.available) {
-      throw new Error('Domain not available or error checking availability');
+    // Verificar PROPIEDAD antes de cobrar: el usuario autenticado debe ser el dueño
+    // del tenant. Sin esto, un usuario podía pasar el tenantId de OTRA tienda y
+    // secuestrarle el dominio/plan. Antes se revisaba después de cobrar, así que
+    // el 403 llegaba con la tarjeta ya cargada.
+    if (tenantIdForUpgrade) {
+      const { data: ownerRow, error: ownerErr } = await supabase
+        .from('tenants')
+        .select('owner_user_id')
+        .eq('id', tenantIdForUpgrade)
+        .single();
+      if (ownerErr || !ownerRow || ownerRow.owner_user_id !== user.id) {
+        console.warn(`[UPGRADE] Ownership check failed: user ${user.id} is not owner of tenant ${tenantIdForUpgrade}`);
+        return new Response(JSON.stringify({ error: 'forbidden: not tenant owner', success: false }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
     }
 
-    const domainPriceMXN = domainResponse.data.price_mxn || 222;
+    // "Mantener mi subdominio" = comprar solo el plan. No hay dominio que consultar
+    // ni cobrar. Antes se consultaba igual: con `mitienda.toogo.store` OpenProvider
+    // toma el TLD `.store` y revisa `mitienda.store`, un dominio ajeno. Si estaba
+    // registrado la compra fallaba; si estaba libre se cobraba su precio encima del
+    // plan (la pantalla mostraba dominio $0) y se intentaba registrarlo.
+    const keepSubdomain = requestData.domainOption === 'keep';
+
+    let domainPriceMXN = 0;
+    if (!keepSubdomain) {
+      const domainResponse = await supabase.functions.invoke('openprovider-domains', {
+        body: {
+          action: 'check-availability',
+          domain: requestData.domain
+        }
+      });
+
+      if (domainResponse.error || !domainResponse.data?.available) {
+        throw new Error('Domain not available or error checking availability');
+      }
+
+      domainPriceMXN = domainResponse.data.price_mxn || 222;
+    }
 
     // Get plan pricing
     const { data: pricingData, error: pricingError } = await supabase
@@ -166,6 +202,115 @@ serve(async (req) => {
       paymentPayload.issuer_id = requestData.paymentData.issuer_id;
     }
 
+    // ── Cobro recurrente real (suscripción de Mercado Pago) ──────────────────
+    //
+    // Solo para el plan solo (subdominio), sin cupón, desde una tienda existente.
+    // Con cupón el descuento es del primer periodo y con dominio hay un cobro que
+    // no se repite; esos siguen con el cobro único de abajo.
+    //
+    // El token de la tarjeta es de un solo uso, así que no se cobra aparte: MP crea
+    // la suscripción con la tarjeta y hace el primer cobro él mismo, minutos
+    // después, y avisa por el webhook (que avanza next_billing_date).
+    const useSubscription = keepSubdomain
+      && finalDiscount === 0
+      && !!tenantIdForUpgrade
+      && !!requestData.paymentData?.token;
+
+    let paymentResult: any = null;
+    let preapprovalId: string | null = null;
+
+    if (useSubscription) {
+      // No abrir una segunda suscripción: le cobraría dos veces cada mes.
+      const { data: existingSub } = await supabase
+        .from('subscriptions')
+        .select('mercadopago_subscription_id, status')
+        .eq('tenant_id', tenantIdForUpgrade)
+        .maybeSingle();
+      if (existingSub?.mercadopago_subscription_id && existingSub.status === 'active') {
+        return new Response(JSON.stringify({
+          error: 'Esta tienda ya tiene un cobro automático activo.',
+          success: false,
+        }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+
+      const months = PERIOD_MONTHS[requestData.planType] ?? 1;
+      const preapprovalBody = {
+        reason: `Toogo Plan Basic ${PLAN_LABEL[requestData.planType] ?? 'Mensual'}`,
+        external_reference: `plan_${tenantIdForUpgrade}`,
+        payer_email: requestData.paymentData.payer?.email || user.email,
+        card_token_id: requestData.paymentData.token,
+        auto_recurring: {
+          frequency: months,
+          frequency_type: 'months',
+          transaction_amount: Number(basicPlanPriceMXN.toFixed(2)),
+          currency_id: 'MXN',
+        },
+        back_url: `${SITE_URL}/dashboard?tab=mi-plan`,
+        notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/mercadopago-webhook`,
+        status: 'authorized',
+      };
+
+      console.log('[subscription] Creando suscripción en MP:', {
+        tenant: tenantIdForUpgrade, planType: requestData.planType, amount: preapprovalBody.auto_recurring.transaction_amount,
+      });
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      let resp: Response;
+      let mpBody: any = null;
+      try {
+        resp = await fetch('https://api.mercadopago.com/preapproval', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${mercadopagoToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(preapprovalBody),
+          signal: controller.signal,
+        });
+        mpBody = await resp.json().catch(() => null);
+      } catch (err) {
+        // Timeout o red caída: no sabemos si MP alcanzó a crearla. Cobrar aparte
+        // podría cobrar dos veces, así que se para aquí. Si MP sí la creó, el
+        // webhook la reconoce por external_reference y activa el plan solo.
+        clearTimeout(timer);
+        console.error('[subscription] Sin respuesta de MP al crear la suscripción:', err);
+        return new Response(JSON.stringify({
+          error: 'No pudimos confirmar el pago con Mercado Pago. No lo intentes de nuevo todavía: revisa tu plan en unos minutos.',
+          success: false,
+        }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      clearTimeout(timer);
+
+      if (resp.ok && mpBody?.id && mpBody?.status === 'authorized') {
+        preapprovalId = String(mpBody.id);
+        paymentResult = { id: preapprovalId, status: 'approved', billing_mode: 'subscription', preapproval_status: mpBody.status };
+        console.log('✅ [subscription] Suscripción autorizada:', preapprovalId);
+      } else if (resp.ok && mpBody?.id) {
+        // Se creó pero no quedó autorizada: se cancela para que no cobre después
+        // sin que lo sepamos, y se intenta el cobro único de abajo.
+        console.error('[subscription] Suscripción creada sin autorizar, se cancela:', { id: mpBody.id, status: mpBody.status });
+        try {
+          await fetch(`https://api.mercadopago.com/preapproval/${mpBody.id}`, {
+            method: 'PUT',
+            headers: { Authorization: `Bearer ${mercadopagoToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'cancelled' }),
+          });
+        } catch (err) {
+          console.error('[subscription] No se pudo cancelar la suscripción sin autorizar:', err);
+        }
+      } else if (resp.status >= 400 && resp.status < 500) {
+        // MP la rechazó explícitamente, así que no existe: cobro único como antes.
+        console.error('[subscription] MP rechazó la suscripción, se usa el cobro único:', { status: resp.status, body: mpBody });
+      } else {
+        // 5xx: igual de ambiguo que un timeout. No se cobra aparte.
+        console.error('[subscription] Error de MP al crear la suscripción:', { status: resp.status, body: mpBody });
+        return new Response(JSON.stringify({
+          error: 'Mercado Pago no respondió bien. No lo intentes de nuevo todavía: revisa tu plan en unos minutos.',
+          success: false,
+        }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
+
+    // ── Cobro único (con dominio, con cupón, o si MP rechazó la suscripción) ──
+    if (!paymentResult) {
     console.log('Creating MercadoPago payment:', paymentPayload);
 
     // Create MercadoPago payment using SDK
@@ -175,7 +320,6 @@ serve(async (req) => {
     });
     const paymentClient = new Payment(client);
 
-    let paymentResult;
     try {
       paymentResult = await paymentClient.create({
         body: {
@@ -221,6 +365,7 @@ serve(async (req) => {
         throw error;
       }
     }
+    } // fin cobro único
 
     // If payment is approved, create the tenant and domain
     if (paymentResult.status === 'approved') {
@@ -231,33 +376,22 @@ serve(async (req) => {
 
       if (tenantId) {
         console.log(`[UPGRADE] Updating existing tenant: ${tenantId}`);
+        // (La propiedad del tenant ya se verificó antes de cobrar.)
 
-        // Verificar PROPIEDAD: el usuario autenticado debe ser el dueño del tenant.
-        // Sin esto, un usuario podía pasar el tenantId de OTRA tienda y secuestrarle
-        // el dominio/plan tras pagar con su propia tarjeta.
-        const { data: ownerRow, error: ownerErr } = await supabase
-          .from('tenants')
-          .select('owner_user_id')
-          .eq('id', tenantId)
-          .single();
-        if (ownerErr || !ownerRow || ownerRow.owner_user_id !== user.id) {
-          console.warn(`[UPGRADE] Ownership check failed: user ${user.id} is not owner of tenant ${tenantId}`);
-          return new Response(JSON.stringify({ error: 'forbidden: not tenant owner' }), {
-            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+        // Plan solo (subdominio): solo cambia el plan; los hosts se quedan como están.
+        const tenantUpdate: Record<string, unknown> = { plan: 'basic' };
+        if (!keepSubdomain) {
+          tenantUpdate.primary_host = requestData.domain; // Set new domain as primary
+          // Append new domain to extra_hosts, keeping original domain
+          if (requestData.tenantName) {
+            tenantUpdate.extra_hosts = [`${requestData.tenantName}.toogo.store`, requestData.domain];
+          }
         }
 
         // Update existing tenant (Upgrade Plan + Add Domain)
         const { data: updatedTenant, error: updateError } = await supabase
           .from('tenants')
-          .update({
-            plan: 'basic', // Upgrade to basic
-            primary_host: requestData.domain, // Set new domain as primary
-            // Append new domain to extra_hosts if not present, keeping original domain
-            extra_hosts: requestData.tenantName
-              ? [`${requestData.tenantName}.toogo.store`, requestData.domain] // Ensure both are present
-              : undefined
-          })
+          .update(tenantUpdate)
           .eq('id', tenantId)
           .select()
           .single();
@@ -444,7 +578,7 @@ serve(async (req) => {
         .insert({
           tenant_id: newTenant.id,
           user_id: user.id,
-          order_type: 'combined',
+          order_type: keepSubdomain ? 'subscription' : 'combined',
           total_mxn: totalPriceMXN,
           total_usd: totalPriceMXN / 20, // Approximate USD conversion
           payment_provider: 'mercadopago',
@@ -455,6 +589,9 @@ serve(async (req) => {
             domain: requestData.domain,
             plan_type: requestData.planType,
             payment_type: 'combined_purchase',
+            // 'subscription' = MP cobra solo cada periodo; payment_ref es el preapproval.
+            billing_mode: preapprovalId ? 'subscription' : 'one_time',
+            preapproval_id: preapprovalId,
             coupon_code: requestData.couponCode || null,
             discount_applied: finalDiscount,
             domain_price: domainPriceMXN,
@@ -492,9 +629,7 @@ serve(async (req) => {
       }
 
       // Create/update subscription record so billing info is available in dashboard
-      const monthsToAdd = requestData.planType === 'annual' ? 12
-        : requestData.planType === 'semi_annual' ? 6
-          : 1;
+      const monthsToAdd = PERIOD_MONTHS[requestData.planType] ?? 1;
       const nextBillingDate = new Date();
       nextBillingDate.setMonth(nextBillingDate.getMonth() + monthsToAdd);
 
@@ -505,11 +640,27 @@ serve(async (req) => {
           status: 'active',
           next_billing_date: nextBillingDate.toISOString(),
           amount_mxn: planAfterDiscount,
+          // El periodo tiene que quedar guardado, no deducirse del monto: un cupón
+          // baja amount_mxn y cualquier heurístico por precio lee mal el ciclo.
+          billing_period: requestData.planType,
+          // Solo se escribe cuando hay suscripción nueva. Si se mandara null en una
+          // compra de dominio, una suscripción que ya cobra quedaría huérfana: MP
+          // seguiría cobrando y el cron bajaría la tienda a free por "vencida".
+          ...(preapprovalId ? {
+            mercadopago_subscription_id: preapprovalId,
+            failed_payment_attempts: 0,
+            last_payment_failure_at: null,
+          } : {}),
           updated_at: new Date().toISOString()
         }, { onConflict: 'tenant_id' });
 
       if (subscriptionError) {
-        console.error('Error creating subscription record (non-critical):', subscriptionError);
+        // Con suscripción de MP esto sí es grave: sin la fila, el webhook no sabe
+        // a qué tienda pertenecen los cobros. Lo rescata el webhook por
+        // external_reference, pero tiene que quedar a la vista en los logs.
+        console.error(preapprovalId
+          ? `❌ [subscription] No se guardó la fila de la suscripción ${preapprovalId}:`
+          : 'Error creating subscription record (non-critical):', subscriptionError);
       } else {
         console.log('✅ Subscription record created/updated for tenant:', newTenant.id);
       }
@@ -527,11 +678,11 @@ serve(async (req) => {
           description: domainPriceMXN === 0 ? 'Dominio incluido gratis' : 'Registro de dominio por 1 año'
         },
         plan: {
-          name: requestData.planType === 'annual' ? 'Plan Básico Anual' : 'Plan Básico Mensual',
+          name: `Plan Básico ${PLAN_LABEL[requestData.planType] ?? 'Mensual'}`,
           price: basicPlanPriceMXN,
-          description: requestData.planType === 'annual' ? 'Plan Básico - 12 meses (2 meses gratis)' : 'Plan Básico - 1 mes',
+          description: `Plan Básico - ${PERIOD_MONTHS[requestData.planType] ?? 1} ${(PERIOD_MONTHS[requestData.planType] ?? 1) === 1 ? 'mes' : 'meses'}`,
           billing_cycle: requestData.planType,
-          auto_billing: true
+          auto_billing: !!preapprovalId
         },
         total: {
           price: totalPriceMXN,

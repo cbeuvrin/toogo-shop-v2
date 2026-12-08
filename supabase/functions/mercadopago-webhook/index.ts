@@ -8,6 +8,53 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-signature, x-request-id, x-id',
 };
 
+// Meses que dura cada ciclo de cobro.
+const PERIOD_MONTHS: Record<string, number> = {
+  monthly: 1,
+  semi_annual: 6,
+  annual: 12,
+};
+
+// Cuántos meses hay que avanzar next_billing_date para una suscripción.
+//
+// Antes esto se deducía del monto con `amount_mxn >= 3000`, y estaba mal por dos
+// razones: el semestral cuesta $1710 y caía del lado "mensual" (se cobraba cada
+// 6 meses y se acreditaba 1), y cualquier cupón baja el monto, así que un anual
+// con descuento también se leía como mensual. El periodo es un dato del plan,
+// no algo que se pueda inferir del precio: vive en subscriptions.billing_period.
+//
+// El fallback por monto queda solo para las filas viejas que se crearon sin la
+// columna, y es tolerante: compara contra los precios de lista conocidos.
+function monthsToAdvance(sub: { billing_period?: string | null; amount_mxn?: number | null }): number {
+  const period = sub.billing_period;
+  if (period && PERIOD_MONTHS[period]) return PERIOD_MONTHS[period];
+
+  const amount = Number(sub.amount_mxn || 0);
+  if (amount >= 2500) return 12;  // anual de lista: 3120
+  if (amount >= 1200) return 6;   // semestral de lista: 1710
+  return 1;
+}
+
+// Próxima fecha de cobro después de un cobro exitoso.
+//
+// Se calcula desde el día del cobro, no sumando un periodo a la fecha guardada,
+// por dos razones:
+//   1. MP avisa el mismo cobro recurrente dos veces (`subscription_authorized_payment`
+//      y `payment`). Sumando sobre lo guardado, cada aviso regalaba un periodo extra.
+//   2. Al crear la suscripción ya guardamos "hoy + periodo". Cuando llega el primer
+//      cobro, sumar otra vez lo llevaba a "hoy + 2 periodos".
+// Nunca retrocede: si lo guardado ya va más adelante, se respeta.
+function nextBillingAfterCharge(
+  sub: { billing_period?: string | null; amount_mxn?: number | null; next_billing_date?: string | null },
+  chargedAt: string | null | undefined,
+): string {
+  const base = chargedAt ? new Date(chargedAt) : new Date();
+  const next = isNaN(base.getTime()) ? new Date() : base;
+  next.setMonth(next.getMonth() + monthsToAdvance(sub));
+  const stored = sub.next_billing_date ? new Date(sub.next_billing_date) : null;
+  return (stored && !isNaN(stored.getTime()) && stored > next ? stored : next).toISOString();
+}
+
 // SECURITY: Verify MercadoPago webhook signature using official manifest format
 async function verifyWebhookSignature(
   body: any,
@@ -242,6 +289,44 @@ serve(async (req) => {
           });
         }
 
+        // Suscripción de plan creada por process-embedded-payment cuya fila no
+        // existe todavía: la función no alcanzó a guardarla (timeout con MP) o este
+        // aviso llegó antes que la fila. La tienda viene en external_reference, que
+        // sale de la API de MP consultada con nuestro token, no del cuerpo del webhook.
+        const extRef = String((preapproval as any).external_reference || '');
+        if (extRef.startsWith('plan_') && preapproval.status === 'authorized') {
+          const planTenantId = extRef.slice('plan_'.length);
+          const freq = Number((preapproval as any).auto_recurring?.frequency) || 1;
+          const period = freq >= 12 ? 'annual' : freq >= 6 ? 'semi_annual' : 'monthly';
+          const nextBilling = new Date();
+          nextBilling.setMonth(nextBilling.getMonth() + (PERIOD_MONTHS[period] ?? 1));
+
+          const { error: recoverErr } = await supabase
+            .from('subscriptions')
+            .upsert({
+              tenant_id: planTenantId,
+              status: 'active',
+              mercadopago_subscription_id: preapprovalId,
+              amount_mxn: Number((preapproval as any).auto_recurring?.transaction_amount) || 0,
+              billing_period: period,
+              next_billing_date: nextBilling.toISOString(),
+              failed_payment_attempts: 0,
+              last_payment_failure_at: null,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'tenant_id' });
+
+          if (recoverErr) {
+            console.error('❌ No se pudo registrar la suscripción de plan huérfana:', { preapprovalId, planTenantId, recoverErr });
+          } else {
+            await supabase.from('tenants').update({ plan: 'basic' }).eq('id', planTenantId);
+            console.log('✅ Suscripción de plan registrada desde el webhook:', { preapprovalId, planTenantId, period });
+          }
+          return new Response(JSON.stringify({ received: true, action: 'plan_subscription_recovered' }), {
+            headers: { 'Content-Type': 'application/json', ...corsHeaders },
+            status: 200,
+          });
+        }
+
         // No está en subscriptions ni en domain_renewals — preapproval huérfano
         console.warn('Preapproval not found in subscriptions or domain_renewals:', preapprovalId);
         return new Response(JSON.stringify({ received: true }), {
@@ -346,23 +431,20 @@ serve(async (req) => {
         // (2) ¿Es cobro recurrente de suscripción de plan?
         const { data: subscription } = await supabase
           .from('subscriptions')
-          .select('id, amount_mxn, next_billing_date')
+          .select('id, amount_mxn, next_billing_date, billing_period')
           .eq('mercadopago_subscription_id', preapprovalId)
           .maybeSingle();
 
         if (subscription) {
-          const nextBilling = new Date(subscription.next_billing_date);
-          const isAnnual = subscription.amount_mxn >= 3000;
-          if (isAnnual) nextBilling.setFullYear(nextBilling.getFullYear() + 1);
-          else nextBilling.setMonth(nextBilling.getMonth() + 1);
+          const nextBilling = nextBillingAfterCharge(subscription, authPayment?.debit_date || authPayment?.date_created);
           await supabase.from('subscriptions').update({
             status: 'active',
-            next_billing_date: nextBilling.toISOString(),
+            next_billing_date: nextBilling,
             failed_payment_attempts: 0,
             last_payment_failure_at: null,
             updated_at: new Date().toISOString(),
           }).eq('id', subscription.id);
-          console.log('✅ [auth_payment] Suscripción renovada hasta:', nextBilling.toISOString());
+          console.log('✅ [auth_payment] Suscripción renovada hasta:', nextBilling);
         }
       }
 
@@ -515,33 +597,26 @@ serve(async (req) => {
         // Find subscription by preapproval_id
         const { data: subscription, error: subError } = await supabase
           .from('subscriptions')
-          .select('id, tenant_id, amount_mxn, next_billing_date')
+          .select('id, tenant_id, amount_mxn, next_billing_date, billing_period')
           .eq('mercadopago_subscription_id', payment.preapproval_id)
           .single();
 
         if (!subError && subscription) {
           // Update next billing date + reset contador de fallos (cobro recuperado)
-          const nextBilling = new Date(subscription.next_billing_date);
-          const isAnnual = subscription.amount_mxn >= 3000;
-
-          if (isAnnual) {
-            nextBilling.setFullYear(nextBilling.getFullYear() + 1);
-          } else {
-            nextBilling.setMonth(nextBilling.getMonth() + 1);
-          }
+          const nextBilling = nextBillingAfterCharge(subscription, payment.date_approved || payment.date_created);
 
           await supabase
             .from('subscriptions')
             .update({
               status: 'active',
-              next_billing_date: nextBilling.toISOString(),
+              next_billing_date: nextBilling,
               failed_payment_attempts: 0, // reset al recibir cobro exitoso
               last_payment_failure_at: null,
               updated_at: new Date().toISOString()
             })
             .eq('id', subscription.id);
 
-          console.log('✅ Subscription renewed successfully until:', nextBilling.toISOString());
+          console.log('✅ Subscription renewed successfully until:', nextBilling);
         } else {
           // No es suscripción de plan — chequear si es cobro recurrente de renovación de dominio
           const { data: domainRenewal } = await supabase
@@ -689,9 +764,13 @@ serve(async (req) => {
         const { domain, tenantName, autoRenewDomain, userId, planType } = payment.metadata;
 
         // Determine subscription details based on plan type
-        const isAnnual = planType === 'annual';
-        const subscriptionAmount = isAnnual ? 3120 : 299;
-        const monthsToAdd = isAnnual ? 12 : 1;
+        // El semestral existe desde la migración 20251028150842. Este bloque solo
+        // distinguía anual/mensual, así que una compra semestral quedaba registrada
+        // como mensual: $299 en vez de $1710 y 1 mes de vigencia en vez de 6.
+        const billingPeriod = PERIOD_MONTHS[planType] ? planType : 'monthly';
+        const LIST_PRICE_MXN: Record<string, number> = { monthly: 299, semi_annual: 1710, annual: 3120 };
+        const subscriptionAmount = LIST_PRICE_MXN[billingPeriod];
+        const monthsToAdd = PERIOD_MONTHS[billingPeriod];
 
         console.log('Processing approved combined purchase:', {
           domain,
@@ -699,7 +778,7 @@ serve(async (req) => {
           autoRenewDomain,
           userId,
           planType,
-          isAnnual,
+          billingPeriod,
           subscriptionAmount,
           monthsToAdd
         });
@@ -782,7 +861,8 @@ serve(async (req) => {
               tenant_id: newTenant.id,
               status: 'active',
               next_billing_date: nextBillingDate.toISOString(),
-              amount_mxn: subscriptionAmount
+              amount_mxn: subscriptionAmount,
+              billing_period: billingPeriod
             });
 
           // 5. Set up domain auto-renewal if requested
