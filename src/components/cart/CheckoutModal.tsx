@@ -385,14 +385,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       const orderSummary = items.map(item => `${item.quantity}x ${item.title} - $${item.price_mxn} MXN`).join('\n');
       // Use finalTotal from outer scope (it correctly includes coupon discount)
 
+      // whatsapp_message es el texto del botón "preguntar por un producto"
+      // ({product_name}, {sku}, {price}) y casi todas las tiendas lo tienen guardado.
+      // Usarlo aquí mandaba solo el primer producto, sin los datos del comprador y
+      // con {sku} sin reemplazar. Solo se usa si la tienda lo escribió para pedidos.
+      const customTemplate: string = (settings as any).whatsapp_message || '';
+      const orderTemplate = customTemplate.includes('{products_list}') ? customTemplate : '';
+
       // Create message based on context - different for WhatsApp-only vs selected among multiple
       let messageTemplate;
       if (paymentMethods.length === 1 && paymentMethods[0].id === 'whatsapp') {
         // WhatsApp-only scenario - simpler, more natural message
-        messageTemplate = (settings as any).whatsapp_message || `Hola 👋, me interesa realizar esta compra:\n\n` + `*Productos:*\n{products_list}\n\n` + `*Total:* $${finalTotal.toFixed(2)} MXN\n\n` + `*Mis datos:*\n` + `📱 {customer_phone}\n` + `📧 {customer_email}\n` + `👤 {customer_name}\n` + (customerData.address ? `📍 {customer_address}\n` : '') + `\n¿Está disponible y cuáles son las formas de pago?`;
+        const placeLine = [customerData.address ? '{customer_address}' : '', customerData.state ? '{customer_state}' : ''].filter(Boolean).join(', ');
+        messageTemplate = orderTemplate || `Hola 👋, me interesa realizar esta compra:\n\n` + `*Productos:*\n{products_list}\n\n` + (shippingCost > 0 ? `*Envío:* $${shippingCost.toFixed(2)} MXN\n` : '') + `*Total:* $${finalTotal.toFixed(2)} MXN\n\n` + `*Mis datos:*\n` + `📱 {customer_phone}\n` + `📧 {customer_email}\n` + `👤 {customer_name}\n` + (placeLine ? `📍 ${placeLine}\n` : '') + `\n¿Está disponible y cuáles son las formas de pago?`;
       } else {
         // WhatsApp selected among multiple options - more formal order format
-        messageTemplate = (settings as any).whatsapp_message || `🛍️ *Nueva Orden*\n\n` + `*Cliente:* {customer_name}\n` + `*Email:* {customer_email}\n` + `*Teléfono:* {customer_phone}\n` + `*Dirección:* {customer_address}\n` + (customerData.state ? `*Estado:* {customer_state}\n` : '') + `\n*Productos:*\n{products_list}\n\n` + `*Subtotal:* ${cartTotalMxn.toFixed(2)} MXN\n` + (shippingCost > 0 ? `*Envío:* $${shippingCost.toFixed(2)} MXN\n` : `*Envío:* Gratis\n`) + `*Total:* $${finalTotal.toFixed(2)} MXN`;
+        messageTemplate = orderTemplate || `🛍️ *Nueva Orden*\n\n` + `*Cliente:* {customer_name}\n` + `*Email:* {customer_email}\n` + `*Teléfono:* {customer_phone}\n` + `*Dirección:* {customer_address}\n` + (customerData.state ? `*Estado:* {customer_state}\n` : '') + `\n*Productos:*\n{products_list}\n\n` + `*Subtotal:* ${cartTotalMxn.toFixed(2)} MXN\n` + (shippingCost > 0 ? `*Envío:* $${shippingCost.toFixed(2)} MXN\n` : `*Envío:* Gratis\n`) + `*Total:* $${finalTotal.toFixed(2)} MXN`;
       }
 
       // Replace variables in the message template
