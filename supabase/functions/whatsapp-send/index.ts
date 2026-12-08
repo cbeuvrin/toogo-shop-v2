@@ -53,64 +53,80 @@ serve(async (req) => {
     let mediaUrl: string | null = null;
 
     // Determinar tipo de mensaje
-    const actualResponseType = imageUrl ? 'image' : responseType;
+    let actualResponseType = imageUrl ? 'image' : responseType;
 
     if (actualResponseType === 'audio') {
-      // Convertir texto a audio con OpenAI TTS
-      const ttsResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${openaiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          input: message,
-          voice: 'nova',
-          response_format: 'mp3'
-        })
-      });
-
-      if (!ttsResponse.ok) {
-        console.error('TTS conversion failed:', await ttsResponse.text());
-        throw new Error('TTS conversion failed');
-      }
-
-      const audioBlob = await ttsResponse.blob();
-      console.log('🎤 Audio generated, size:', audioBlob.size);
-
-      // Subir audio a Supabase Storage (bucket público)
-      const fileName = `whatsapp-audio/${tenantId}/${Date.now()}.mp3`;
-      const audioBuffer = new Uint8Array(await audioBlob.arrayBuffer());
-      
-      const { error: uploadError } = await supabase.storage
-        .from('logos')
-        .upload(fileName, audioBuffer, {
-          contentType: 'audio/mpeg',
-          upsert: false
+      try {
+        // Convertir texto a audio con OpenAI TTS
+        const ttsResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openaiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: message,
+            voice: 'nova',
+            response_format: 'mp3'
+          })
         });
 
-      if (uploadError) {
-        console.error('Audio upload failed:', uploadError);
-        throw new Error('Failed to upload audio');
+        if (!ttsResponse.ok) {
+          throw new Error(`TTS conversion failed: HTTP ${ttsResponse.status} ${(await ttsResponse.text()).slice(0, 300)}`);
+        }
+
+        const audioBlob = await ttsResponse.blob();
+        console.log('🎤 Audio generated, size:', audioBlob.size);
+
+        // Subir audio a Supabase Storage (bucket público)
+        const fileName = `whatsapp-audio/${tenantId}/${Date.now()}.mp3`;
+        const audioBuffer = new Uint8Array(await audioBlob.arrayBuffer());
+        
+        const { error: uploadError } = await supabase.storage
+          .from('logos')
+          .upload(fileName, audioBuffer, {
+            contentType: 'audio/mpeg',
+            upsert: false
+          });
+
+        if (uploadError) {
+          console.error('Audio upload failed:', uploadError);
+          throw new Error('Failed to upload audio');
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from('logos')
+          .getPublicUrl(fileName);
+
+        mediaUrl = publicUrlData.publicUrl;
+        console.log('✅ Audio uploaded to storage:', mediaUrl);
+
+        // Guardar mensaje de voz saliente
+        await supabase.from('whatsapp_messages').insert({
+          conversation_id: conversationId,
+          direction: 'outbound',
+          message_type: 'audio',
+          content: message,
+          audio_url: mediaUrl,
+          processed_at: new Date().toISOString()
+        });
+      } catch (ttsError) {
+        // Sin voz se contesta por escrito. Antes la función se cortaba aquí y quien
+        // mandó la nota de voz se quedaba sin respuesta.
+        console.error('TTS failed, sending text instead:', ttsError);
+        await supabase.from('whatsapp_logs').insert({
+          tenant_id: tenantId,
+          event_type: 'tts_failed',
+          payload: { error: String(ttsError instanceof Error ? ttsError.message : ttsError).slice(0, 500) }
+        }).then(() => {}, () => {});
+        mediaUrl = null;
+        actualResponseType = 'text';
       }
+    }
 
-      const { data: publicUrlData } = supabase.storage
-        .from('logos')
-        .getPublicUrl(fileName);
-
-      mediaUrl = publicUrlData.publicUrl;
-      console.log('✅ Audio uploaded to storage:', mediaUrl);
-
-      // Guardar mensaje de voz saliente
-      await supabase.from('whatsapp_messages').insert({
-        conversation_id: conversationId,
-        direction: 'outbound',
-        message_type: 'audio',
-        content: message,
-        audio_url: mediaUrl,
-        processed_at: new Date().toISOString()
-      });
+    if (actualResponseType === 'audio') {
+      // Ya se guardó arriba.
     } else if (actualResponseType === 'image') {
       // Enviar imagen
       mediaUrl = imageUrl;

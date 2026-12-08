@@ -326,22 +326,32 @@ serve(async (req) => {
       console.error('Error inserting message:', insertError);
     }
 
+    // Nota de voz que no se pudo transcribir: el agente no puede hacer nada con
+    // "[Audio no transcrito]", así que se le pide al vendedor que la escriba.
+    const audioNotUnderstood = messageType === 'audio' && !audioUrl;
+
     // Llamar a whatsapp-ai-agent
-    const { data: aiResponse, error: aiError } = await supabase.functions.invoke(
-      'whatsapp-ai-agent',
-      {
-        body: {
-          tenantId,
-          message: messageContent,
-          conversationId: conversation.id,
-          messageId: insertedMessage?.id,
-          imageUrl: imageUrl || undefined
-        },
-        headers: {
-          'x-internal-secret': Deno.env.get('INTERNAL_WEBHOOK_SECRET') || ''
+    let aiResponse: any = null;
+    let aiError: any = null;
+    if (audioNotUnderstood) {
+      aiResponse = { response: 'No pude escuchar tu nota de voz 🙉 ¿Me lo puedes escribir?' };
+    } else {
+      ({ data: aiResponse, error: aiError } = await supabase.functions.invoke(
+        'whatsapp-ai-agent',
+        {
+          body: {
+            tenantId,
+            message: messageContent,
+            conversationId: conversation.id,
+            messageId: insertedMessage?.id,
+            imageUrl: imageUrl || undefined
+          },
+          headers: {
+            'x-internal-secret': Deno.env.get('INTERNAL_WEBHOOK_SECRET') || ''
+          }
         }
-      }
-    );
+      ));
+    }
 
     if (aiError || !aiResponse?.response) {
       console.error('AI processing failed:', aiError);
@@ -379,7 +389,7 @@ serve(async (req) => {
           body: {
             to: from,
             message: aiResponse.response,
-            responseType: messageType === 'audio' ? 'audio' : 'text',
+            responseType: messageType === 'audio' && !audioNotUnderstood ? 'audio' : 'text',
             tenantId,
             conversationId: conversation.id
           },
