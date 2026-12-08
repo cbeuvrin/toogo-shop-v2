@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import { DESIGN_TOOLS, isDesignTool, executeDesignTool } from '../_shared/designTools.ts';
+import { optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -1243,18 +1244,21 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
 
               if (inlineDataPart?.inlineData?.data) {
                 const base64Data = inlineDataPart.inlineData.data;
-                const mimeType = inlineDataPart.inlineData.mimeType || 'image/png';
+                const rawMimeType = inlineDataPart.inlineData.mimeType || 'image/png';
 
-                // Convertir base64 a bytes
-                const imageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
-                const extension = mimeType.includes('jpeg') ? 'jpg' : 'png';
+                // Convertir base64 a bytes, y el PNG de Gemini (1-2.5 MB) a JPEG
+                // (~100 KB). Si no se puede, se sube el PNG como antes.
+                const rawBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+                const { bytes: imageBytes, mimeType, ext: extension } =
+                  await optimizeGeneratedImage(rawBytes, rawMimeType, 1920);
                 const fileName = `generated/${tenantId}/${Date.now()}.${extension}`;
 
                 const { error: uploadError } = await supabase.storage
                   .from('banners')
                   .upload(fileName, imageBytes, {
                     contentType: mimeType,
-                    upsert: false
+                    upsert: false,
+                    cacheControl: '31536000'
                   });
 
                 if (uploadError) {
@@ -1351,18 +1355,20 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
 
               if (editedImagePart?.inlineData) {
                 const editedBase64 = editedImagePart.inlineData.data;
-                const editedMimeType = editedImagePart.inlineData.mimeType || 'image/png';
+                const rawEditedMimeType = editedImagePart.inlineData.mimeType || 'image/png';
 
-                // Convertir base64 a bytes
-                const editedBytes = Uint8Array.from(atob(editedBase64), c => c.charCodeAt(0));
-                const extension = editedMimeType.includes('jpeg') ? 'jpg' : 'png';
+                // Convertir base64 a bytes, y el PNG de Gemini a JPEG (ver generate_image)
+                const rawEditedBytes = Uint8Array.from(atob(editedBase64), c => c.charCodeAt(0));
+                const { bytes: editedBytes, mimeType: editedMimeType, ext: extension } =
+                  await optimizeGeneratedImage(rawEditedBytes, rawEditedMimeType, 1920);
                 const fileName = `edited/${tenantId}/${Date.now()}.${extension}`;
 
                 const { error: uploadError } = await supabase.storage
                   .from('banners')
                   .upload(fileName, editedBytes, {
                     contentType: editedMimeType,
-                    upsert: false
+                    upsert: false,
+                    cacheControl: '31536000'
                   });
 
                 if (uploadError) {

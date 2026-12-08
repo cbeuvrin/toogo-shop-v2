@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+import { optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -201,14 +202,18 @@ async function generateAndUploadImage(
       }
 
       const base64Data = inlinePart.inlineData.data;
-      const mimeType = inlinePart.inlineData.mimeType || 'image/png';
-      const ext = mimeType.includes('jpeg') ? 'jpg' : 'png';
-      const bytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+      const rawMimeType = inlinePart.inlineData.mimeType || 'image/png';
+      const rawBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+      // Gemini entrega PNG de 1-2.5 MB: fotos y banner se suben en JPEG (~100 KB).
+      // El logo se queda en PNG.
+      const { bytes, mimeType, ext } = bucket === 'logos'
+        ? { bytes: rawBytes, mimeType: rawMimeType, ext: rawMimeType.includes('jpeg') ? 'jpg' : 'png' }
+        : await optimizeGeneratedImage(rawBytes, rawMimeType, filePrefix.startsWith('product_') ? 1200 : 1920);
       const fileName = `ai-generated/${tenantId}/${filePrefix}_${Date.now()}.${ext}`;
 
       const { error: uploadErr } = await supabase.storage
         .from(bucket)
-        .upload(fileName, bytes, { contentType: mimeType, upsert: false });
+        .upload(fileName, bytes, { contentType: mimeType, upsert: false, cacheControl: '31536000' });
 
       if (uploadErr) {
         lastError = `upload failed: ${uploadErr.message}`;
