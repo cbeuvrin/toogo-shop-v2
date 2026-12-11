@@ -30,6 +30,11 @@ import { usePlanRestrictions } from "@/hooks/usePlanRestrictions";
 // guardados no se tocan: handleSave los vuelve a escribir igual.
 const SHOW_PAYPAL_STRIPE = false;
 
+// El 1% del plan Free todavía no se cobra: process-store-payment usa feePct = 0 (promo de
+// lanzamiento) hasta que Mercado Pago apruebe el Marketplace. Cuando se active ahí, pon esto en
+// true para volver a mostrar el aviso del 1% a los vendedores del plan Free.
+const COMISION_FREE_ACTIVA = false;
+
 interface PaymentConfig {
   mercadopago: {
     enabled: boolean;
@@ -375,7 +380,7 @@ export const DashboardPayments = () => {
       </div>
 
       {/* Banner informativo de comisión para plan free */}
-      {plan === 'free' && (
+      {COMISION_FREE_ACTIVA && plan === 'free' && (
         <Alert className="bg-purple-50 border-purple-200">
           <DollarSign className="h-5 w-5 text-purple-600" />
           <AlertDescription className="text-sm">

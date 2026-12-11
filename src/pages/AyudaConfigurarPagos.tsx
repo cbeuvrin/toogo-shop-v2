@@ -244,7 +244,7 @@ const AyudaConfigurarPagos = () => {
                 </p>
                 <div className="flex flex-wrap gap-3 justify-center md:justify-start">
                   <Button variant="default" asChild>
-                    <a href="mailto:soporte@toogo.mx">
+                    <a href="mailto:soporte@toogo.store">
                       Contactar Soporte
                     </a>
                   </Button>
