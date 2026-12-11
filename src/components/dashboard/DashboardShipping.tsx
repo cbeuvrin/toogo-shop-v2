@@ -216,7 +216,7 @@ const DashboardShipping = () => {
                 <div className="text-sm text-muted-foreground">
                   <p className="font-medium mb-1">¿Cómo funciona?</p>
                   <ul className="space-y-1 text-xs">
-                    <li>• Se aplica automáticamente en checkouts de MercadoPago, PayPal y Stripe</li>
+                    <li>• Se aplica automáticamente en el pago con Mercado Pago</li>
                     <li>• Los pedidos por WhatsApp siguen permitiendo negociación manual</li>
                     <li>• Los costos se calculan en tiempo real durante el checkout</li>
                   </ul>

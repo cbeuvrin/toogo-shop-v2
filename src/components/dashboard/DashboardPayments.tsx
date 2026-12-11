@@ -24,6 +24,12 @@ import { useAuth } from "@/components/AuthProvider";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { usePlanRestrictions } from "@/hooks/usePlanRestrictions";
 
+// PayPal y Stripe no funcionan en el checkout de las tiendas: Stripe nunca se le ofrece al
+// comprador y el enlace de PayPal no cobra el envío ni marca el pedido como pagado. Se ocultan
+// del panel (junto con el aviso de claves) hasta que funcionen de punta a punta. Los datos ya
+// guardados no se tocan: handleSave los vuelve a escribir igual.
+const SHOW_PAYPAL_STRIPE = false;
+
 interface PaymentConfig {
   mercadopago: {
     enabled: boolean;
@@ -383,7 +389,8 @@ export const DashboardPayments = () => {
         </Alert>
       )}
 
-      {/* Security Notice */}
+      {/* Security Notice (solo aplica a proveedores con claves: PayPal/Stripe) */}
+      {SHOW_PAYPAL_STRIPE && (
       <Alert>
         <div className="flex items-start gap-3">
           <Shield className="h-10 w-10 text-green-600 flex-shrink-0 mt-1" />
@@ -398,6 +405,7 @@ export const DashboardPayments = () => {
           </AlertDescription>
         </div>
       </Alert>
+      )}
 
       {/* WhatsApp */}
       <Card>
@@ -472,7 +480,7 @@ export const DashboardPayments = () => {
             </div>
           </div>
           <CardDescription>
-            Acepta pagos con tarjetas de crédito/débito y otros métodos populares en LATAM.
+            Acepta pagos con tarjeta de crédito, débito y saldo de Mercado Pago.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -554,6 +562,7 @@ export const DashboardPayments = () => {
         </CardContent>
       </Card>
 
+      {SHOW_PAYPAL_STRIPE && (<>
       {/* PayPal */}
       <Card className={!restrictions.canUsePayPal ? "opacity-50" : ""}>
         <CardHeader>
@@ -698,6 +707,7 @@ export const DashboardPayments = () => {
           </CardContent>
         )}
       </Card>
+      </>)}
 
       {/* Save Button */}
       <Button

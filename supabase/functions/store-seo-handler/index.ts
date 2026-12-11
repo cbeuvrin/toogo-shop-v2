@@ -22,13 +22,13 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
         body: [
             'TOOGO es la plataforma mexicana para crear tu tienda en línea gratis en 5 minutos, sin programar. Elige una plantilla, sube tus productos y empieza a vender.',
             'Lo que hace diferente a TOOGO: administras toda tu tienda desde WhatsApp. Subes un producto mandando una foto y un precio, recibes y gestionas tus pedidos, cambias el diseño de tu tienda y consultas tus ventas del día — todo por chat, sin abrir la computadora.',
-            'Tus clientes también pueden pedirte por WhatsApp, y cobras en línea con Mercado Pago, PayPal, OXXO y SPEI. Conecta tu dominio propio y vende en toda la República.',
+            'Tus clientes también pueden pedirte por WhatsApp, y cobras en línea con Mercado Pago: tarjeta de crédito, débito o saldo de Mercado Pago. Conecta tu dominio propio y vende en toda la República.',
         ],
         // Copy aprobado por Carlos (Sep 8 2026). También alimenta el FAQPage del JSON-LD.
         faq: [
             ['¿Cuánto cuesta crear una tienda en TOOGO?', 'Nada: el plan gratuito es real y no pide tarjeta. Creas tu tienda, subes productos y vendes sin pagar mensualidad.'],
             ['¿Cómo administro mi tienda desde WhatsApp?', 'Mandas una foto con el precio y el producto se publica; recibes pedidos, cambias el diseño y consultas tus ventas por chat.'],
-            ['¿Cómo cobro en línea?', 'Conectas tu propia cuenta de Mercado Pago (tarjeta, OXXO y SPEI), PayPal o Stripe; el dinero llega directo a tu cuenta.'],
+            ['¿Cómo cobro en línea?', 'Conectas tu propia cuenta de Mercado Pago con un clic y tus clientes pagan con tarjeta de crédito, débito o saldo de Mercado Pago; el dinero llega directo a tu cuenta. También puedes recibir pedidos por WhatsApp y acordar el pago con tu cliente.'],
             ['¿Necesito saber programar?', 'No. Eliges una plantilla, subes tus productos y tu tienda queda lista en unos 5 minutos.'],
         ],
     },
@@ -54,7 +54,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
                     'Todos los diseños premium',
                     'Carrito y checkout listos',
                     'Bot de WhatsApp para editar tu tienda',
-                    'Conecta Mercado Pago o PayPal',
+                    'Cobra con Mercado Pago o por WhatsApp',
                     'Toogi, tu asistente con IA para tu tienda',
                     'Panel de pedidos y clientes',
                     '0% de comisión por venta',
@@ -78,7 +78,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
         faq: [
             ['¿Cuánto cuesta TOOGO?', 'El plan gratuito cuesta $0 MXN y no vence ni pide tarjeta. El plan Basic cuesta $299 MXN al mes. Ninguno cobra comisión por venta.'],
             ['¿El plan gratis tiene límite de tiempo?', 'No. Es gratis para siempre, con hasta 20 productos y tu tienda en un subdominio .toogo.store.'],
-            ['¿TOOGO cobra comisión por cada venta?', 'No. La comisión de TOOGO es 0% en todos los planes. Solo pagas lo que cobre tu pasarela de pago (Mercado Pago, PayPal o Stripe).'],
+            ['¿TOOGO cobra comisión por cada venta?', 'No. La comisión de TOOGO es 0% en todos los planes. Solo pagas lo que cobre tu pasarela de pago (Mercado Pago).'],
             ['¿Necesito tarjeta de crédito para empezar?', 'No. Creas tu tienda con el plan gratuito sin registrar ningún medio de pago.'],
             ['¿Puedo cambiar de plan después?', 'Sí, cuando quieras y sin permanencia. Empiezas gratis y pasas a Basic el día que necesites dominio propio o más productos.'],
         ],
@@ -90,24 +90,23 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
         crumb: 'Soporte',
         body: [
             'Si necesitas ayuda con tu tienda, escríbenos a soporte@toogo.store. Respondemos en español y te acompañamos hasta que tu tienda quede vendiendo.',
-            'Las dudas más comunes son cómo conectar tu pasarela de pago y cómo administrar la tienda desde WhatsApp. Para lo primero tenemos una guía paso a paso con Mercado Pago, PayPal y Stripe.',
+            'Las dudas más comunes son cómo conectar tu pasarela de pago y cómo administrar la tienda desde WhatsApp. Para lo primero tenemos una guía paso a paso para conectar Mercado Pago y recibir pedidos por WhatsApp.',
             'También puedes escribirle al bot de TOOGO por WhatsApp para subir productos, cambiar precios o consultar tus ventas sin abrir la computadora.',
         ],
         faq: [
             ['¿Cómo contacto al soporte de TOOGO?', 'Escribe a soporte@toogo.store. También puedes pedir ayuda por WhatsApp desde tu panel.'],
-            ['¿Cómo conecto mi pasarela de pago?', 'Conectas tu propia cuenta de Mercado Pago, PayPal o Stripe desde el panel. La guía completa está en la página de ayuda para configurar pagos.'],
+            ['¿Cómo conecto mi pasarela de pago?', 'En la sección Pagos de tu panel das clic en «Conectar con MercadoPago» y autorizas la conexión. La guía completa está en la página de ayuda para configurar pagos.'],
         ],
     },
     '/ayuda/configurar-pagos': {
-        title: 'Cómo configurar los pagos de tu tienda (Mercado Pago, PayPal y Stripe) | TOOGO',
-        description: 'Guía paso a paso para conectar Mercado Pago, PayPal o Stripe a tu tienda TOOGO y empezar a cobrar en línea en México: credenciales de producción, dónde pegarlas y cómo probar.',
+        title: 'Cómo configurar los pagos de tu tienda (Mercado Pago y WhatsApp) | TOOGO',
+        description: 'Guía paso a paso para conectar Mercado Pago a tu tienda TOOGO con un clic y recibir pedidos por WhatsApp: cómo cobrar con tarjeta en México sin copiar claves.',
         h1: 'Cómo configurar los pagos de tu tienda en TOOGO',
         body: [
-            'Para cobrar en línea en tu tienda TOOGO conectas tu propia cuenta de Mercado Pago, PayPal o Stripe. El dinero de cada venta llega directo a tu cuenta.',
-            'Mercado Pago (recomendado en México): crea tu cuenta de negocio, entra al Panel de Desarrolladores, crea una aplicación, activa las credenciales de producción y copia el Public Key y el Access Token en el panel de TOOGO. Con Mercado Pago tus clientes pagan con tarjeta, OXXO y SPEI.',
-            'PayPal: crea una cuenta Business, entra a PayPal Developers, crea una app en modo Live y copia el Client ID y el Secret en TOOGO.',
-            'Stripe: crea y activa tu cuenta, ve a API Keys y copia las claves Standard (publicable y secreta) en TOOGO.',
-            'Al guardar las credenciales, tu tienda muestra el pago en línea en el checkout automáticamente. Si necesitas ayuda, escríbenos a soporte@toogo.store.',
+            'Tu tienda TOOGO cobra de dos formas y puedes activar las dos: con tarjeta a través de tu propia cuenta de Mercado Pago, y con pedidos por WhatsApp en los que acuerdas el pago con tu cliente.',
+            'Mercado Pago: en la sección Pagos de tu panel das clic en «Conectar con MercadoPago», inicias sesión y autorizas la conexión. No copias ni pegas claves. Tus clientes pagan con tarjeta de crédito, débito o saldo de Mercado Pago sin salir de tu tienda, el pedido aparece como pagado y el dinero llega directo a tu cuenta.',
+            'WhatsApp: en Pagos activas WhatsApp y escribes tu número con código de país. Tu cliente arma su carrito y te manda el pedido completo por WhatsApp; ustedes acuerdan el pago por transferencia, depósito o efectivo, y cuando lo confirmas marcas el pedido como pagado.',
+            'En cuanto conectas Mercado Pago o activas WhatsApp, tu tienda muestra esa forma de pago en el checkout. Si necesitas ayuda, escríbenos a soporte@toogo.store.',
         ],
     },
     '/terminos-condiciones': {
@@ -235,7 +234,7 @@ const marketingHtml = (rawPath: string, posts: BlogLink[] = []): string | null =
             ...crumbLd,
             { '@type': 'Organization', '@id': `${MKT_SITE}/#organization`, name: 'TOOGO', alternateName: ['TOOGO Store', 'TOOGO México'], url: `${MKT_SITE}/`, logo: { '@type': 'ImageObject', url: MKT_OG }, description: 'Plataforma mexicana para crear una tienda en línea gratis en 5 minutos y administrarla desde WhatsApp, sin programar.', legalName: 'Keting Media, S.A. de C.V.', email: 'soporte@toogo.store', disambiguatingDescription: 'TOOGO (toogo.store) es una plataforma mexicana de comercio electrónico operada por Keting Media, S.A. de C.V. No tiene relación con Toogo/TOOGONET, software francés para agencias de viajes, ni con Toogo Rides, ni con Too Good To Go.', areaServed: { '@type': 'Country', name: 'México' }, sameAs: ['https://www.facebook.com/Toogo.Online/', 'https://www.youtube.com/@toogostore'] },
             { '@type': 'WebSite', '@id': `${MKT_SITE}/#website`, url: `${MKT_SITE}/`, name: 'TOOGO', inLanguage: 'es-MX', publisher: { '@id': `${MKT_SITE}/#organization` } },
-            { '@type': 'SoftwareApplication', '@id': `${MKT_SITE}/#software`, name: 'TOOGO', applicationCategory: 'BusinessApplication', applicationSubCategory: 'E-commerce Platform', operatingSystem: 'Web, iOS, Android', url: `${MKT_SITE}/`, inLanguage: 'es-MX', description: 'Crea tu tienda en línea gratis en 5 minutos y adminístrala desde WhatsApp. Sin programar.', featureList: ['Administra tu tienda desde WhatsApp', 'Sube productos mandando una foto por WhatsApp', 'Recibe y gestiona pedidos por chat', 'Consulta tus ventas preguntando por WhatsApp', 'Cambia el diseño de tu tienda sin computadora', 'Cobros con Mercado Pago, PayPal, OXXO y SPEI', 'Dominio propio y plantillas listas'], offers: OFFERS_LD, publisher: { '@id': `${MKT_SITE}/#organization` } },
+            { '@type': 'SoftwareApplication', '@id': `${MKT_SITE}/#software`, name: 'TOOGO', applicationCategory: 'BusinessApplication', applicationSubCategory: 'E-commerce Platform', operatingSystem: 'Web, iOS, Android', url: `${MKT_SITE}/`, inLanguage: 'es-MX', description: 'Crea tu tienda en línea gratis en 5 minutos y adminístrala desde WhatsApp. Sin programar.', featureList: ['Administra tu tienda desde WhatsApp', 'Sube productos mandando una foto por WhatsApp', 'Recibe y gestiona pedidos por chat', 'Consulta tus ventas preguntando por WhatsApp', 'Cambia el diseño de tu tienda sin computadora', 'Cobros con tarjeta vía Mercado Pago y pedidos por WhatsApp', 'Dominio propio y plantillas listas'], offers: OFFERS_LD, publisher: { '@id': `${MKT_SITE}/#organization` } },
         ],
     });
     return `<!DOCTYPE html>

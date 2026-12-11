@@ -28,7 +28,7 @@ const TEMPLATES = [
   { img: `${T}/cyber.svg`, name: "Cyber", tags: ["Tech", "Dark", "Neón"] },
 ];
 
-const INTEGRATIONS = ["whatsapp", "mercadopago", "paypal", "instagram", "facebook", "meta", "googleanalytics", "googlegemini", "anthropic"];
+const INTEGRATIONS = ["whatsapp", "mercadopago", "instagram", "facebook", "meta", "googleanalytics", "googlegemini", "anthropic"];
 const INT_NAMES: Record<string, string> = {
   whatsapp: "WhatsApp", mercadopago: "Mercado Pago", paypal: "PayPal", instagram: "Instagram",
   facebook: "Facebook", meta: "Meta", googleanalytics: "Google Analytics", googlegemini: "Gemini", anthropic: "Claude",
@@ -481,7 +481,7 @@ const LandingNueva = () => {
                     <li>Todos los diseños premium</li>
                     <li>Carrito y checkout listos</li>
                     <li>Bot de WhatsApp para editar tu tienda</li>
-                    <li>Conecta Mercado Pago o PayPal</li>
+                    <li>Cobra con Mercado Pago o por WhatsApp</li>
                     <li>Toogi, tu asistente con IA para tu tienda</li>
                     <li>Panel de pedidos y clientes</li>
                     <li>0% de comisión por venta</li>

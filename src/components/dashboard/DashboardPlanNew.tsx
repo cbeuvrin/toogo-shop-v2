@@ -213,7 +213,7 @@ export const DashboardPlanNew = () => {
         features: [
           '🛍️ Productos ilimitados',
           '🌐 Dominio personalizado',
-          '💳 Múltiples métodos de pago (MercadoPago, PayPal)',
+          '💳 Cobros con Mercado Pago y por WhatsApp',
           '📊 Analytics avanzado',
           '🎨 Personalización completa',
           '📱 Soporte prioritario'
