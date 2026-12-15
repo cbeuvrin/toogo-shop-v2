@@ -50,6 +50,34 @@ const PANEL_SECTIONS = [
   'mis-datos', 'usuarios', 'mi-plan', 'mis-dominios', 'cupones', 'whatsapp-bot', 'legal',
 ];
 
+// Dónde se ve cada cambio en el panel: tras ejecutar una herramienta que
+// escribe, el dashboard abre esa sección solo (sin depender del modelo).
+// Las herramientas con acción de solo lectura no abren nada.
+const WRITE_ACTIONS: Record<string, string[]> = {
+  manage_sale: ['set_sale', 'remove_sale'],
+  manage_coupons: ['create', 'delete', 'toggle'],
+  manage_banners: ['create', 'update', 'delete'],
+  manage_categories: ['create', 'update'],
+};
+function panelForTool(name: string, args: any): string | null {
+  if (name in WRITE_ACTIONS && !WRITE_ACTIONS[name].includes(args?.action)) return null;
+  switch (name) {
+    case 'create_product': case 'update_product': case 'delete_product':
+    case 'manage_sale': case 'manage_categories':
+      return 'productos';
+    case 'manage_coupons':
+      return 'cupones';
+    case 'update_order_status':
+      return 'ordenes';
+    case 'manage_banners': case 'update_store_branding': case 'set_template':
+    case 'update_announcement': case 'update_ticker': case 'update_text_banner':
+    case 'update_testimonials': case 'update_hero_text': case 'set_section_background':
+      return 'editor-visual';
+    default:
+      return null;
+  }
+}
+
 // Contexto extra cuando el mensaje viene del chat de Toogi DENTRO del panel
 // (channel: 'dashboard'), no de WhatsApp. Mismo cerebro y mismas herramientas;
 // cambia dónde está el vendedor y cómo se le habla. Va al final del prompt y
@@ -72,6 +100,7 @@ Mapa del panel (pestañas en la barra de arriba):
 Cómo te comportas en el panel:
 - Si pregunta cómo hacer algo él mismo, dile la ruta exacta (pestaña y botón) y ofrécete a hacerlo tú al momento. Nunca lo mandes a WhatsApp como alternativa; WhatsApp solo se menciona si él pregunta por eso (se activa en Mi Perfil → WhatsApp Bot).
 - Puedes ABRIRLE una sección del panel: al final de tu respuesta, en una línea aparte, escribe EXACTAMENTE "PANEL: <id>" con uno de: ${PANEL_SECTIONS.join(', ')}. El sistema abre esa sección y quita la línea. Úsalo cuando lo guíes a hacer algo a mano (ej: "Te abro Mis Productos; arriba a la derecha está Nuevo Producto.\\nPANEL: productos"). Si la ruta termina en una sub-pestaña de Mi Perfil, usa el id de la sub-pestaña (ej: whatsapp-bot, cupones), no mi-perfil.
+- Cuando HAGAS un cambio, el panel abre solo la sección donde se ve: diseño y banners → Editor Visual IA; productos, ofertas y categorías → Mis Productos; cupones → Cupones; pedidos → Órdenes. Al confirmar, dilo en una frase corta para que lo revise, p. ej. "Te lo abrí en Editor Visual IA para que lo revises; en tu tienda ya se ve (botón Ver Tienda, arriba a la derecha)".
 - Fotos: en este chat hay un botón de adjuntar junto a la caja de texto; dile que la adjunte ahí (nunca "envíamela por WhatsApp").
 - Formato: texto plano. NADA de Markdown: ni asteriscos, ni almohadillas, ni negritas. Listas con guiones o números simples. Sin emojis. Hasta 4-5 frases si hace falta explicar una ruta; si no, 1-3.
 - Si pide ver una imagen, la línea IMAGE_URL sigue valiendo: el panel la muestra dentro del chat.
@@ -1534,6 +1563,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
     // una sola vez para que lo ejecute de verdad o conteste sin afirmarlo.
     let toolsRun = 0;
     let nudged = false;
+    const ranTools: { name: string; args: any }[] = [];
     const CLAIM_REGEX = /\b(cambi[eé]|actualic[eé]|apliqu[eé]|modifiqu[eé]|puse|agregu[eé]|cre[eé]|elimin[eé]|borr[eé]|activ[eé]|desactiv[eé]|sub[ií] el|baj[eé] el|ya (qued[oó]|est[aá]) (cambiad|actualizad|aplicad|activ|publicad)|ahora (dice|tiene|es|est[aá]))\b/i;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -1566,6 +1596,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
       // Ejecutar cada herramienta pedida y devolver sus resultados a Claude.
       const toolResults: any[] = [];
       for (const tu of toolUses) {
+        ranTools.push({ name: tu.name, args: tu.input || {} });
         const result = await executeTool(tu.name, tu.input || {});
         if (result && typeof result === 'object' && 'imageUrl' in result && (result as any).success) {
           generatedImageUrl = (result as any).imageUrl;
@@ -1630,6 +1661,10 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
       const id = panelMatch[1].toLowerCase();
       if (inPanel && PANEL_SECTIONS.includes(id)) openPanel = id;
       responseText = responseText.replace(/\n?\s*PANEL:\s*[a-z-]+/gi, '').trim();
+    }
+    // Sin PANEL explícito: si Toogi cambió algo, se abre donde se ve ese cambio.
+    if (inPanel && !openPanel) {
+      openPanel = ranTools.map((t) => panelForTool(t.name, t.args)).filter(Boolean).pop() ?? null;
     }
 
     console.log('🎉 Returning response. Image:', !!generatedImageUrl, 'Panel:', openPanel);
