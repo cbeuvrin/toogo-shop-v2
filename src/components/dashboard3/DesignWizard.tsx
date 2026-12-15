@@ -101,7 +101,7 @@ export const DesignWizard = ({ open, onOpenChange }: DesignWizardProps) => {
       toast({
         title: 'Tema aplicado',
         description: snapId
-          ? 'Puedes deshacerlo desde el Diseñador IA. ¿Banners a juego? Pídeselos al chat: «genera un banner para mi tienda».'
+          ? 'Si no te convence, Toogi te ofrece deshacerlo. ¿Banners a juego? Pídeselos: «genera un banner para mi tienda».'
           : 'No pude guardar el punto de restauración: este cambio no se podrá deshacer con un click.',
       });
       onOpenChange(false);

@@ -29,7 +29,6 @@ import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TemplateSelector } from "./TemplateSelector";
-import { DesignChat } from "./DesignChat";
 
 // Visual editor product interface for compatibility
 interface VisualEditorProduct {
@@ -963,12 +962,10 @@ export const DashboardVisualEditor = () => {
   }
 
   return (
-    // Fusión "Editor Visual IA": el contenido del editor a la izquierda y el
-    // chat del Diseñador como columna fija a la derecha (en pantallas anchas).
-    // El chat vive FUERA de las sub-pestañas para que cambiar entre Editor y
-    // Galería no desmonte la conversación (Radix desmonta TabsContent).
-    <div className="flex flex-col gap-6 2xl:flex-row">
-      <div className="min-w-0 flex-1 space-y-6">
+    // Los cambios por IA se piden a Toogi (fijo a la derecha o flotante); ya
+    // no hay una columna de chat propia aquí. El preview escucha
+    // 'toogo:design-updated' y se recarga en silencio cuando Toogi toca algo.
+    <div className="space-y-6">
       <Tabs value={activeEditorTab} onValueChange={(v) => setActiveEditorTab(v as "editor" | "templates")} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="editor">Editor Visual</TabsTrigger>
@@ -1263,14 +1260,6 @@ export const DashboardVisualEditor = () => {
           />
         );
       })()}
-      </div>
-
-      {/* Columna del chat: pegajosa en desktop, debajo del editor en móvil. */}
-      <div className="2xl:w-[380px] 2xl:flex-shrink-0">
-        <div className="h-[560px] 2xl:sticky 2xl:top-4 2xl:h-[calc(100vh-140px)]">
-          <DesignChat />
-        </div>
-      </div>
     </div>
   );
 };

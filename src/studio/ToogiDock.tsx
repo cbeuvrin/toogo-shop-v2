@@ -3,11 +3,22 @@ import { ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, X } from
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/utils/compressImage';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
+import {
+  designStateKey,
+  discardDesignSnapshot,
+  getPendingSnapshot,
+  readDesignState,
+  restoreDesignSnapshot,
+  saveDesignSnapshot,
+  setPendingSnapshot,
+} from '@/lib/designSnapshots';
 import { Bokeh, CHAT_FONT, Composer, ToogiAvatar, ToogiBubble, UserBubble, wallStyle } from './ChatUI';
 
 // Toogi fijo en el panel: el mismo agente que contesta por WhatsApp
 // (whatsapp-ai-agent, con sus herramientas de productos, pedidos, cupones,
 // banners y diseño), pero como columna permanente a la derecha del dashboard.
+// Antes de cada petición se guarda el estado visual; si Toogi cambió el
+// diseño, aparece "Deshacer" (lo que antes hacía el Diseñador IA del editor).
 
 interface DockMsg {
   role: 'user' | 'assistant';
@@ -64,8 +75,22 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   const [busy, setBusy] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  // Último punto de restauración del diseño (de Toogi o del wizard de temas).
+  const [undoId, setUndoId] = useState<string | null>(getPendingSnapshot());
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onSnapshot = (e: Event) => {
+      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      if (id) {
+        setUndoId(id);
+        setPendingSnapshot(id);
+      }
+    };
+    window.addEventListener('toogo:design-snapshot', onSnapshot);
+    return () => window.removeEventListener('toogo:design-snapshot', onSnapshot);
+  }, []);
 
   useEffect(() => {
     try {
@@ -118,6 +143,10 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
       .map((m) => ({ role: m.role, content: m.content }));
     setMessages((m) => [...m, { role: 'user', content: text, image }]);
     setBusy(true);
+    // Punto de restauración ANTES de que Toogi toque nada. Si al final el
+    // diseño quedó igual (p. ej. solo preguntó por pedidos), se descarta.
+    const before = await readDesignState(tenantId);
+    const snapId = before ? await saveDesignSnapshot(tenantId, text.slice(0, 60), before) : null;
     try {
       const { data, error } = await supabase.functions.invoke('whatsapp-ai-agent', {
         body: { tenantId, message: text, history, ...(image ? { imageUrl: image } : {}) },
@@ -128,11 +157,37 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
       console.error('[ToogiDock]:', e);
       setMessages((m) => [...m, { role: 'assistant', content: 'Algo falló de mi lado. Inténtalo otra vez en un momento.' }]);
     } finally {
+      if (snapId) {
+        // El agente puede haber aplicado herramientas aunque fallara al final.
+        const after = await readDesignState(tenantId);
+        if (!after || designStateKey(after) !== designStateKey(before)) {
+          setUndoId(snapId);
+          setPendingSnapshot(snapId);
+        } else {
+          void discardDesignSnapshot(snapId);
+        }
+      }
       setBusy(false);
       // Lo que haya cambiado Toogi se refleja en el resto del panel.
       window.dispatchEvent(new CustomEvent('toogo:data-updated'));
       await loadSettings();
       window.dispatchEvent(new CustomEvent('toogo:design-updated'));
+    }
+  };
+
+  const undo = async () => {
+    if (!undoId || busy) return;
+    setBusy(true);
+    const ok = await restoreDesignSnapshot(tenantId, undoId);
+    setBusy(false);
+    if (ok) {
+      setUndoId(null);
+      setPendingSnapshot(null);
+      setMessages((m) => [...m, { role: 'assistant', content: 'Listo, deshice el último cambio. Tu tienda volvió a como estaba.' }]);
+      await loadSettings();
+      window.dispatchEvent(new CustomEvent('toogo:design-updated'));
+    } else {
+      setMessages((m) => [...m, { role: 'assistant', content: 'No pude deshacer ese cambio. Dime qué quieres regresar y lo hago a mano.' }]);
     }
   };
 
@@ -201,6 +256,16 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
             ),
           )}
           {busy && <ToogiBubble dense typing typingLabel="Toogi está trabajando…" first={messages[messages.length - 1]?.role !== 'assistant'} />}
+          {undoId && !busy && (
+            <div className="pl-10 pt-1 lg:pl-[50px]">
+              <button
+                onClick={() => void undo()}
+                className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
+              >
+                Deshacer el último cambio de diseño
+              </button>
+            </div>
+          )}
           {showSuggestions && (
             <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
               {SUGGESTIONS.map((s) => (

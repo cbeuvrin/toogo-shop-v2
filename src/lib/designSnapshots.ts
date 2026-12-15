@@ -1,9 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 
 // Snapshot del estado VISUAL de la tienda (no toca productos ni pedidos).
-// Se toma ANTES de que el Diseñador IA aplique cambios; restaurarlo es el
-// botón "Deshacer". Corre en el cliente bajo RLS — el mismo permiso con el
-// que el editor visual ya guarda estos datos a mano.
+// Se toma ANTES de que Toogi (o el wizard de temas) aplique cambios;
+// restaurarlo es el botón "Deshacer". Corre en el cliente bajo RLS — el mismo
+// permiso con el que el editor visual ya guarda estos datos a mano.
 
 export interface DesignSnapshotPayload {
   settings: Record<string, unknown> | null;
@@ -15,23 +15,51 @@ const SETTINGS_FIELDS =
 
 const KEEP_SNAPSHOTS = 15;
 
-export async function takeDesignSnapshot(tenantId: string, label: string): Promise<string | null> {
+/** Lee el estado visual actual (null si falló la lectura). */
+export async function readDesignState(tenantId: string): Promise<DesignSnapshotPayload | null> {
   try {
     const [settingsRes, elementsRes] = await Promise.all([
       supabase.from('tenant_settings').select(SETTINGS_FIELDS).eq('tenant_id', tenantId).maybeSingle(),
       supabase.from('visual_editor_data').select('element_type, element_id, data').eq('tenant_id', tenantId),
     ]);
-    const payload: DesignSnapshotPayload = {
-      settings: settingsRes.data ?? null,
-      elements: elementsRes.data ?? [],
-    };
+    if (settingsRes.error || elementsRes.error) return null;
+    return { settings: settingsRes.data ?? null, elements: elementsRes.data ?? [] };
+  } catch (e) {
+    console.error('readDesignState:', e);
+    return null;
+  }
+}
+
+/** Huella estable del estado visual: si dos lecturas dan la misma, el diseño no cambió. */
+export function designStateKey(p: DesignSnapshotPayload | null): string {
+  if (!p) return '';
+  const elements = [...p.elements]
+    .sort((a, b) => `${a.element_type}/${a.element_id}`.localeCompare(`${b.element_type}/${b.element_id}`))
+    .map((e) => [e.element_type, e.element_id, e.data]);
+  return JSON.stringify([p.settings, elements]);
+}
+
+/** Borra un snapshot que resultó innecesario (el cambio no tocó el diseño). */
+export async function discardDesignSnapshot(snapshotId: string): Promise<void> {
+  try {
+    await supabase.from('design_snapshots').delete().eq('id', snapshotId);
+  } catch { /* se poda solo más adelante */ }
+}
+
+export async function takeDesignSnapshot(tenantId: string, label: string): Promise<string | null> {
+  const state = await readDesignState(tenantId);
+  return state ? saveDesignSnapshot(tenantId, label, state) : null;
+}
+
+export async function saveDesignSnapshot(tenantId: string, label: string, payload: DesignSnapshotPayload): Promise<string | null> {
+  try {
     const { data, error } = await supabase
       .from('design_snapshots')
       .insert({ tenant_id: tenantId, label: label.slice(0, 120), payload })
       .select('id')
       .single();
     if (error || !data) {
-      console.error('takeDesignSnapshot:', error);
+      console.error('saveDesignSnapshot:', error);
       return null;
     }
     // Poda: conserva solo los últimos KEEP_SNAPSHOTS.
@@ -46,7 +74,7 @@ export async function takeDesignSnapshot(tenantId: string, label: string): Promi
     }
     return data.id;
   } catch (e) {
-    console.error('takeDesignSnapshot:', e);
+    console.error('saveDesignSnapshot:', e);
     return null;
   }
 }
@@ -103,10 +131,10 @@ export async function restoreDesignSnapshot(tenantId: string, snapshotId: string
   }
 }
 
-// Handoff del último snapshot entre superficies (wizard ↔ estudio). Vive a
-// nivel de módulo porque las pestañas del dashboard se DESMONTAN al cambiar:
-// el evento 'toogo:design-snapshot' no basta cuando el receptor aún no está
-// montado — este valor sobrevive al ciclo de vida de los componentes.
+// Handoff del último snapshot entre superficies (wizard de temas → Toogi).
+// Vive a nivel de módulo porque las pestañas del dashboard se DESMONTAN al
+// cambiar: el evento 'toogo:design-snapshot' no basta cuando el receptor aún
+// no está montado — este valor sobrevive al ciclo de vida de los componentes.
 let pendingSnapshotId: string | null = null;
 
 export function setPendingSnapshot(id: string | null): void {

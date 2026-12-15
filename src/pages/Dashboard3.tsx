@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import { useTenantAuth } from "@/hooks/useTenantAuth";
 import { useTenantContext } from "@/contexts/TenantContext";
-import DashboardOnboarding from "@/components/dashboard/DashboardOnboarding";
 import { ChatBotContainer } from "@/components/ChatBotContainer";
 import { useTenantUrl } from "@/hooks/useTenantUrl";
-import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { DashboardProductsAndCategories } from "@/components/dashboard/DashboardProductsAndCategories";
 import { DashboardPayments } from "@/components/dashboard/DashboardPayments";
 import { DashboardAnalytics } from "@/components/dashboard/DashboardAnalytics";
@@ -13,7 +11,7 @@ import { DashboardMiPerfil } from "@/components/dashboard/DashboardMiPerfil";
 import { DashboardSocial } from "@/components/dashboard/DashboardSocial";
 import { DashboardOrders } from "@/components/dashboard/DashboardOrders";
 import DashboardShipping from "@/components/dashboard/DashboardShipping";
-import { Home, Store, Package, CreditCard, Globe, BarChart3, LogOut, ExternalLink, Brush, User, ChevronDown, ShoppingCart, Truck, Tag, Users, Share2, Shield, MessageSquare } from "lucide-react";
+import { Store, Package, CreditCard, Globe, BarChart3, LogOut, ExternalLink, Brush, User, ChevronDown, ShoppingCart, Truck, Tag, Users, Share2, Shield, MessageSquare } from "lucide-react";
 import { Navigate, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,7 +21,7 @@ import { useFavicon } from "@/hooks/useFavicon";
 import { useDashboardDesign } from "@/studio/dashboardDesign";
 import { ToogiDock } from "@/studio/ToogiDock";
 import { ACCENT_CLASS, DashboardAccentStyle } from "@/studio/DashboardAccentStyle";
-type DashboardSection = "resumen" | "productos" | "ordenes" | "pagos" | "envios" | "analytics" | "editor-visual" | "compartir" | "mi-perfil";
+type DashboardSection = "productos" | "ordenes" | "pagos" | "envios" | "analytics" | "editor-visual" | "compartir" | "mi-perfil";
 // Sub-pestañas dentro de "Mi Perfil". Sirven como lista blanca de deep-links:
 // un ?tab= que coincida abre Mi Perfil y después la sub-pestaña correspondiente.
 const PERFIL_SUBTABS = ["mis-datos", "usuarios", "mi-plan", "mis-dominios", "cupones", "whatsapp-bot", "legal"] as const;
@@ -46,9 +44,6 @@ const Dashboard3 = () => {
     isLoading: tenantLoading
   } = useTenantContext();
   const navigate = useNavigate();
-  const { progress } = useOnboardingProgress();
-  const [completedSteps, setCompletedSteps] = useState(0);
-  const [hideOnboarding, setHideOnboarding] = useState(false);
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>("mis-datos");
   const [logoUrl, setLogoUrl] = useState<string>('');
   // Diseño del panel elegido en el Estudio (/crear): Toogi fijo a la derecha
@@ -57,26 +52,9 @@ const Dashboard3 = () => {
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const docked = panelDesign?.layout === 'toogi-lado';
 
-  // Onboarding is "done" once the 5 steps are complete (step_5_publish = steps
-  // 1-4 finished → the bar reads 5/5), OR when the user explicitly confirmed via
-  // "Ver Tienda". Either way we drop the "Configuración" tab and promote Mi Perfil.
-  const isOnboardingComplete = !!progress && (progress.step_5_confirmed || progress.step_5_publish);
-
-  // Set initial active tab based on onboarding status
-  const getInitialTab = (): DashboardSection => {
-    return isOnboardingComplete ? "mi-perfil" : "resumen";
-  };
-  const [activeTab, setActiveTab] = useState<DashboardSection>(getInitialTab());
-
-  // Auto-redirect and hide onboarding when complete
-  useEffect(() => {
-    if (isOnboardingComplete) {
-      setHideOnboarding(true);
-      if (activeTab === "resumen") {
-        setActiveTab("mi-perfil");
-      }
-    }
-  }, [isOnboardingComplete, activeTab]);
+  // Ya no hay "Configuración inicial" (la lista de 5 pasos): la tienda nace
+  // armada desde el Estudio y Toogi acompaña lo demás.
+  const [activeTab, setActiveTab] = useState<DashboardSection>("mi-perfil");
 
   // Soporte para deep-links: correos de renovación (?tab=mis-dominios) y el
   // regreso desde Mercado Pago tras contratar un plan (?tab=mi-plan).
@@ -143,55 +121,39 @@ const Dashboard3 = () => {
     </div>;
   }
 
-  // Generate tabs based on onboarding status
-  const getVisibleTabItems = () => {
-    const allTabs = [{
-      id: "resumen" as const,
-      icon: Home,
-      label: "Configuración"
-    }, {
-      id: "editor-visual" as const,
-      icon: Brush,
-      label: "Editor Visual IA"
-        }, {
-      id: "compartir" as const,
-      icon: Share2,
-      label: "Compartir"
-    }, {
-      id: "productos" as const,
-      icon: Package,
-      label: "Mis Productos"
-    }, {
-      id: "ordenes" as const,
-      icon: ShoppingCart,
-      label: "Órdenes"
-    }, {
-      id: "pagos" as const,
-      icon: CreditCard,
-      label: "Pagos"
-    }, {
-      id: "envios" as const,
-      icon: Truck,
-      label: "Envíos"
-    }, {
-      id: "analytics" as const,
-      icon: BarChart3,
-      label: "Analytics"
-    }, {
-      id: "mi-perfil" as const,
-      icon: User,
-      label: "Mi Perfil"
-    }];
-    if (isOnboardingComplete) {
-      // Remove "resumen" and put "mi-perfil" first
-      const tabsWithoutResumen = allTabs.filter(tab => tab.id !== "resumen");
-      const miPerfilTab = tabsWithoutResumen.find(tab => tab.id === "mi-perfil");
-      const otherTabs = tabsWithoutResumen.filter(tab => tab.id !== "mi-perfil");
-      return miPerfilTab ? [miPerfilTab, ...otherTabs] : tabsWithoutResumen;
-    }
-    return allTabs;
-  };
-  const tabItems = getVisibleTabItems();
+  const tabItems = [{
+    id: "mi-perfil" as const,
+    icon: User,
+    label: "Mi Perfil"
+  }, {
+    id: "editor-visual" as const,
+    icon: Brush,
+    label: "Editor Visual IA"
+  }, {
+    id: "compartir" as const,
+    icon: Share2,
+    label: "Compartir"
+  }, {
+    id: "productos" as const,
+    icon: Package,
+    label: "Mis Productos"
+  }, {
+    id: "ordenes" as const,
+    icon: ShoppingCart,
+    label: "Órdenes"
+  }, {
+    id: "pagos" as const,
+    icon: CreditCard,
+    label: "Pagos"
+  }, {
+    id: "envios" as const,
+    icon: Truck,
+    label: "Envíos"
+  }, {
+    id: "analytics" as const,
+    icon: BarChart3,
+    label: "Analytics"
+  }];
   const profileSubItems = [{
     id: "mis-datos" as const,
     icon: User,
@@ -279,35 +241,10 @@ const Dashboard3 = () => {
 
     {/* Main Content */}
     <main className="w-full md:w-[80%] mx-auto px-4 md:px-6 py-4 md:py-6">
-      {/* Onboarding Header - appears above tabs when steps are incomplete */}
-      {/* Con Toogi fijo a la derecha, la franja no puede ir a lo ancho de la ventana: la taparía el dock. */}
-      {!hideOnboarding && completedSteps < 5 && <div className={`bg-[#F5F0FA] py-3 mb-6 ${docked && !dockCollapsed ? 'w-full rounded-2xl px-3 md:px-5' : 'w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]'}`}>
-        <div className={`w-full mx-auto flex items-center justify-between px-2 md:px-0 ${docked && !dockCollapsed ? '' : 'md:w-[80%]'}`}>
-          <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
-            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <span className="text-primary font-medium text-xs md:text-sm">?</span>
-            </div>
-            <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
-              <h1 className="text-sm md:text-xl font-semibold truncate">
-                Configuración inicial ({completedSteps}/5)
-              </h1>
-              <div className="w-16 md:w-32 h-2 bg-white rounded-full overflow-hidden flex-shrink-0">
-                <div className="h-full bg-purple-600 transition-all duration-300 ease-out" style={{
-                  width: `${completedSteps / 5 * 100}%`
-                }} />
-              </div>
-            </div>
-          </div>
-          <Button variant="ghost" className="text-black hover:bg-gray-100 rounded-[30px] text-xs md:text-sm px-2 md:px-4" onClick={() => setHideOnboarding(true)}>
-            Ocultar
-          </Button>
-        </div>
-      </div>}
-
       <Tabs value={activeTab} onValueChange={value => setActiveTab(value as DashboardSection)}>
         {/* Tab Navigation */}
         <div className="relative">
-          <TabsList className={`grid w-full ${isOnboardingComplete ? 'grid-cols-8' : 'grid-cols-9'} mb-4 bg-gray-100 p-2 rounded-[30px] h-auto gap-1`}>
+          <TabsList className="grid w-full grid-cols-8 mb-4 bg-gray-100 p-2 rounded-[30px] h-auto gap-1">
             {tabItems.map(tab => <TabsTrigger key={tab.id} value={tab.id} className="flex items-center justify-center rounded-[25px] px-2 md:px-4 py-2 md:py-3 text-xs md:text-sm data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-700 transition-all duration-200">
               <tab.icon className="w-4 h-4 md:w-4 md:h-4 flex-shrink-0" />
               <span className={`hidden ${docked && !dockCollapsed ? '2xl:inline' : 'lg:inline'} md:ml-2`}>{tab.label}</span>
@@ -315,9 +252,7 @@ const Dashboard3 = () => {
           </TabsList>
 
           {/* Triangle indicator for "Mis Productos" tab */}
-          {activeTab === "productos" && <div className={`absolute -bottom-2 transform -translate-x-1/2 ${isOnboardingComplete ? 'left-[42.86%]' // 3rd position out of 7 tabs (42.86%)
-            : 'left-[37.5%]' // 3rd position out of 8 tabs (37.5%)
-            }`}>
+          {activeTab === "productos" && <div className="absolute -bottom-2 transform -translate-x-1/2 left-[43.75%]" /* 4ª de 8 pestañas */>
             <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-b-[8px] border-l-transparent border-r-transparent border-b-purple-600"></div>
           </div>}
         </div>
@@ -341,10 +276,6 @@ const Dashboard3 = () => {
         </div>}
 
         {/* Tab Contents */}
-        {!isOnboardingComplete && <TabsContent value="resumen">
-          <DashboardOnboarding onTabChange={tab => setActiveTab(tab as DashboardSection)} onProgressChange={(completed, total) => setCompletedSteps(completed)} />
-        </TabsContent>}
-
         <TabsContent value="productos">
           <DashboardProductsAndCategories onNavigateToUpgrade={() => {
             setActiveTab("mi-perfil");
