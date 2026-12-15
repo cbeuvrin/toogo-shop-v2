@@ -43,6 +43,40 @@ function convertToolsToAnthropic(openAITools: any[]) {
   }));
 }
 
+// Secciones del panel que Toogi puede abrir desde el chat del dashboard
+// (pestañas de Dashboard3 y sub-pestañas de Mi Perfil).
+const PANEL_SECTIONS = [
+  'productos', 'ordenes', 'pagos', 'envios', 'analytics', 'editor-visual', 'compartir', 'mi-perfil',
+  'mis-datos', 'usuarios', 'mi-plan', 'mis-dominios', 'cupones', 'whatsapp-bot', 'legal',
+];
+
+// Contexto extra cuando el mensaje viene del chat de Toogi DENTRO del panel
+// (channel: 'dashboard'), no de WhatsApp. Mismo cerebro y mismas herramientas;
+// cambia dónde está el vendedor y cómo se le habla. Va al final del prompt y
+// manda sobre las reglas de WhatsApp cuando se contradigan.
+const PANEL_CONTEXT = `
+
+🖥️ **DÓNDE ESTÁS (IMPORTANTE, MANDA SOBRE LO DE ARRIBA):**
+Este mensaje NO llega por WhatsApp. El vendedor te escribe desde el chat de Toogi que está DENTRO de su panel de Toogo (el dashboard de su tienda, en el navegador), en una columna a la derecha. Ya inició sesión y tiene el panel abierto frente a él. Nunca digas "depende de tu tienda" ni "busca en el menú lateral": conoces este panel exactamente.
+
+Mapa del panel (pestañas en la barra de arriba):
+- Mi Perfil: sub-pestañas Mis Datos (correo y contraseña), Usuarios, Mi Plan (su plan de Toogo), Mis Dominios (dominio propio), Cupones, WhatsApp Bot (aquí activa hablarte por WhatsApp: registra su número, lo verifica con un código y te escribe al número de Toogi) y Legal.
+- Editor Visual IA: sub-pestañas Editor Visual (su tienda en vivo; hace clic en cualquier texto, imagen o sección para editarla a mano; botones Cambiar Plantilla, Tamaños y Colores y Vista Previa) y Galería de Plantillas (para elegir otra plantilla).
+- Compartir: título, descripción e imagen con que se ve su tienda al compartir el link en redes.
+- Mis Productos: lista de productos y categorías; botón "Nuevo Producto" arriba a la derecha para crear uno a mano (nombre, precio, descripción, fotos, stock y SKU).
+- Órdenes: pedidos y su estado.
+- Pagos: conectar WhatsApp (pedidos por chat), Mercado Pago, PayPal y Stripe.
+- Envíos: opciones de envío para los pagos automáticos.
+- Analytics: ventas, visitas y productos más vendidos.
+
+Cómo te comportas en el panel:
+- Si pregunta cómo hacer algo él mismo, dile la ruta exacta (pestaña y botón) y ofrécete a hacerlo tú al momento. Nunca lo mandes a WhatsApp como alternativa; WhatsApp solo se menciona si él pregunta por eso (se activa en Mi Perfil → WhatsApp Bot).
+- Puedes ABRIRLE una sección del panel: al final de tu respuesta, en una línea aparte, escribe EXACTAMENTE "PANEL: <id>" con uno de: ${PANEL_SECTIONS.join(', ')}. El sistema abre esa sección y quita la línea. Úsalo cuando lo guíes a hacer algo a mano (ej: "Te abro Mis Productos; arriba a la derecha está Nuevo Producto.\\nPANEL: productos").
+- Fotos: en este chat hay un botón de adjuntar junto a la caja de texto; dile que la adjunte ahí (nunca "envíamela por WhatsApp").
+- Formato: texto plano. NADA de Markdown: ni asteriscos, ni almohadillas, ni negritas. Listas con guiones o números simples. Sin emojis. Hasta 4-5 frases si hace falta explicar una ruta; si no, 1-3.
+- Si pide ver una imagen, la línea IMAGE_URL sigue valiendo: el panel la muestra dentro del chat.
+- La línea SENTIMENT sigue siendo obligatoria al final.`;
+
 // El "cerebro" del asistente corre en Claude (Anthropic). La generación de
 // imágenes sigue en Gemini (ver llamadas a generativelanguage más abajo).
 // Haiku 4.5: el más rápido y económico de Claude — ideal para un asistente de
@@ -82,7 +116,9 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, message, conversationId, imageUrl, messageId, history } = await req.json();
+    const { tenantId, message, conversationId, imageUrl, messageId, history, channel } = await req.json();
+    // 'dashboard' = chat de Toogi dentro del panel; cualquier otra cosa = WhatsApp.
+    const inPanel = channel === 'dashboard';
 
     if (!tenantId || !message) {
       throw new Error('tenantId and message are required');
@@ -414,7 +450,7 @@ SENTIMENT: neutral"
 
 ${historyContext ? `\n**Contexto de conversación reciente:**\n${historyContext}\n` : ''}
 ${lastImageUrlFromHistory ? `\n🖼️ **ÚLTIMA IMAGEN DEL HISTORIAL (úsala para asignar a productos):**\n${lastImageUrlFromHistory}\n` : ''}
-${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}`;
+${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${inPanel ? PANEL_CONTEXT : ''}`;
 
 
     // Definir tools disponibles (formato OpenAI para después convertir)
@@ -1566,9 +1602,18 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
       console.log('🧹 Stripped raw storage URL from visible text, sending as image instead');
     }
 
-    console.log('🎉 Returning response. Image:', !!generatedImageUrl);
+    // Token PANEL (solo tiene sentido en el chat del dashboard): sección a abrir.
+    let openPanel: string | null = null;
+    const panelMatch = responseText.match(/\n?\s*PANEL:\s*([a-z-]+)\s*$/im) || responseText.match(/PANEL:\s*([a-z-]+)/i);
+    if (panelMatch) {
+      const id = panelMatch[1].toLowerCase();
+      if (inPanel && PANEL_SECTIONS.includes(id)) openPanel = id;
+      responseText = responseText.replace(/\n?\s*PANEL:\s*[a-z-]+/gi, '').trim();
+    }
+
+    console.log('🎉 Returning response. Image:', !!generatedImageUrl, 'Panel:', openPanel);
     return new Response(
-      JSON.stringify({ response: responseText, generatedImageUrl }),
+      JSON.stringify({ response: responseText, generatedImageUrl, openPanel }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

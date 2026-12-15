@@ -32,8 +32,9 @@ interface Props {
   collapsed: boolean;
   onCollapsedChange: (v: boolean) => void;
   onMakeFloating: () => void;
-  // Abre Mi Perfil → WhatsApp Bot, donde se registra el número para hablar con Toogi por WhatsApp.
-  onOpenWhatsApp?: () => void;
+  // Abre una sección del panel (pestaña o sub-pestaña de Mi Perfil): la pide
+  // Toogi con "PANEL: <id>" cuando guía al vendedor, y el chip de WhatsApp.
+  onOpenPanel?: (section: string) => void;
 }
 
 export const DOCK_WIDTH = 380;
@@ -56,7 +57,11 @@ const SUGGESTIONS: Suggestion[] = [
   { label: 'Cambiar colores de la tienda', text: '¿Qué colores tiene mi tienda? Quiero cambiarlos' },
 ];
 
-export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, onMakeFloating, onOpenWhatsApp }: Props) => {
+// Red de seguridad: el agente tiene prohibido el Markdown en el panel, pero si
+// se le escapa, que no se vean asteriscos ni almohadillas.
+const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\s+/gm, '');
+
+export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, onMakeFloating, onOpenPanel }: Props) => {
   const storageKey = `toogo-dock:${tenantId}`;
   const fromStudio = new URLSearchParams(window.location.search).has('studio');
   const { loadSettings } = useTenantSettings();
@@ -149,10 +154,15 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     const snapId = before ? await saveDesignSnapshot(tenantId, text.slice(0, 60), before) : null;
     try {
       const { data, error } = await supabase.functions.invoke('whatsapp-ai-agent', {
-        body: { tenantId, message: text, history, ...(image ? { imageUrl: image } : {}) },
+        // channel: el agente sabe que está dentro del panel (no en WhatsApp).
+        body: { tenantId, message: text, history, channel: 'dashboard', ...(image ? { imageUrl: image } : {}) },
       });
       if (error) throw error;
-      setMessages((m) => [...m, { role: 'assistant', content: data?.response || 'Listo.' }]);
+      setMessages((m) => [...m, { role: 'assistant', content: plain(data?.response || 'Listo.'), image: data?.generatedImageUrl || undefined }]);
+      if (data?.openPanel && onOpenPanel) {
+        setMobileOpen(false);
+        onOpenPanel(data.openPanel);
+      }
     } catch (e) {
       console.error('[ToogiDock]:', e);
       setMessages((m) => [...m, { role: 'assistant', content: 'Algo falló de mi lado. Inténtalo otra vez en un momento.' }]);
@@ -197,7 +207,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     if (s.whatsapp) {
       setMessages((m) => [...m, { role: 'user', content: 'Quiero hablarte por WhatsApp' }, { role: 'assistant', content: WHATSAPP_OPENED }]);
       setMobileOpen(false);
-      if (onOpenWhatsApp) onOpenWhatsApp();
+      if (onOpenPanel) onOpenPanel('whatsapp-bot');
       else window.location.assign('/dashboard?tab=whatsapp-bot');
       return;
     }
@@ -252,6 +262,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
             ) : (
               <ToogiBubble key={i} dense first={i === 0 || messages[i - 1].role !== 'assistant'}>
                 {m.content}
+                {m.image && <img src={m.image} alt="" className="mt-2 max-h-48 rounded-xl" />}
               </ToogiBubble>
             ),
           )}

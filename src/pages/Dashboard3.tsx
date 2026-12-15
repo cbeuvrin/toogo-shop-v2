@@ -319,7 +319,15 @@ const Dashboard3 = () => {
         collapsed={dockCollapsed}
         onCollapsedChange={setDockCollapsed}
         onMakeFloating={() => updatePanelDesign({ layout: 'clasico' })}
-        onOpenWhatsApp={() => { setActiveTab("mi-perfil"); setProfileSubTab("whatsapp-bot"); }}
+        onOpenPanel={(section) => {
+          if ((PERFIL_SUBTABS as readonly string[]).includes(section)) {
+            setActiveTab("mi-perfil");
+            setProfileSubTab(section as ProfileSubTab);
+          } else if (tabItems.some((t) => t.id === section)) {
+            setActiveTab(section as DashboardSection);
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     ) : <ChatBotContainer />}
   </div>;
