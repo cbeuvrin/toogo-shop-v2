@@ -280,8 +280,9 @@ const Dashboard3 = () => {
     {/* Main Content */}
     <main className="w-full md:w-[80%] mx-auto px-4 md:px-6 py-4 md:py-6">
       {/* Onboarding Header - appears above tabs when steps are incomplete */}
-      {!hideOnboarding && completedSteps < 5 && <div className="bg-[#F5F0FA] py-3 w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mb-6">
-        <div className="w-full md:w-[80%] mx-auto flex items-center justify-between px-2 md:px-0">
+      {/* Con Toogi fijo a la derecha, la franja no puede ir a lo ancho de la ventana: la taparía el dock. */}
+      {!hideOnboarding && completedSteps < 5 && <div className={`bg-[#F5F0FA] py-3 mb-6 ${docked && !dockCollapsed ? 'w-full rounded-2xl px-3 md:px-5' : 'w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]'}`}>
+        <div className={`w-full mx-auto flex items-center justify-between px-2 md:px-0 ${docked && !dockCollapsed ? '' : 'md:w-[80%]'}`}>
           <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
             <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
               <span className="text-primary font-medium text-xs md:text-sm">?</span>
