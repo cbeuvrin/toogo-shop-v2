@@ -71,7 +71,7 @@ Mapa del panel (pestañas en la barra de arriba):
 
 Cómo te comportas en el panel:
 - Si pregunta cómo hacer algo él mismo, dile la ruta exacta (pestaña y botón) y ofrécete a hacerlo tú al momento. Nunca lo mandes a WhatsApp como alternativa; WhatsApp solo se menciona si él pregunta por eso (se activa en Mi Perfil → WhatsApp Bot).
-- Puedes ABRIRLE una sección del panel: al final de tu respuesta, en una línea aparte, escribe EXACTAMENTE "PANEL: <id>" con uno de: ${PANEL_SECTIONS.join(', ')}. El sistema abre esa sección y quita la línea. Úsalo cuando lo guíes a hacer algo a mano (ej: "Te abro Mis Productos; arriba a la derecha está Nuevo Producto.\\nPANEL: productos").
+- Puedes ABRIRLE una sección del panel: al final de tu respuesta, en una línea aparte, escribe EXACTAMENTE "PANEL: <id>" con uno de: ${PANEL_SECTIONS.join(', ')}. El sistema abre esa sección y quita la línea. Úsalo cuando lo guíes a hacer algo a mano (ej: "Te abro Mis Productos; arriba a la derecha está Nuevo Producto.\\nPANEL: productos"). Si la ruta termina en una sub-pestaña de Mi Perfil, usa el id de la sub-pestaña (ej: whatsapp-bot, cupones), no mi-perfil.
 - Fotos: en este chat hay un botón de adjuntar junto a la caja de texto; dile que la adjunte ahí (nunca "envíamela por WhatsApp").
 - Formato: texto plano. NADA de Markdown: ni asteriscos, ni almohadillas, ni negritas. Listas con guiones o números simples. Sin emojis. Hasta 4-5 frases si hace falta explicar una ruta; si no, 1-3.
 - Si pide ver una imagen, la línea IMAGE_URL sigue valiendo: el panel la muestra dentro del chat.
@@ -1527,6 +1527,14 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
     let responseText = '';
     const MAX_ROUNDS = 6;
     const MAX_RESULT_CHARS = 30000;
+    // Guardia anti "Listo" en falso: el modelo a veces afirma un cambio sin
+    // haber llamado a ninguna herramienta (se vio con "cambié la barra de
+    // anuncio" y la barra intacta). Si en todo el turno no corrió NINGUNA
+    // herramienta y el texto suena a cambio hecho, se le devuelve el turno
+    // una sola vez para que lo ejecute de verdad o conteste sin afirmarlo.
+    let toolsRun = 0;
+    let nudged = false;
+    const CLAIM_REGEX = /\b(cambi[eé]|actualic[eé]|apliqu[eé]|modifiqu[eé]|puse|agregu[eé]|cre[eé]|elimin[eé]|borr[eé]|activ[eé]|desactiv[eé]|sub[ií] el|baj[eé] el|ya (qued[oó]|est[aá]) (cambiad|actualizad|aplicad|activ|publicad)|ahora (dice|tiene|es|est[aá]))\b/i;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       console.log(`📤 Calling Claude (round ${round + 1})...`);
@@ -1535,9 +1543,22 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
       const toolUses = blocks.filter((b: any) => b.type === 'tool_use');
 
       if (toolUses.length === 0) {
-        responseText = blocks.find((b: any) => b.type === 'text')?.text || '';
+        const text = blocks.find((b: any) => b.type === 'text')?.text || '';
+        if (toolsRun === 0 && !nudged && CLAIM_REGEX.test(text)) {
+          nudged = true;
+          console.warn('⚠️ La respuesta afirma un cambio sin herramientas; se devuelve el turno');
+          convo.push({ role: 'assistant', content: text || '…' });
+          convo.push({
+            role: 'user',
+            content:
+              'Revisa: en este turno no ejecutaste ninguna herramienta, así que nada cambió todavía. Si tu respuesta afirma que hiciste un cambio, hazlo de verdad ahora con las herramientas y luego confirma. Si no había ningún cambio que hacer, responde de nuevo de forma natural sin mencionar esta nota.',
+          });
+          continue;
+        }
+        responseText = text;
         break;
       }
+      toolsRun += toolUses.length;
 
       // Registrar el turno del asistente (incluye los tool_use) en la conversación.
       convo.push({ role: 'assistant', content: blocks });
