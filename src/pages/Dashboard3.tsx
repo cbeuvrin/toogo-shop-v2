@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTenantAuth } from "@/hooks/useTenantAuth";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { ChatBotContainer } from "@/components/ChatBotContainer";
@@ -26,6 +26,7 @@ type DashboardSection = "productos" | "ordenes" | "pagos" | "envios" | "analytic
 // un ?tab= que coincida abre Mi Perfil y después la sub-pestaña correspondiente.
 const PERFIL_SUBTABS = ["mis-datos", "usuarios", "mi-plan", "mis-dominios", "cupones", "whatsapp-bot", "legal"] as const;
 type ProfileSubTab = typeof PERFIL_SUBTABS[number];
+const MAIN_TABS: readonly DashboardSection[] = ["mi-perfil", "editor-visual", "compartir", "productos", "ordenes", "pagos", "envios", "analytics"];
 
 const Dashboard3 = () => {
   const {
@@ -65,7 +66,20 @@ const Dashboard3 = () => {
     if (tabParam && (PERFIL_SUBTABS as readonly string[]).includes(tabParam)) {
       setActiveTab("mi-perfil");
       setProfileSubTab(tabParam as ProfileSubTab);
+    } else if (tabParam && (MAIN_TABS as readonly string[]).includes(tabParam)) {
+      // Regreso desde el diseñador de plantillas (?tab=editor-visual) y similares.
+      setActiveTab(tabParam as DashboardSection);
     }
+  }, []);
+
+  // Abrir una sección desde cualquier parte del panel (p. ej. "Ver planes" en
+  // Mis plantillas): window.dispatchEvent(new CustomEvent('toogo:open-panel', { detail: 'mi-plan' })).
+  // Misma lógica que el onOpenPanel del Toogi fijo; el ref evita depender del orden de los hooks.
+  const openPanelRef = useRef<(section: string) => void>(() => {});
+  useEffect(() => {
+    const onOpen = (e: Event) => openPanelRef.current((e as CustomEvent<string>).detail);
+    window.addEventListener('toogo:open-panel', onOpen);
+    return () => window.removeEventListener('toogo:open-panel', onOpen);
   }, []);
 
   // Load tenant logo
@@ -154,6 +168,17 @@ const Dashboard3 = () => {
     icon: BarChart3,
     label: "Analytics"
   }];
+
+  const openPanel = (section: string) => {
+    if ((PERFIL_SUBTABS as readonly string[]).includes(section)) {
+      setActiveTab("mi-perfil");
+      setProfileSubTab(section as ProfileSubTab);
+    } else if (tabItems.some((t) => t.id === section)) {
+      setActiveTab(section as DashboardSection);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  openPanelRef.current = openPanel;
   const profileSubItems = [{
     id: "mis-datos" as const,
     icon: User,
@@ -319,15 +344,7 @@ const Dashboard3 = () => {
         collapsed={dockCollapsed}
         onCollapsedChange={setDockCollapsed}
         onMakeFloating={() => updatePanelDesign({ layout: 'clasico' })}
-        onOpenPanel={(section) => {
-          if ((PERFIL_SUBTABS as readonly string[]).includes(section)) {
-            setActiveTab("mi-perfil");
-            setProfileSubTab(section as ProfileSubTab);
-          } else if (tabItems.some((t) => t.id === section)) {
-            setActiveTab(section as DashboardSection);
-          }
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onOpenPanel={openPanel}
       />
     ) : <ChatBotContainer />}
   </div>;

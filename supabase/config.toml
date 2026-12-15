@@ -149,3 +149,6 @@ verify_jwt = false
 [functions.whatsapp-verify-code]
 verify_jwt = false
 # Note: Public endpoint for verifying WhatsApp codes
+
+[functions.template-designer]
+verify_jwt = true

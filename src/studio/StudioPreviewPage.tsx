@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TemplateRenderer } from '@/pages/Tienda';
-import { buildMockStoreProps, type PreviewPayload } from './mockStore';
+import { buildCustomStoreProps, buildMockStoreProps, isCustomPayload, type AnyPreviewPayload } from './mockStore';
 import { PREVIEW_MESSAGE, PREVIEW_READY } from './previewProtocol';
 
 // /crear/preview — vive DENTRO del iframe del Estudio. Recibe la propuesta por
@@ -14,10 +14,10 @@ const noop = () => {};
 
 const StudioPreviewPage = () => {
   const navigate = useNavigate();
-  const [payload, setPayload] = useState<PreviewPayload | null>(() => {
+  const [payload, setPayload] = useState<AnyPreviewPayload | null>(() => {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
-      return raw ? (JSON.parse(raw) as PreviewPayload) : null;
+      return raw ? (JSON.parse(raw) as AnyPreviewPayload) : null;
     } catch {
       return null;
     }
@@ -42,7 +42,11 @@ const StudioPreviewPage = () => {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  const storeProps = useMemo(() => (payload ? buildMockStoreProps(payload) : null), [payload]);
+  // Dos modos: propuesta del Estudio (datos de muestra) o plantilla propia (datos reales).
+  const storeProps = useMemo(
+    () => (payload ? (isCustomPayload(payload) ? buildCustomStoreProps(payload) : buildMockStoreProps(payload)) : null),
+    [payload],
+  );
 
   if (!storeProps) {
     return (

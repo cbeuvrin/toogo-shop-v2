@@ -1,6 +1,7 @@
 import { luminance, mixColors } from './designEngine';
 import { announcementColors } from './studioCreate';
 import type { DesignProposal } from './types';
+import type { TemplateSpec } from '@/templates/custom/spec';
 
 // Arma, a partir de una propuesta, el mismo objeto que useToogoStore entrega a
 // las plantillas — así la vista previa del Estudio usa las plantillas REALES
@@ -152,6 +153,62 @@ export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl }: Pre
     isLoading: false,
     forcedTenantId: null,
     hostname: 'preview.toogo.store',
+    hostOverride: null,
+  };
+}
+
+// ---------- Plantilla propia (Mis plantillas) ----------
+// El diseñador manda al iframe la receta + una foto de la tienda REAL (productos,
+// categorías, banners, contacto…) y el iframe pinta CustomTemplate con ella.
+
+export interface StoreSnapshot {
+  tenant: { id: string; name: string; plan: string; primary_host: string | null; status?: string };
+  settings: Record<string, unknown>;
+  products: any[];
+  categories: any[];
+  banners: any[];
+  contactData: any;
+  announcement: any;
+  ticker: any;
+  textBanner: any;
+  hero: any;
+  featuredProducts: string[];
+  featuredProducts2: string[];
+  testimonials: any;
+}
+
+export interface CustomPreviewPayload {
+  kind: 'custom';
+  spec: TemplateSpec;
+  store: StoreSnapshot;
+}
+
+export type AnyPreviewPayload = PreviewPayload | CustomPreviewPayload;
+
+export const isCustomPayload = (p: AnyPreviewPayload | null | undefined): p is CustomPreviewPayload =>
+  !!p && (p as CustomPreviewPayload).kind === 'custom';
+
+export function buildCustomStoreProps({ spec, store }: CustomPreviewPayload) {
+  const settings = { ...store.settings, template_id: 'custom' };
+  return {
+    storeData: { ok: true, tenant: store.tenant, settings },
+    products: store.products,
+    categories: store.categories,
+    banners: store.banners,
+    contactData: store.contactData,
+    announcement: store.announcement,
+    ticker: store.ticker,
+    textBanner: store.textBanner,
+    testimonialsData: store.testimonials,
+    hero: store.hero,
+    featuredProducts: store.featuredProducts,
+    featuredProducts2: store.featuredProducts2,
+    customTemplate: spec,
+    effectiveSettings: settings,
+    tenant: store.tenant,
+    isLoading: false,
+    forcedTenantId: null,
+    hostname: store.tenant.primary_host || 'preview.toogo.store',
     hostOverride: null,
   };
 }

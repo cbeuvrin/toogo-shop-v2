@@ -4,14 +4,14 @@ import { TEMPLATES } from '@/lib/templatesCatalog';
 import { ScaledBox } from './ScaledBox';
 import { DashboardMock } from './DashboardMock';
 import { PREVIEW_MESSAGE, PREVIEW_READY } from './previewProtocol';
-import type { PreviewPayload } from './mockStore';
+import { isCustomPayload, type AnyPreviewPayload } from './mockStore';
 import type { DashboardLayout } from './types';
 
 export type CanvasView = 'tienda' | 'panel';
 export type Device = 'escritorio' | 'celular';
 
 interface Props {
-  payload: PreviewPayload | null;
+  payload: AnyPreviewPayload | null;
   host: string;
   view: CanvasView;
   onViewChange: (v: CanvasView) => void;
@@ -19,6 +19,8 @@ interface Props {
   onDeviceChange: (d: Device) => void;
   dashboard: { layout: DashboardLayout; accent: string } | null;
   hideDevice?: boolean;
+  /** Sin el selector Tienda / Tu panel (diseñador de plantillas). */
+  hideViews?: boolean;
 }
 
 const SIZES: Record<Device, { w: number; h: number }> = {
@@ -26,7 +28,7 @@ const SIZES: Record<Device, { w: number; h: number }> = {
   celular: { w: 390, h: 844 },
 };
 
-export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false }: Props) => {
+export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false, hideViews = false }: Props) => {
   const frame = useRef<HTMLIFrameElement>(null);
 
   const push = useCallback(() => {
@@ -54,7 +56,7 @@ export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDev
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <div className="flex rounded-full bg-gray-200/70 p-1">
+        <div className={`flex rounded-full bg-gray-200/70 p-1 ${hideViews ? 'invisible' : ''}`}>
           <button className={tab(view === 'tienda')} onClick={() => onViewChange('tienda')}>
             <Store className="h-3.5 w-3.5" /> Tienda
           </button>
@@ -100,7 +102,7 @@ export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDev
           </ScaledBox>
         </div>
 
-        {payload && view === 'panel' && dashboard && (
+        {payload && !isCustomPayload(payload) && view === 'panel' && dashboard && (
           <ScaledBox width={1200} height={760}>
             <div className="h-full w-full overflow-hidden rounded-xl border border-gray-200 shadow-2xl">
               <DashboardMock

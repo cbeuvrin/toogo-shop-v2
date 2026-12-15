@@ -9,6 +9,7 @@ import { NatureTemplate } from "@/templates/layouts/NatureTemplate/NatureTemplat
 import { PremiumBrandTemplate } from "@/templates/layouts/PremiumBrandTemplate/PremiumBrandTemplate";
 import { BauhausTemplate } from "@/templates/layouts/BauhausTemplate/BauhausTemplate";
 import { CyberTemplate } from "@/templates/layouts/CyberTemplate/CyberTemplate";
+import { CustomTemplate } from "@/templates/custom/CustomTemplate";
 import { StoreNotFound } from "./StoreNotFound";
 import { ProductDetailModal } from "@/templates/productDetail/ProductDetailModal";
 import { ToogoBadge } from "@/components/store/ToogoBadge";
@@ -83,6 +84,10 @@ export const TemplateRenderer = (props: any) => {
       return <BauhausTemplate {...props} {...editable} banners={resolvedBanners} contactData={props.contact} announcement={props.announcement} ticker={props.ticker} />;
     case 'cyber':
       return <CyberTemplate {...props} {...editable} banners={resolvedBanners} contactData={props.contact} announcement={props.announcement} ticker={props.ticker} textBanner={props.textBanner} featuredProducts={props.featuredProducts} featuredProducts2={props.featuredProducts2} />;
+    case 'custom':
+      // Plantilla propia ("Mis plantillas"): la receta viene en customTemplate
+      // (fila custom_template/active de visual_editor_data, o la vista previa).
+      return <CustomTemplate {...props} {...editable} spec={props.customTemplate} banners={resolvedBanners} testimonials={props.testimonialsData} />;
     default:
       return <DefaultTemplate {...props} {...editable} />;
   }

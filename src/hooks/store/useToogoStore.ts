@@ -62,6 +62,9 @@ export const useToogoStore = () => {
   const [hero, setHero] = useState<any>(null);
   const [featuredProducts, setFeaturedProducts] = useState<string[]>([]);
   const [featuredProducts2, setFeaturedProducts2] = useState<string[]>([]);
+  // Plantilla propia (Mis plantillas) y testimonios: solo los lee la plantilla 'custom'.
+  const [customTemplate, setCustomTemplate] = useState<any>(null);
+  const [testimonialsData, setTestimonialsData] = useState<any>(null);
   const [storeLoading, setStoreLoading] = useState(true);
   const [checkoutConfig, setCheckoutConfig] = useState<any>(null);
 
@@ -263,6 +266,12 @@ export const useToogoStore = () => {
           setFeaturedProducts2((featuredProducts2Data.data as any).productIds || []);
         }
 
+        const customTemplateRow = visualData.find((item: any) => item.element_type === 'custom_template' && item.element_id === 'active');
+        setCustomTemplate(customTemplateRow?.data?.spec || null);
+
+        const testimonialsRow = visualData.find((item: any) => item.element_type === 'testimonials' && item.element_id === 'main_testimonials');
+        setTestimonialsData(testimonialsRow?.data || null);
+
       } catch (error) {
         console.error('❌ [useToogoStore] Error loading data:', error);
       } finally {
@@ -305,6 +314,8 @@ export const useToogoStore = () => {
     hero,
     featuredProducts,
     featuredProducts2,
+    customTemplate,
+    testimonialsData,
     effectiveSettings,
     tenant: storeData?.tenant || tenant,
     isLoading: storeLoading,

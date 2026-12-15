@@ -32,6 +32,8 @@ const ProductDetail = React.lazy(() => import("./pages/ProductDetail"));
 // Estudio IA (rama studio): crear la tienda conversando, estilo Lovable.
 const StudioPage = React.lazy(() => import("./studio/StudioPage"));
 const StudioPreviewPage = React.lazy(() => import("./studio/StudioPreviewPage"));
+// Mis plantillas (planes de pago): diseñador de plantillas propias a pantalla completa.
+const TemplateDesignerPage = React.lazy(() => import("./studio/TemplateDesignerPage"));
 
 export const AppRoutes = () => {
     return (
@@ -66,6 +68,8 @@ export const AppRoutes = () => {
                 <Route path="/product/:slug" element={<ProductDetail />} />
                 <Route path="/crear" element={<StudioPage />} />
                 <Route path="/crear/preview" element={<StudioPreviewPage />} />
+                <Route path="/dashboard/plantillas/nueva" element={<TemplateDesignerPage />} />
+                <Route path="/dashboard/plantillas/:id" element={<TemplateDesignerPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
             </Routes>

@@ -20,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Edit3, RefreshCw, Palette, LayoutGrid, Monitor, Tablet, Smartphone } from "lucide-react";
+import { Eye, Edit3, RefreshCw, Palette, LayoutGrid, Monitor, Tablet, Smartphone, Sparkles } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useProducts, type Product } from "@/hooks/useProducts";
@@ -29,6 +29,7 @@ import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TemplateSelector } from "./TemplateSelector";
+import { MyTemplatesTab } from "./MyTemplatesTab";
 
 // Visual editor product interface for compatibility
 interface VisualEditorProduct {
@@ -277,7 +278,10 @@ export const DashboardVisualEditor = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasPreloaded, setHasPreloaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeEditorTab, setActiveEditorTab] = useState<"editor" | "templates">("editor");
+  const [activeEditorTab, setActiveEditorTab] = useState<"editor" | "templates" | "mine">("editor");
+  // Plantilla propia en uso (Mis plantillas): se edita en su propio diseñador,
+  // así que aquí el editor de clics se sustituye por un aviso con acceso directo.
+  const usingCustom = settings?.template_id === 'custom';
 
   // Cache-buster helper to force image refresh in editor
   const withCacheBuster = (url: string) => url ? `${url}${url.includes('?') ? '&' : '?'}cb=${Date.now()}` : url;
@@ -966,13 +970,25 @@ export const DashboardVisualEditor = () => {
     // no hay una columna de chat propia aquí. El preview escucha
     // 'toogo:design-updated' y se recarga en silencio cuando Toogi toca algo.
     <div className="space-y-6">
-      <Tabs value={activeEditorTab} onValueChange={(v) => setActiveEditorTab(v as "editor" | "templates")} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+      <Tabs value={activeEditorTab} onValueChange={(v) => setActiveEditorTab(v as "editor" | "templates" | "mine")} className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="editor">Editor Visual</TabsTrigger>
           <TabsTrigger value="templates">Galería de Plantillas</TabsTrigger>
+          <TabsTrigger value="mine">Mis plantillas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="editor" className="space-y-6">
+          {usingCustom ? (
+            <div className="flex flex-col items-center gap-3 rounded-lg border bg-violet-50/60 px-6 py-12 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-700"><Sparkles className="h-5 w-5" /></span>
+              <p className="font-semibold text-gray-900">Tu tienda usa una plantilla propia</p>
+              <p className="max-w-md text-sm text-gray-600">Las plantillas que armas con Toogi se editan en su propio diseñador. Si prefieres volver al editor de clics, elige una plantilla de la galería.</p>
+              <div className="flex gap-2 pt-1">
+                <Button onClick={() => setActiveEditorTab('mine')} className="rounded-full bg-violet-600 hover:bg-violet-700">Ir a Mis plantillas</Button>
+                <Button variant="outline" onClick={() => setActiveEditorTab('templates')} className="rounded-full">Ver la galería</Button>
+              </div>
+            </div>
+          ) : (<>
           {/* Instruction text */}
           <div className="text-center py-3">
             <p className="font-medium text-foreground text-sm">
@@ -1107,10 +1123,15 @@ export const DashboardVisualEditor = () => {
             />
           </div>
           </div>
+          </>)}
         </TabsContent>
 
         <TabsContent value="templates">
           <TemplateSelector onUpdate={() => loadSettings()} />
+        </TabsContent>
+
+        <TabsContent value="mine">
+          <MyTemplatesTab onTemplateChanged={() => loadSettings()} />
         </TabsContent>
       </Tabs>
 
