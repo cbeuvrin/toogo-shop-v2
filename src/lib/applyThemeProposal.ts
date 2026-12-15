@@ -16,7 +16,7 @@ export interface ThemeProposal {
 
 // Merge sobre visual_editor_data idéntico al del editor: leer, mezclar, upsert
 // con el onConflict canónico.
-async function mergeVisual(
+export async function mergeVisual(
   tenantId: string,
   elementType: string,
   elementId: string,

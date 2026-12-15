@@ -110,7 +110,7 @@ export const LogoDisplay = ({
           }}
         />
         <div
-          className="logo-fallback flex items-center justify-center font-bold tracking-widest uppercase"
+          className="logo-fallback flex items-center justify-center whitespace-nowrap font-bold uppercase leading-none tracking-widest"
           style={{ display: 'none', height: `${logoHeight}px`, fontSize: `${Math.round(logoHeight * 0.55)}px` }}
         >
           {fallbackText}
@@ -121,7 +121,8 @@ export const LogoDisplay = ({
 
   return (
     <div
-      className={`flex items-center font-bold tracking-widest uppercase ${className}`}
+      // whitespace-nowrap: un nombre largo se salía a dos líneas y se encimaba (altura fija).
+      className={`flex items-center whitespace-nowrap font-bold uppercase leading-none tracking-widest ${className}`}
       style={{ height: `${logoHeight}px`, fontSize: `${Math.round(logoHeight * 0.55)}px` }}
     >
       {fallbackText}

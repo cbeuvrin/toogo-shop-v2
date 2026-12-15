@@ -89,6 +89,14 @@ export const useProducts = (publicTenantId?: string) => {
     }
   }, [tenantId, tenantLoading, user, publicTenantId]);
 
+  // Toogi (asistente fijo del panel) avisa cuando crea/edita productos por chat.
+  useEffect(() => {
+    const onUpdated = () => { if (tenantId) loadProducts(); };
+    window.addEventListener('toogo:data-updated', onUpdated);
+    return () => window.removeEventListener('toogo:data-updated', onUpdated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId]);
+
   const loadProducts = async () => {
     if (!tenantId) {
       console.log('Cannot load products - missing tenantId:', tenantId);

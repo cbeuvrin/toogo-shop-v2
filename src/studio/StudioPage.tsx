@@ -1,0 +1,684 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Eye, RotateCcw, X } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { supabase } from '@/integrations/supabase/client';
+import { PlanPromoModal } from '@/components/PlanPromoModal';
+import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
+import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Palette, type Tweak } from './designEngine';
+import { extractLogoColors } from './logoColors';
+import { accentHex } from './dashboardDesign';
+import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
+import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
+import { ColorWidget, DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
+import { AccountWidget, CreatingWidget } from './AccountStep';
+import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
+import { MASCOT_BURST_CLASS, TemplateBurst } from './TemplateBurst';
+import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StyleId } from './types';
+
+// /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
+// Izquierda: la conversación con preguntas y respuestas rápidas.
+// Derecha: la tienda REAL (las plantillas de producción) armándose en vivo.
+
+type Step = 'idea' | 'nombre' | 'estilo' | 'color' | 'logo' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
+interface Msg {
+  id: number;
+  from: 'toogi' | 'user';
+  text: string;
+  /** Toogi "escribiendo": se ven puntitos hasta que llega el texto. */
+  typing?: boolean;
+  /** Mientras se escribe este mensaje no se muestra la tarjeta del paso. */
+  gate?: boolean;
+}
+
+const TOOGO_PURPLE = '#7C3AED';
+
+const STEPPER: { id: Step; label: string }[] = [
+  { id: 'nombre', label: 'Nombre' },
+  { id: 'estilo', label: 'Estilo' },
+  { id: 'color', label: 'Color' },
+  { id: 'logo', label: 'Logo' },
+  { id: 'cobros', label: 'Cobros' },
+  { id: 'diseno', label: 'Diseño' },
+  { id: 'panel', label: 'Panel' },
+  { id: 'cuenta', label: 'Crear' },
+];
+const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'color', 'logo', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
+
+const IDEAS = [
+  'Vendo velas artesanales de soya',
+  'Ropa para mujer, estilo casual',
+  'Café de Chiapas en grano',
+  'Postres y pasteles por encargo',
+  'Joyería de plata hecha a mano',
+  'Accesorios para celular y gaming',
+];
+
+const EMPTY_BRIEF: StudioBrief = {
+  idea: '', storeName: '', subdomain: '', style: null,
+  logoChoice: null, logoDataUrl: null, logoColors: [], palette: null, paletteName: null, payments: null,
+};
+
+const STORAGE_KEY = 'toogo-studio:v1';
+
+interface Saved {
+  step: Step;
+  brief: StudioBrief;
+  messages: Msg[];
+  proposals: DesignProposal[];
+  selected: number;
+  dashboard: DashboardDesign;
+}
+
+function loadSaved(): Saved | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Saved;
+    // Si se quedó a medio crear, se regresa al paso de cuenta (la creación no se reanuda sola).
+    if (s.step === 'creando' || s.step === 'listo') s.step = 'cuenta';
+    // Lo que estaba "escribiéndose" al cerrar ya se muestra completo.
+    s.messages = (s.messages ?? []).map((m) => ({ ...m, typing: false, gate: false }));
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
+  idea: () => '¿Qué tienda quieres crear?',
+  nombre: (b) => {
+    const k = detectBusiness(b.idea);
+    return k.id === 'general'
+      ? '¡Me gusta! Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?'
+      : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?`;
+  },
+  estilo: (b) => `«${b.storeName}» suena muy bien. Tu dirección será ${b.subdomain}.toogo.store.\n\n¿Qué estilo va con tu marca?`,
+  color: (b) => `${styleById(b.style).label}, buena elección. Mira cómo se va viendo.\n\n¿Qué color manda en tu marca? Tócalo y lo ves en vivo.`,
+  logo: (b) => `${b.palette ? `${b.paletteName ?? 'Ese color'} le queda muy bien.` : 'Va, te preparo 3 combinaciones.'}\n\n¿Ya tienes logo?`,
+  cobros: (b) =>
+    (b.logoChoice === 'subido'
+      ? '¡Qué bonito logo! Tomé sus colores para una de las propuestas.'
+      : b.logoChoice === 'ia'
+        ? 'Perfecto: al crear tu tienda te diseño uno con IA.'
+        : 'Va, por ahora tu nombre será tu logo.') + '\n\n¿Cómo quieres cobrar?',
+  diseno: (b) =>
+    `Listo. Te preparé 3 diseños para ${b.storeName}. Con las flechas recorres las 10 plantillas, y abajo cambias colores y letra. También puedes pedírmelo aquí: «más oscuro», «otro color»…\n\nY sin presión: el diseño lo cambias cuando quieras, desde tu panel o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño de plantilla, a la medida de tu marca.`,
+  panel: () =>
+    '¡Excelente elección! Ahora tu panel: ahí vas a subir productos, ver tus pedidos y platicar conmigo.\n\nY no solo desde el panel: también vas a poder hablarme por WhatsApp. Me mandas la foto de un producto o una nota de voz y yo lo publico, o me preguntas cómo van tus pedidos. Eso lo activas después del registro, desde tu panel.\n\n¿Cómo quieres tu panel?',
+  cuenta: (b) => `Todo listo para crear ${b.storeName}. Solo falta tu cuenta para guardarla.`,
+  creando: (b) => `Creando ${b.storeName}… no cierres esta ventana.`,
+  listo: (b) => `¡${b.storeName} ya existe! Te llevo a tu panel; ahí sigo contigo y ahí mismo activas que me escribas por WhatsApp.`,
+};
+
+const PAYMENT_LABEL: Record<PaymentsChoice, string> = {
+  mercadopago: 'Con tarjeta (Mercado Pago)',
+  whatsapp: 'Pedidos por WhatsApp',
+  ambos: 'Los dos',
+};
+
+const StudioPage = () => {
+  const saved = useMemo(loadSaved, []);
+  const [step, setStep] = useState<Step>(saved?.step ?? 'idea');
+  const [brief, setBrief] = useState<StudioBrief>(saved?.brief ?? EMPTY_BRIEF);
+  const [messages, setMessages] = useState<Msg[]>(saved?.messages ?? []);
+  const [proposals, setProposals] = useState<DesignProposal[]>(saved?.proposals ?? []);
+  const [selected, setSelected] = useState(saved?.selected ?? 0);
+  const [dashboard, setDashboard] = useState<DashboardDesign>(saved?.dashboard ?? { layout: 'toogi-lado', accent: 'toogo' });
+  const [view, setView] = useState<CanvasView>('tienda');
+  const [device, setDevice] = useState<Device>('escritorio');
+  const [input, setInput] = useState('');
+  const [progress, setProgress] = useState<Partial<Record<CreateStepId, CreateProgress>>>({});
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [promo, setPromo] = useState<{ tenantId: string; url: string } | null>(null);
+  const [mobilePreview, setMobilePreview] = useState(false);
+  const tweakSeed = useRef(0);
+  const endRef = useRef<HTMLDivElement>(null);
+  const typingTimers = useRef<number[]>([]);
+  const typingUntil = useRef(0);
+  const { trackCompleteRegistration } = usePlatformFacebookPixel();
+
+  useEffect(() => () => typingTimers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  // Guardar el avance para que un recargar no borre la plática.
+  useEffect(() => {
+    const data: Saved = { step, brief, messages, proposals, selected, dashboard };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // El logo en base64 puede no caber: se guarda sin él.
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, brief: { ...brief, logoDataUrl: null } }));
+      } catch { /* sin espacio: no pasa nada */ }
+    }
+  }, [step, brief, messages, proposals, selected, dashboard]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, step, progress]);
+
+  // Lo del vendedor aparece al instante; lo de Toogi primero "se escribe" (puntitos)
+  // un momento proporcional al largo del texto, y en orden si hay varios seguidos.
+  const say = (from: Msg['from'], text: string, gate = false) => {
+    const id = Date.now() + Math.random();
+    if (from === 'user') {
+      setMessages((prev) => [...prev, { id, from, text }]);
+      return;
+    }
+    const now = Date.now();
+    const start = Math.max(now, typingUntil.current);
+    typingUntil.current = start + Math.min(1300, 450 + text.length * 5);
+    setMessages((prev) => [...prev, { id, from, text, typing: true, gate }]);
+    typingTimers.current.push(
+      window.setTimeout(() => {
+        setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, typing: false, gate: false } : m)));
+      }, typingUntil.current - now),
+    );
+  };
+
+  const goTo = (next: Step, b: StudioBrief = brief) => {
+    setStep(next);
+    say('toogi', QUESTIONS[next](b), true);
+  };
+
+  // La propuesta que se ve a la derecha: desde que eligió estilo hay vista previa.
+  const current: DesignProposal | null = proposals[selected] ?? null;
+  const payload = current ? { proposal: current, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
+  const brandColor = current?.colors.primary ?? TOOGO_PURPLE;
+  const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
+
+  const refreshProposals = (b: StudioBrief, keepSelected = false) => {
+    setProposals(buildProposals(b));
+    if (!keepSelected) setSelected(0);
+  };
+
+  // ── Respuestas ────────────────────────────────────────────────────────────
+  const answerIdea = (idea: string) => {
+    const b = { ...brief, idea };
+    setBrief(b);
+    say('user', idea);
+    goTo('nombre', b);
+  };
+
+  const answerName = (storeName: string, subdomain: string) => {
+    const b = { ...brief, storeName, subdomain };
+    setBrief(b);
+    say('user', storeName);
+    if (b.style) refreshProposals(b, true);
+    goTo('estilo', b);
+  };
+
+  const answerStyle = (style: StyleId) => {
+    const b = { ...brief, style };
+    setBrief(b);
+    refreshProposals(b);
+    say('user', styleById(style).label);
+    setView('tienda');
+    goTo('color', b);
+  };
+
+  // Color: al tocar se ve en vivo; «Me gusta» o «sorpréndeme» avanzan.
+  const pickColor = (palette: Palette, name: string) => {
+    const b: StudioBrief = { ...brief, palette, paletteName: name };
+    setBrief(b);
+    refreshProposals(b, true);
+    setView('tienda');
+  };
+  const answerColor = (keep: boolean) => {
+    const b: StudioBrief = keep ? brief : { ...brief, palette: null, paletteName: null };
+    setBrief(b);
+    refreshProposals(b, true);
+    say('user', keep ? b.paletteName ?? 'Este color' : 'Sorpréndeme');
+    goTo('logo', b);
+  };
+
+  const answerLogoFile = async (file: File) => {
+    if (file.size > 2 * 1024 * 1024) {
+      say('toogi', 'Ese archivo pesa más de 2 MB. ¿Tienes una versión más ligera?');
+      return;
+    }
+    const dataUrl: string = await new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.readAsDataURL(file);
+    });
+    const colors = await extractLogoColors(dataUrl).catch(() => []);
+    const b: StudioBrief = { ...brief, logoChoice: 'subido', logoDataUrl: dataUrl, logoColors: colors };
+    setBrief(b);
+    refreshProposals(b);
+    say('user', 'Subí mi logo');
+    goTo('cobros', b);
+  };
+
+  const answerLogo = (choice: 'ia' | 'solo-nombre') => {
+    const b: StudioBrief = { ...brief, logoChoice: choice, logoDataUrl: null, logoColors: [] };
+    setBrief(b);
+    refreshProposals(b);
+    say('user', choice === 'ia' ? 'Créalo con IA' : 'Por ahora, solo el nombre');
+    goTo('cobros', b);
+  };
+
+  const answerPayments = (payments: PaymentsChoice) => {
+    const b = { ...brief, payments };
+    setBrief(b);
+    refreshProposals(b);
+    say('user', PAYMENT_LABEL[payments]);
+    goTo('diseno', b);
+  };
+
+  const TWEAK_LABEL: Record<Tweak, string> = {
+    'mas-claro': 'Más claro', 'mas-oscuro': 'Más oscuro', 'otro-color': 'Otro color',
+    'otra-plantilla': 'Otra plantilla', 'otra-letra': 'Otra letra',
+  };
+
+  // `said` = el texto que escribió el vendedor (si vino del chat); si vino de un botón se usa su etiqueta.
+  const tweak = (t: Tweak, said?: string) => {
+    if (!current) return;
+    tweakSeed.current += 1;
+    const next = applyTweak(current, t, tweakSeed.current);
+    setProposals((prev) => prev.map((p, i) => (i === selected ? next : p)));
+    setView('tienda');
+    const changedTpl = next.templateId !== current.templateId;
+    say('user', said ?? TWEAK_LABEL[t]);
+    say(
+      'toogi',
+      t === 'mas-oscuro' && changedTpl
+        ? `Listo. Para fondo oscuro usé la plantilla ${templateLabel('cyber')}: es la que mejor se ve así.`
+        : t === 'mas-claro' && changedTpl
+          ? `Listo. Lo pasé a fondo claro con la plantilla ${templateLabel(next.templateId)}.`
+          : t === 'otra-plantilla'
+            ? `Ahora con la plantilla ${templateLabel(next.templateId)}.`
+            : 'Hecho. ¿Así?',
+    );
+  };
+
+  // Cambios desde la tarjeta de diseño (flechas, paletas, letra): se aplican a la propuesta elegida.
+  const patchCurrent = (fn: (p: DesignProposal) => DesignProposal) => {
+    setProposals((prev) => prev.map((p, i) => (i === selected ? fn(p) : p)));
+    setView('tienda');
+  };
+
+  // Los 3 sugeridos originales: tocar uno lo deja como se propuso (deshace la personalización).
+  const bases = useMemo(() => (brief.style ? buildProposals(brief) : []), [brief]);
+  const pickSuggested = (i: number) => {
+    setProposals((prev) => prev.map((p, j) => (j === i && bases[i] ? bases[i] : p)));
+    setSelected(i);
+    setView('tienda');
+  };
+
+  const confirmDesign = () => {
+    if (!current) return;
+    say('user', `Me quedo con «${current.name}»`);
+    setView('panel');
+    goTo('panel');
+  };
+
+  const confirmPanel = () => {
+    say('user', dashboard.layout === 'toogi-lado' ? 'Con Toogi a mi lado' : 'Clásico');
+    goTo('cuenta');
+  };
+
+  const create = async () => {
+    if (!current) return;
+    setCreateError(null);
+    setProgress({});
+    goTo('creando');
+    try {
+      const res = await createStoreFromStudio(brief, current, dashboard, (p) =>
+        setProgress((prev) => ({ ...prev, [p.step]: p })),
+      );
+      const { data: who } = await supabase.auth.getUser();
+      trackCompleteRegistration(who.user?.email ?? '', brief.subdomain);
+      setStep('listo');
+      say('toogi', QUESTIONS.listo(brief));
+      const url = await dashboardHandshakeUrl(res.host);
+      localStorage.removeItem(STORAGE_KEY);
+      try {
+        const { data } = await supabase.rpc('get_active_plan_promo');
+        if ((data as any)?.active) {
+          setPromo({ tenantId: res.tenantId, url });
+          return;
+        }
+      } catch { /* sin promo: seguimos */ }
+      setTimeout(() => { window.location.href = url; }, 2500);
+    } catch (e: any) {
+      const msg = e?.message || 'Algo salió mal al crear tu tienda.';
+      setCreateError(msg);
+      say('toogi', `No pude terminar: ${msg}`);
+      setStep(msg.includes('ocupada') ? 'nombre' : 'cuenta');
+    }
+  };
+
+  // Texto libre: cada paso entiende lo suyo; lo demás se resuelve con los botones.
+  const onFreeText = (text: string) => {
+    const t = text.toLowerCase();
+    if (step === 'idea') return answerIdea(text);
+    if (step === 'nombre') {
+      say('user', text);
+      say('toogi', 'Escríbelo en la cajita de arriba y revisa que la dirección esté libre.');
+      return;
+    }
+    if (step === 'estilo') {
+      const match = STYLES.find((s) => t.includes(s.label.toLowerCase().slice(0, 5)))
+        ?? (/(lujo|fino|elegan)/.test(t) ? STYLES[1] : /(color|alegre|divert)/.test(t) ? STYLES[2]
+          : /(oscur|negro|neon|neón|atrev)/.test(t) ? STYLES[4] : /(revista|editor)/.test(t) ? STYLES[5] : null);
+      if (match) return answerStyle(match.id);
+    }
+    if (step === 'color') {
+      if (/(sorpr|no s[ée]|t[úu] elige|da igual|cualquiera)/.test(t)) return answerColor(false);
+      const hit = colorFromText(t);
+      if (hit) {
+        pickColor(hit.palette, hit.name);
+        say('user', text);
+        say('toogi', `${hit.name}, así se ve. Si te gusta, dale «Me gusta este color».`);
+        return;
+      }
+    }
+    if (step === 'logo') {
+      if (/(no|ia|crea|diseña)/.test(t)) return answerLogo('ia');
+    }
+    if (step === 'cobros') {
+      if (/(los dos|ambos|las dos|todo)/.test(t)) return answerPayments('ambos');
+      if (/whats/.test(t)) return answerPayments('whatsapp');
+      if (/(tarjeta|mercado|mp)/.test(t)) return answerPayments('mercadopago');
+    }
+    if (step === 'diseno') {
+      const tw: Tweak | null = /oscur|negro/.test(t) ? 'mas-oscuro' : /clar|blanco/.test(t) ? 'mas-claro'
+        : /plantilla|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
+        : /color/.test(t) ? 'otro-color' : null;
+      if (tw) return tweak(tw, text);
+      say('user', text);
+      const n = /(1|primer|uno)/.test(t) ? 0 : /(2|segund|dos)/.test(t) ? 1 : /(3|tercer|tres)/.test(t) ? 2 : -1;
+      if (n >= 0) { setSelected(n); setView('tienda'); return; }
+      if (/(me gusta|me quedo|este|listo|perfecto)/.test(t)) return confirmDesign();
+      say('toogi', 'Aquí puedo cambiar colores, plantilla o letra. Los detalles finos los ajustamos juntos en tu panel con el Editor Visual IA.');
+      return;
+    }
+    if (step === 'panel') {
+      if (/(lado|fijo|derecha)/.test(t)) { setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
+      if (/(clásic|clasic|flotante)/.test(t)) { setDashboard({ ...dashboard, layout: 'clasico' }); return; }
+      if (/(listo|así|asi|va)/.test(t)) return confirmPanel();
+    }
+    say('user', text);
+    say('toogi', 'Elige una de las opciones de arriba y seguimos.');
+  };
+
+  const send = () => {
+    const text = input.trim();
+    if (!text) return;
+    setInput('');
+    onFreeText(text);
+  };
+
+  const restart = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    typingTimers.current.forEach((t) => window.clearTimeout(t));
+    typingTimers.current = [];
+    typingUntil.current = 0;
+    setStep('idea');
+    setBrief(EMPTY_BRIEF);
+    setMessages([]);
+    setProposals([]);
+    setSelected(0);
+    setView('tienda');
+  };
+
+  const stepIndex = ORDER.indexOf(step);
+  const busy = step === 'creando' || step === 'listo';
+  // Posición dentro del stepper (creando/listo cuentan como el último paso).
+  const stepperIdx = STEPPER.findIndex((s) => s.id === step);
+  const stepperPos = stepperIdx === -1 ? STEPPER.length - 1 : stepperIdx;
+  // Si hay varios mensajes de Toogi "escribiéndose", solo se ve el primero; los demás esperan su turno.
+  const visibleMessages = messages.filter((m, i) => !(m.typing && messages.slice(0, i).some((x) => x.typing)));
+  // La tarjeta del paso espera a que Toogi termine de hacer la pregunta.
+  const gated = messages.some((m) => m.typing && m.gate);
+
+  // ── Pantalla inicial (como Lovable: una sola caja grande) ─────────────────
+  if (step === 'idea') {
+    return (
+      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white" style={CHAT_FONT}>
+        {/* Brillo morado suave detrás de la caja */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse 55% 42% at 50% 58%, rgba(124,58,237,0.26) 0%, rgba(124,58,237,0.09) 45%, rgba(255,255,255,0) 72%)' }}
+        />
+        <Helmet><title>Crea tu tienda con Toogi · Toogo</title></Helmet>
+        <StudioHeader transparent />
+        <main className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-16 pt-6 text-center md:pt-10">
+          {/* Toogi tiembla, estalla y las plantillas quedan flotando alrededor */}
+          <TemplateBurst />
+          <img
+            src="/assets/toogo-mascot.png"
+            alt="Toogi"
+            className={`${MASCOT_BURST_CLASS} relative z-10 h-36 w-36 drop-shadow-[0_18px_30px_rgba(124,58,237,0.25)] md:h-48 md:w-48`}
+            draggable={false}
+          />
+          <h1 className="relative z-10 mt-4 text-[32px] font-medium leading-tight tracking-tight text-gray-800 md:text-5xl">¿Qué tienda quieres crear?</h1>
+          <p className="relative z-10 mt-3 text-sm text-gray-500 md:text-base">Cuéntamelo como se lo dirías a un amigo y la voy armando en vivo.</p>
+
+          <div className="relative z-10 mt-8 w-full">
+            <Composer
+              value={input}
+              onChange={setInput}
+              onSend={send}
+              brand={TOOGO_PURPLE}
+              size="lg"
+              autoFocus
+              placeholder="Ej: vendo velas de soya artesanales"
+            />
+          </div>
+
+          <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-1.5">
+            {IDEAS.map((idea) => (
+              <button
+                key={idea}
+                onClick={() => answerIdea(idea)}
+                className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-700 shadow-sm ring-1 ring-black/5 transition hover:bg-violet-50 hover:text-violet-800"
+              >
+                {idea}
+              </button>
+            ))}
+          </div>
+
+          <p className="relative z-10 mt-auto pt-10 text-[11px] text-gray-400">Gratis para empezar · Sin tarjeta · Tu tienda queda en tutienda.toogo.store</p>
+        </main>
+      </div>
+    );
+  }
+
+  // ── Widget del paso actual ────────────────────────────────────────────────
+  const widget = (() => {
+    switch (step) {
+      case 'nombre':
+        return <NameWidget idea={brief.idea} initial={brief.storeName} onDone={answerName} />;
+      case 'estilo':
+        return <StyleWidget suggested={suggestStyle(brief.idea)} current={brief.style} onPick={answerStyle} />;
+      case 'color':
+        return <ColorWidget style={brief.style} value={brief.palette} onPick={pickColor} onDone={() => answerColor(true)} onSkip={() => answerColor(false)} />;
+      case 'logo':
+        return <LogoWidget onPick={(c) => (c === 'subido' ? null : answerLogo(c))} onFile={answerLogoFile} />;
+      case 'cobros':
+        return <PaymentsWidget onPick={answerPayments} />;
+      case 'diseno':
+        return current ? (
+          <DesignsWidget
+            bases={bases}
+            selected={selected}
+            current={current}
+            onSelect={pickSuggested}
+            onTemplate={(id) => patchCurrent((p) => withTemplate(p, id))}
+            onPalette={(pal) => patchCurrent((p) => withPalette(p, pal))}
+            onCustomColor={(hex) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))))}
+            onFont={(token) => patchCurrent((p) => withFont(p, token))}
+            onConfirm={confirmDesign}
+          />
+        ) : null;
+      case 'panel':
+        return current ? (
+          <PanelWidget
+            value={dashboard}
+            brandColor={brandColor}
+            storeName={brief.storeName}
+            proposal={current}
+            onChange={(d) => { setDashboard(d); setView('panel'); }}
+            onConfirm={confirmPanel}
+          />
+        ) : null;
+      case 'cuenta':
+        return (
+          <>
+            {createError && <p className="mb-2 text-xs text-red-600">{createError}</p>}
+            <AccountWidget onReady={create} />
+          </>
+        );
+      case 'creando':
+      case 'listo':
+        return <CreatingWidget progress={progress} />;
+      default:
+        return null;
+    }
+  })();
+
+  const placeholder: Partial<Record<Step, string>> = {
+    estilo: 'O escríbelo: «algo elegante»…',
+    color: 'O escríbelo: «azul marino», «terracota»…',
+    diseno: 'Pídeme cambios: «más oscuro»…',
+    panel: 'O dime: «con Toogi a mi lado»',
+  };
+
+  return (
+    <div className="flex h-[100dvh] flex-col bg-gray-100" style={CHAT_FONT}>
+      <Helmet><title>{brief.storeName ? `${brief.storeName} · Estudio Toogo` : 'Estudio Toogo'}</title></Helmet>
+      <StudioHeader>
+        <nav className="hidden items-center gap-1 lg:flex">
+          {STEPPER.map((s, i) => {
+            const idx = ORDER.indexOf(s.id);
+            const done = idx < stepIndex;
+            const active = s.id === step;
+            return (
+              <button
+                key={s.id}
+                disabled={!done || busy}
+                onClick={() => goTo(s.id)}
+                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
+                  active ? 'bg-violet-600 text-white' : done ? 'text-violet-700 hover:bg-violet-50' : 'text-gray-400'
+                }`}
+                title={done ? `Cambiar ${s.label.toLowerCase()}` : undefined}
+              >
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${active ? 'bg-white/25' : done ? 'bg-violet-100' : 'bg-gray-100'}`}>
+                  {done ? '✓' : i + 1}
+                </span>
+                {s.label}
+              </button>
+            );
+          })}
+        </nav>
+        {payload && (
+          <button
+            onClick={() => setMobilePreview(true)}
+            className="flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1.5 text-xs font-medium text-white lg:hidden"
+          >
+            <Eye className="h-3.5 w-3.5" /> Ver mi tienda
+          </button>
+        )}
+        {!busy && (
+          <button onClick={restart} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800" title="Empezar de nuevo">
+            <RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Empezar de nuevo</span>
+          </button>
+        )}
+      </StudioHeader>
+
+      <div className="flex min-h-0 flex-1">
+        {/* Chat: la pared toma el color de la marca conforme se elige el diseño */}
+        <section className="relative flex w-full min-w-0 flex-col lg:w-[440px] lg:shrink-0 lg:border-r lg:border-black/5" style={wallStyle(brandColor)}>
+          <Bokeh />
+
+          {/* Celular: avance del paso (en escritorio está en el header) */}
+          <div className="relative px-4 pt-3 lg:hidden">
+            <div className="flex items-center justify-between text-[11px] font-medium text-gray-700">
+              <span>Paso {stepperPos + 1} de {STEPPER.length}</span>
+              <span>{STEPPER[stepperPos].label}</span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/60">
+              <div className="h-full rounded-full bg-gray-900 transition-all duration-500" style={{ width: `${((stepperPos + 1) / STEPPER.length) * 100}%` }} />
+            </div>
+          </div>
+
+          <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-5">
+            {visibleMessages.map((m, i) =>
+              m.from === 'toogi' ? (
+                <ToogiBubble key={m.id} first={i === 0 || visibleMessages[i - 1].from !== 'toogi'} typing={m.typing}>
+                  {m.text}
+                </ToogiBubble>
+              ) : (
+                <UserBubble key={m.id}>{m.text}</UserBubble>
+              ),
+            )}
+            {widget && !gated && <WidgetCard>{widget}</WidgetCard>}
+            <div ref={endRef} />
+          </div>
+
+          {!busy && step !== 'cuenta' && (
+            <div className="relative px-3 pb-3 pt-1">
+              <Composer
+                value={input}
+                onChange={setInput}
+                onSend={send}
+                brand={brandColor}
+                placeholder={placeholder[step] ?? 'Escríbele a Toogi…'}
+              />
+            </div>
+          )}
+        </section>
+
+        {/* Vista previa */}
+        <section className="hidden min-w-0 flex-1 lg:block">
+          <PreviewCanvas
+            payload={payload}
+            host={host}
+            view={view}
+            onViewChange={setView}
+            device={device}
+            onDeviceChange={setDevice}
+            dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
+          />
+        </section>
+      </div>
+
+      {/* Celular: la vista previa se abre encima (botón en el header) */}
+      {mobilePreview && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-gray-100 lg:hidden">
+          <button onClick={() => setMobilePreview(false)} className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow" aria-label="Cerrar">
+            <X className="h-5 w-5" />
+          </button>
+          <PreviewCanvas
+            payload={payload}
+            host={host}
+            view={view}
+            onViewChange={setView}
+            device="celular"
+            onDeviceChange={() => {}}
+            hideDevice
+            dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
+          />
+        </div>
+      )}
+
+      <PlanPromoModal open={!!promo} tenantId={promo?.tenantId ?? null} onDone={() => { if (promo) window.location.href = promo.url; }} />
+    </div>
+  );
+};
+
+const StudioHeader = ({ children, transparent = false }: { children?: React.ReactNode; transparent?: boolean }) => (
+  <header className={`relative flex h-14 shrink-0 items-center justify-between gap-4 px-4 ${transparent ? '' : 'border-b bg-white/80 backdrop-blur'}`}>
+    <Link to="/" className="flex items-center gap-2">
+      <img src="/assets/toogo-logo.png" alt="Toogo" className="h-7" />
+      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">Estudio</span>
+    </Link>
+    {children}
+    <Link to="/auth" className={`text-xs text-gray-500 hover:text-gray-800 ${children ? 'hidden sm:inline' : ''}`}>¿Ya tienes tienda? Entra</Link>
+  </header>
+);
+
+export default StudioPage;

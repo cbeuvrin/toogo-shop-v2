@@ -19,7 +19,7 @@ import { useState } from "react";
 import { useFavicon } from "@/hooks/useFavicon";
 
 // Template Switcher Component — 10 templates available
-const TemplateRenderer = (props: any) => {
+export const TemplateRenderer = (props: any) => {
   const { effectiveSettings } = props;
   const templateId = effectiveSettings?.template_id || 'default';
 

@@ -20,6 +20,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TenantSelector } from "@/components/dashboard/TenantSelector";
 import { supabase } from "@/integrations/supabase/client";
 import { useFavicon } from "@/hooks/useFavicon";
+import { useDashboardDesign } from "@/studio/dashboardDesign";
+import { ToogiDock } from "@/studio/ToogiDock";
+import { ACCENT_CLASS, DashboardAccentStyle } from "@/studio/DashboardAccentStyle";
 type DashboardSection = "resumen" | "productos" | "ordenes" | "pagos" | "envios" | "analytics" | "editor-visual" | "compartir" | "mi-perfil";
 // Sub-pestañas dentro de "Mi Perfil". Sirven como lista blanca de deep-links:
 // un ?tab= que coincida abre Mi Perfil y después la sub-pestaña correspondiente.
@@ -48,6 +51,11 @@ const Dashboard3 = () => {
   const [hideOnboarding, setHideOnboarding] = useState(false);
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>("mis-datos");
   const [logoUrl, setLogoUrl] = useState<string>('');
+  // Diseño del panel elegido en el Estudio (/crear): Toogi fijo a la derecha
+  // y color del panel. Sin preferencia guardada, el panel se ve como siempre.
+  const { design: panelDesign, update: updatePanelDesign } = useDashboardDesign(tenant?.id);
+  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const docked = panelDesign?.layout === 'toogi-lado';
 
   // Onboarding is "done" once the 5 steps are complete (step_5_publish = steps
   // 1-4 finished → the bar reads 5/5), OR when the user explicitly confirmed via
@@ -213,7 +221,8 @@ const Dashboard3 = () => {
     icon: Shield,
     label: "Legal"
   }];
-  return <div className="min-h-screen bg-background">
+  return <div className={`min-h-screen bg-background ${ACCENT_CLASS} ${docked && !dockCollapsed ? 'lg:pr-[380px]' : ''}`}>
+    {panelDesign?.accentColor && <DashboardAccentStyle color={panelDesign.accentColor} />}
     {/* Header */}
     <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center justify-between px-4 md:px-6">
@@ -232,6 +241,13 @@ const Dashboard3 = () => {
               <span className="md:hidden">Ver tienda</span>
             </a>
           </Button>
+
+          {!docked && tenant?.id && (
+            <Button variant="ghost" className="hidden lg:inline-flex rounded-[30px] text-xs md:text-sm" onClick={() => updatePanelDesign({ layout: 'toogi-lado' })}>
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Toogi fijo
+            </Button>
+          )}
 
           {isSuperAdmin && (
             <Button asChild variant="secondary" className="rounded-[30px] text-xs md:text-sm">
@@ -293,7 +309,7 @@ const Dashboard3 = () => {
           <TabsList className={`grid w-full ${isOnboardingComplete ? 'grid-cols-8' : 'grid-cols-9'} mb-4 bg-gray-100 p-2 rounded-[30px] h-auto gap-1`}>
             {tabItems.map(tab => <TabsTrigger key={tab.id} value={tab.id} className="flex items-center justify-center rounded-[25px] px-2 md:px-4 py-2 md:py-3 text-xs md:text-sm data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-700 transition-all duration-200">
               <tab.icon className="w-4 h-4 md:w-4 md:h-4 flex-shrink-0" />
-              <span className="hidden lg:inline md:ml-2">{tab.label}</span>
+              <span className={`hidden ${docked && !dockCollapsed ? '2xl:inline' : 'lg:inline'} md:ml-2`}>{tab.label}</span>
             </TabsTrigger>)}
           </TabsList>
 
@@ -364,7 +380,16 @@ const Dashboard3 = () => {
         </TabsContent>
       </Tabs>
     </main>
-    <ChatBotContainer />
+    {docked && tenant?.id ? (
+      <ToogiDock
+        tenantId={tenant.id}
+        accent={panelDesign?.accentColor || '#7C3AED'}
+        collapsed={dockCollapsed}
+        onCollapsedChange={setDockCollapsed}
+        onMakeFloating={() => updatePanelDesign({ layout: 'clasico' })}
+        onOpenWhatsApp={() => { setActiveTab("mi-perfil"); setProfileSubTab("whatsapp-bot"); }}
+      />
+    ) : <ChatBotContainer />}
   </div>;
 };
 export default Dashboard3;

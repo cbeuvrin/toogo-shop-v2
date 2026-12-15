@@ -1,0 +1,177 @@
+import { supabase } from '@/integrations/supabase/client';
+import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
+import { luminance, styleById } from './designEngine';
+import { saveDashboardDesign } from './dashboardDesign';
+import type { DashboardDesign, DesignProposal, StudioBrief } from './types';
+
+// Crea la tienda con lo que se decidió en el Estudio. Reusa las piezas que ya
+// existen en producción, en este orden:
+//   1. bootstrap-complete-tenant  → tienda, rol de dueño, ajustes base
+//   2. applyThemeProposal          → plantilla, colores, letra, barra de anuncio
+//   3. ai-quick-setup              → logo (si no subió), banner, categorías y productos con foto
+//   4. applyThemeProposal otra vez → ai-quick-setup elige su propia plantilla y
+//                                     colores; se vuelve a poner el diseño que el
+//                                     vendedor eligió y vio en la vista previa.
+//   5. diseño del panel            → visual_editor_data (dashboard/prefs)
+
+export type CreateStepId = 'tienda' | 'diseno' | 'ia' | 'panel';
+export type StepStatus = 'pendiente' | 'trabajando' | 'listo' | 'aviso';
+
+export interface CreateProgress {
+  step: CreateStepId;
+  status: StepStatus;
+  note?: string;
+}
+
+export const RESERVED_SUBDOMAINS = new Set([
+  'www', 'app', 'api', 'admin', 'dashboard', 'mail', 'blog', 'soporte', 'ayuda', 'crear',
+  'tienda', 'toogo', 'demo', 'static', 'cdn', 'auth', 'login', 'store', 'shop',
+]);
+
+async function fnError(e: any): Promise<string> {
+  try {
+    const body = await e?.context?.json?.();
+    if (body?.error) return String(body.error);
+  } catch { /* sin body JSON */ }
+  return e?.message || 'error desconocido';
+}
+
+async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | null> {
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg').replace('svg+xml', 'svg') || 'png';
+    const path = `user-uploaded/${tenantId}/logo_${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('logos').upload(path, blob, { contentType: blob.type, upsert: false });
+    if (error) throw error;
+    return supabase.storage.from('logos').getPublicUrl(path).data.publicUrl;
+  } catch (e) {
+    console.error('[Estudio] logo upload:', e);
+    return null;
+  }
+}
+
+function describeForAI(brief: StudioBrief): string {
+  const style = styleById(brief.style);
+  const pagos =
+    brief.payments === 'whatsapp' ? 'Recibe pedidos por WhatsApp.'
+    : brief.payments === 'mercadopago' ? 'Cobra con tarjeta a través de Mercado Pago.'
+    : 'Cobra con tarjeta (Mercado Pago) y también recibe pedidos por WhatsApp.';
+  const color = brief.palette ? ` Color principal de la marca: ${brief.palette.primary}.` : '';
+  return `${brief.idea.trim()}. El nombre de la tienda es "${brief.storeName}" (úsalo tal cual). Estilo visual: ${style.label.toLowerCase()} (${style.hint.toLowerCase()}).${color} ${pagos}`;
+}
+
+export interface CreateResult {
+  tenantId: string;
+  host: string;
+  aiOk: boolean;
+}
+
+export async function createStoreFromStudio(
+  brief: StudioBrief,
+  proposal: DesignProposal,
+  dashboard: DashboardDesign,
+  onProgress: (p: CreateProgress) => void,
+): Promise<CreateResult> {
+  const host = `${brief.subdomain}.toogo.store`;
+
+  // 1. Tienda
+  onProgress({ step: 'tienda', status: 'trabajando' });
+  const { data: boot, error: bootErr } = await supabase.functions.invoke('bootstrap-complete-tenant', {
+    body: { tenantName: brief.storeName, primaryHost: host, flowType: 'subdomain' },
+  });
+  if (bootErr || !boot?.success) {
+    const msg = bootErr ? await fnError(bootErr) : boot?.error;
+    if (String(msg).includes('Domain already exists') || String(msg).includes('DOMAIN_EXISTS')) {
+      throw new Error(`La dirección ${host} ya está ocupada. Elige otro nombre.`);
+    }
+    throw new Error(msg || 'No pude crear la tienda.');
+  }
+  const tenantId: string = boot.tenant.id;
+  onProgress({ step: 'tienda', status: 'listo' });
+
+  // 2. Diseño (primero, para que la tienda ya se vea bien aunque la IA tarde o falle)
+  onProgress({ step: 'diseno', status: 'trabajando' });
+  const logoUrl = brief.logoDataUrl ? await uploadLogo(tenantId, brief.logoDataUrl) : null;
+  if (logoUrl) await supabase.from('tenant_settings').update({ logo_url: logoUrl }).eq('tenant_id', tenantId);
+  await applyThemeProposal(tenantId, proposal);
+  await applyAnnouncementColors(tenantId, proposal);
+  onProgress({ step: 'diseno', status: 'listo' });
+
+  // 3. Contenido con IA (~45-60 s). Si falla, la tienda ya existe con su diseño.
+  onProgress({ step: 'ia', status: 'trabajando' });
+  let aiOk = false;
+  let bannerMade = false;
+  try {
+    const { data, error } = await supabase.functions.invoke('ai-quick-setup', {
+      body: { tenantId, description: describeForAI(brief), uploadedLogoUrl: logoUrl ?? undefined },
+    });
+    if (error) throw new Error(await fnError(error));
+    if (data?.error) throw new Error(data.error);
+    aiOk = true;
+    bannerMade = !!data?.banner_url;
+    onProgress({ step: 'ia', status: 'listo' });
+  } catch (e: any) {
+    console.error('[Estudio] ai-quick-setup:', e);
+    onProgress({ step: 'ia', status: 'aviso', note: 'Toogi no pudo crear los productos de ejemplo. Pídeselos en tu panel.' });
+  }
+
+  // 4. Volver a poner el diseño elegido + 5. diseño del panel
+  onProgress({ step: 'panel', status: 'trabajando' });
+  if (aiOk) {
+    // La vista previa pinta el título del hero con el color de la marca sobre un
+    // banner claro de muestra; el banner real de la IA es una foto (casi siempre
+    // oscura), donde ese color no se lee. Con banner de IA, el título va blanco.
+    await applyThemeProposal(tenantId, bannerMade ? { ...proposal, heroTitleColor: '#FFFFFF' } : proposal);
+    await applyAnnouncementColors(tenantId, proposal);
+    // ai-quick-setup renombra la tienda con lo que propuso la IA: se respeta el nombre elegido.
+    await supabase.from('tenants').update({ name: brief.storeName }).eq('id', tenantId);
+    await removeDefaultBanner(tenantId);
+  }
+  await saveDashboardDesign(tenantId, dashboard, proposal.colors.primary);
+  onProgress({ step: 'panel', status: 'listo' });
+
+  return { tenantId, host, aiOk };
+}
+
+/** URL para entrar al panel de la tienda nueva con la sesión ya iniciada. */
+export async function dashboardHandshakeUrl(host: string): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const s = data.session;
+  if (!s?.access_token || !s.refresh_token) return `https://${host}/dashboard?studio=1`;
+  const params = new URLSearchParams({
+    access_token: s.access_token,
+    refresh_token: s.refresh_token,
+    redirect: '/dashboard?studio=1',
+  });
+  return `https://${host}/auth/handshake#${params.toString()}`;
+}
+
+// Barra de anuncio del color de la marca (como se vio en la vista previa). Las
+// plantillas que no leen bgColor conservan su barra de siempre.
+export const announcementColors = (primary: string) => ({
+  bgColor: primary,
+  textColor: luminance(primary) < 0.5 ? '#FFFFFF' : '#111111',
+});
+
+async function applyAnnouncementColors(tenantId: string, proposal: DesignProposal) {
+  await mergeVisual(tenantId, 'announcement', 'top_bar', announcementColors(proposal.colors.primary));
+}
+
+// bootstrap-complete-tenant deja un banner de ejemplo (banner_1, sort 0) y
+// ai-quick-setup agrega el suyo (banner_main, también sort 0). La tienda se
+// queda con el que la consulta devuelva al último, así que a veces mostraba el
+// de ejemplo encima del generado. Si la IA ya puso banner, el de ejemplo sobra.
+async function removeDefaultBanner(tenantId: string) {
+  const { data } = await supabase
+    .from('visual_editor_data')
+    .select('id, data')
+    .eq('tenant_id', tenantId)
+    .eq('element_type', 'banner')
+    .in('element_id', ['banner_1', 'banner_main']);
+  const rows = (data ?? []) as { id: string; data: { imageUrl?: string } | null }[];
+  const hasAiBanner = rows.some((r) => r.data?.imageUrl && !r.data.imageUrl.includes('default-banner'));
+  const placeholder = rows.find((r) => r.data?.imageUrl?.includes('default-banner'));
+  if (hasAiBanner && placeholder) {
+    await supabase.from('visual_editor_data').delete().eq('id', placeholder.id);
+  }
+}

@@ -404,13 +404,23 @@ Iluminación profesional, composición elegante, alta resolución.`;
 
     // Si se generó banner, insertar en visual_editor_data como banner principal (sort=0)
     if (bannerUrl) {
-      // Limpiar banners existentes con sort=0 para evitar duplicados
+      // Limpiar banners existentes con sort=0 para evitar duplicados: el banner_main
+      // de una corrida anterior y el banner de ejemplo que deja bootstrap-complete-tenant
+      // (banner_1, también sort=0). Si quedan los dos, la tienda muestra el que la
+      // consulta devuelva al último y a veces tapaba al generado con el de ejemplo.
       await supabase
         .from('visual_editor_data')
         .delete()
         .eq('tenant_id', tenantId)
         .eq('element_type', 'banner')
         .eq('element_id', 'banner_main');
+      await supabase
+        .from('visual_editor_data')
+        .delete()
+        .eq('tenant_id', tenantId)
+        .eq('element_type', 'banner')
+        .eq('element_id', 'banner_1')
+        .eq('data->>imageUrl', '/assets/default-banner.jpg');
 
       await supabase.from('visual_editor_data').insert({
         tenant_id: tenantId,

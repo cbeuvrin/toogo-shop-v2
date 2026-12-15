@@ -1,0 +1,157 @@
+import { luminance, mixColors } from './designEngine';
+import { announcementColors } from './studioCreate';
+import type { DesignProposal } from './types';
+
+// Arma, a partir de una propuesta, el mismo objeto que useToogoStore entrega a
+// las plantillas — así la vista previa del Estudio usa las plantillas REALES
+// sin que exista todavía una tienda en la base de datos.
+
+export interface PreviewPayload {
+  proposal: DesignProposal;
+  storeName: string;
+  logoDataUrl: string | null;
+}
+
+// Se codifican también ( ) ' porque algunas plantillas usan la imagen en un
+// background-image: url(...) sin comillas.
+const svgUrl = (svg: string) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27')}`;
+
+function productImage(p: DesignProposal, index: number): string {
+  const { primary, secondary } = p.colors;
+  const a = mixColors(primary, '#FFFFFF', 0.55 + (index % 2) * 0.15);
+  const b = mixColors(secondary, '#FFFFFF', 0.25);
+  const cx = 200 + (index * 137) % 400;
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+  <rect width="800" height="1000" fill="url(#g)"/>
+  <circle cx="${cx}" cy="260" r="220" fill="#FFFFFF" fill-opacity="0.18"/>
+  <circle cx="${800 - cx}" cy="820" r="260" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="400" y="560" font-size="260" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>
+</svg>`);
+}
+
+const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Banner de muestra: un degradado suave (claro u oscuro según la paleta) para
+// que el título del hero, que va encima en casi todas las plantillas, se lea.
+// Atlántico no pone texto encima del banner, así que ahí el título va dentro.
+function bannerImage(p: DesignProposal, variant: number): string {
+  const { primary, secondary, background } = p.colors;
+  const dark = luminance(background) < 0.2;
+  const from = dark ? mixColors(primary, background, 0.78) : mixColors(secondary, background, 0.45);
+  const to = dark ? mixColors(secondary, background, 0.86) : mixColors(primary, background, 0.7);
+  const withTitle = p.templateId === 'default' && variant === 0;
+  const lines = p.heroTitle.split('\n').map(escapeXml);
+  const titleColor = p.heroTitleColor ?? (dark ? '#FFFFFF' : '#111111');
+  const subColor = dark ? '#E5E7EB' : '#374151';
+  const title = withTitle
+    ? `${lines.map((l, i) => `<text x="120" y="${300 + i * 125}" font-size="112" font-weight="700" font-family="Georgia, 'Times New Roman', serif" fill="${titleColor}">${l}</text>`).join('')}
+  <text x="124" y="${300 + lines.length * 125 - 30}" font-size="38" font-family="Helvetica, Arial, sans-serif" fill="${subColor}">${escapeXml(p.heroMessage)}</text>`
+    : '';
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
+  <rect width="1600" height="800" fill="url(#g)"/>
+  <circle cx="1250" cy="380" r="330" fill="#FFFFFF" fill-opacity="${dark ? 0.06 : 0.22}"/>
+  <circle cx="1350" cy="120" r="140" fill="#FFFFFF" fill-opacity="${dark ? 0.05 : 0.16}"/>
+  <circle cx="180" cy="760" r="260" fill="#000000" fill-opacity="${dark ? 0.18 : 0.04}"/>
+  <text x="1250" y="400" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>${title}
+</svg>`);
+}
+
+const slug = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+
+export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl }: PreviewPayload) {
+  const tenant = { id: 'studio-preview', name: storeName, plan: 'free', primary_host: 'preview.toogo.store', status: 'active' };
+  const darkBg = luminance(p.colors.background) < 0.2; // fondos casi negros
+  const settings = {
+    template_id: p.templateId,
+    store_name: storeName,
+    primary_color: p.colors.primary,
+    secondary_color: p.colors.secondary,
+    store_background_color: p.colors.background,
+    navbar_bg_color: p.colors.navbar,
+    footer_bg_color: darkBg ? p.colors.background : '#FFFFFF',
+    product_card_bg_color: darkBg ? mixColors(p.colors.background, '#FFFFFF', 0.06) : '#FFFFFF',
+    product_card_hover_color: p.colors.primary,
+    header_icon_color: darkBg ? '#E5E7EB' : '#374151',
+    footer_icon_color: darkBg ? '#E5E7EB' : '#1F2937',
+    header_icon_scale: 1,
+    footer_icon_scale: 1,
+    logo_url: logoDataUrl,
+    // Sin logo, el nombre hace de logo: más chico para que quepa en una línea.
+    logo_size: logoDataUrl ? 7 : 3.5,
+    whatsapp_number: null,
+    payment_providers: [],
+    shipping_enabled: false,
+  };
+
+  const categories = p.categories.map((name, i) => ({
+    id: `cat-${i}`, name, slug: slug(name), show_on_home: true, sort: i,
+  }));
+
+  const products = p.products.map((prod, i) => {
+    const img = productImage(p, i);
+    const cat = categories.find((c) => c.name === prod.category) ?? categories[0];
+    return {
+      id: `prod-${i}`,
+      title: prod.title,
+      name: prod.title,
+      description: prod.description,
+      price_mxn: prod.price,
+      sale_price_mxn: null,
+      product_type: 'simple',
+      status: 'active',
+      stock: 10,
+      features: i === 0 ? ['new_arrival'] : [],
+      images: [{ id: `img-${i}`, url: img, sort: 0 }],
+      image: img,
+      image_url: img,
+      categories: cat ? [{ id: cat.id, name: cat.name, slug: cat.slug }] : [],
+      variations: [],
+      priceVaries: false,
+    };
+  });
+
+  const banners = [0, 1, 2, 3].map((i) => ({
+    id: `banner-${i}`,
+    image: bannerImage(p, i % 2),
+    imageUrl: bannerImage(p, i % 2),
+    title: i === 0 ? p.heroTitle.replace(/\n/g, ' ') : p.categories[i % p.categories.length],
+    sort: i,
+  }));
+
+  const hero = {
+    title: p.heroTitle,
+    message: p.heroMessage,
+    styles: {
+      title: {
+        ...(p.heroTitleFont ? { fontFamily: p.heroTitleFont } : {}),
+        ...(p.heroTitleColor ? { color: p.heroTitleColor } : {}),
+      },
+    },
+    sectionBg: p.sectionBackgrounds ?? {},
+  };
+
+  return {
+    storeData: { ok: true, tenant, settings },
+    products,
+    categories,
+    banners,
+    contactData: null,
+    announcement: p.announcementText ? { text: p.announcementText, enabled: true, ...announcementColors(p.colors.primary) } : null,
+    ticker: p.tickerText ? { text: p.tickerText, enabled: true } : null,
+    textBanner: null,
+    testimonials: null,
+    hero,
+    featuredProducts: products.map((x) => x.id),
+    featuredProducts2: products.map((x) => x.id).reverse(),
+    effectiveSettings: settings,
+    tenant,
+    isLoading: false,
+    forcedTenantId: null,
+    hostname: 'preview.toogo.store',
+    hostOverride: null,
+  };
+}
