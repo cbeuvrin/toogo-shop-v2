@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,13 +34,6 @@ export const DashboardCategories = () => {
     showOnHome: true,
     parent_id: null
   });
-
-  useEffect(() => {
-    const dismissed = localStorage.getItem('categories-tutorial-dismissed');
-    if (!dismissed) {
-      setShowCategoryTutorial(true);
-    }
-  }, []);
 
   const generateSlug = (name: string) => {
     return name

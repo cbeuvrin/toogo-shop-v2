@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,14 +32,8 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  // El tutorial ya no salta solo (Toogi acompaña); queda detrás del botón "?".
   const [showProductsTutorial, setShowProductsTutorial] = useState(false);
-
-  useEffect(() => {
-    const dismissed = localStorage.getItem('products-tutorial-dismissed');
-    if (!dismissed) {
-      setShowProductsTutorial(true);
-    }
-  }, []);
 
   // Filter products based on search term
   const filteredProducts = useMemo(() => {

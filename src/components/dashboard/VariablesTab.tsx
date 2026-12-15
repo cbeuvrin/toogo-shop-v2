@@ -1,18 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { HelpCircle } from "lucide-react";
 import { ProductVariablesManager } from './ProductVariablesManager';
 import { ProductsTutorialModal } from "./ProductsTutorialModal";
 import { Button } from "@/components/ui/button";
 
 export const VariablesTab = () => {
+  // El tutorial ya no salta solo; queda detrás del botón "?".
   const [showVariablesTutorial, setShowVariablesTutorial] = useState(false);
-
-  useEffect(() => {
-    const dismissed = localStorage.getItem('variables-tutorial-dismissed');
-    if (!dismissed) {
-      setShowVariablesTutorial(true);
-    }
-  }, []);
 
   return (
     <div className="space-y-6">
