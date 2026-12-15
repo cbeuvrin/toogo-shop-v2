@@ -704,6 +704,79 @@ html:has(.lx) { scroll-behavior: smooth; }
 .lx .lx-dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #D4D3CD; cursor: pointer; padding: 0; transition: background 0.3s, transform 0.3s; }
 .lx .lx-dots button[aria-current="true"] { background: var(--ink); transform: scale(1.15); }
 
+/* ---- Preguntas: título a la izquierda, acordeón a la derecha ---- */
+.lx .lx-faq { padding: 0 0 150px; scroll-margin-top: 60px; }
+.lx .lx-faq-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+.lx .lx-faq-head .lx-eyebrow { margin-bottom: 18px; }
+.lx .lx-faq-head .lx-h2 { margin: 0; max-width: 12ch; }
+.lx .lx-faq-list details { border-top: 1px solid var(--line); }
+.lx .lx-faq-list details:last-of-type { border-bottom: 1px solid var(--line); }
+.lx .lx-faq-list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+.lx .lx-faq-list summary::-webkit-details-marker { display: none; }
+.lx .lx-faq-list summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+/* Más que gira a equis y se pinta de azul al abrir */
+.lx .lx-faq-ico {
+    flex: 0 0 auto;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform 0.3s var(--ease), background 0.2s;
+}
+.lx .lx-faq-ico::before,
+.lx .lx-faq-ico::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 2px;
+    margin: -1px 0 0 -6px;
+    border-radius: 2px;
+    background: var(--ink);
+}
+.lx .lx-faq-ico::after { transform: rotate(90deg); }
+.lx .lx-faq-list details[open] .lx-faq-ico { transform: rotate(45deg); background: var(--accent); box-shadow: none; }
+.lx .lx-faq-list details[open] .lx-faq-ico::before,
+.lx .lx-faq-list details[open] .lx-faq-ico::after { background: #fff; }
+.lx .lx-faq-list details p { margin: -6px 0 0; padding: 0 56px 26px 0; max-width: 62ch; color: var(--ink-2); }
+.lx .lx-faq-more { margin: 28px 0 0; color: var(--ink-2); font-size: 15px; }
+.lx .lx-faq-more button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.lx .lx-faq-more button:hover { color: var(--accent-deep); }
+@media (max-width: 1023px) {
+    .lx .lx-faq-grid { grid-template-columns: 1fr; gap: 36px; }
+    .lx .lx-faq-head .lx-h2 { max-width: 16ch; }
+}
+@media (max-width: 767px) {
+    .lx .lx-faq { padding-bottom: 100px; scroll-margin-top: 96px; }
+    .lx .lx-faq-list summary { padding: 20px 0; font-size: 1.05rem; gap: 16px; }
+    .lx .lx-faq-list details p { padding-right: 0; }
+}
+
 /* ---- Marquesina ---- */
 .lx .lx-marq-run { height: calc(100vh + 220vh); background: var(--dark); color: #fff; }
 .lx .lx-marq-stick {
@@ -741,7 +814,7 @@ html:has(.lx) { scroll-behavior: smooth; }
 .lx .lx-marq-mark img { width: 72%; }
 
 /* ---- Precios ---- */
-.lx .lx-price { padding: 40px 0 150px; scroll-margin-top: 60px; }
+.lx .lx-price { padding: 40px 0 120px; scroll-margin-top: 60px; }
 .lx .lx-price-head { text-align: center; }
 .lx .lx-price-head .lx-eyebrow { margin-bottom: 18px; }
 .lx .lx-price-sub { max-width: 46ch; margin: 22px auto 0; color: var(--ink-2); font-size: 1.02rem; }
@@ -892,7 +965,7 @@ html:has(.lx) { scroll-behavior: smooth; }
 }
 @media (max-width: 767px) {
     .lx { --gutter: 20px; }
-    .lx .lx-price { padding: 10px 0 100px; scroll-margin-top: 96px; }
+    .lx .lx-price { padding: 10px 0 80px; scroll-margin-top: 96px; }
     .lx .lx-plans { grid-template-columns: 1fr; max-width: 520px; margin-top: 40px; gap: 16px; }
     .lx .lx-plan { padding: 28px 22px 24px; border-radius: 22px; }
     .lx .lx-nav { top: 12px; padding: 0 12px; }

@@ -18,7 +18,7 @@ const BLUE = "#2671DE"; // azul de Toogi
 
 // Textos del hero
 const HERO_TITLE = "Cuéntame qué vendes y armo tu tienda gratis en minutos";
-const HERO_SUB = "Después administras todo desde WhatsApp, sin entrar a ningún panel.";
+const HERO_SUB = "Después administras todo desde WhatsApp, sin complicarte.";
 const HERO_NOTE = "Gratis para empezar · No pedimos tarjeta · Tu tienda queda en tutienda.toogo.store";
 const IDLE_PLACEHOLDER = "Escribe aquí...";
 const PLACEHOLDER_EXAMPLES = [
@@ -223,6 +223,23 @@ const PLANS = [
   },
 ];
 
+// Preguntas frecuentes. Las cuatro primeras son las mismas, palabra por
+// palabra, que lee Google en el HTML para buscadores (MKT_PAGES['/'] en
+// supabase/functions/store-seo-handler): si cambian aquí, cambiarlas allá.
+const FAQS: [string, string][] = [
+  ["¿Cuánto cuesta crear una tienda en TOOGO?", "Nada: el plan gratuito es real y no pide tarjeta. Creas tu tienda, subes productos y vendes sin pagar mensualidad."],
+  ["¿Cómo administro mi tienda desde WhatsApp?", "Mandas una foto con el precio y el producto se publica; recibes pedidos, cambias el diseño y consultas tus ventas por chat."],
+  ["¿Cómo cobro en línea?", "Conectas tu propia cuenta de Mercado Pago con un clic y tus clientes pagan con tarjeta de crédito, débito o saldo de Mercado Pago; el dinero llega directo a tu cuenta. También puedes recibir pedidos por WhatsApp y acordar el pago con tu cliente."],
+  ["¿Necesito saber programar?", "No. Eliges una plantilla, subes tus productos y tu tienda queda lista en unos 5 minutos."],
+  ["¿Puedo usar mi propio dominio?", "Sí. Empiezas gratis con un subdominio (mitienda.toogo.store) y cuando quieras conectas tu dominio o compras uno nuevo directo en TOOGO."],
+  ["¿Cómo funciona el soporte?", "Chat y correo, más guías paso a paso para resolver todo sin depender de terceros."],
+];
+const FAQ_SCHEMA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+});
+
 const Check = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
@@ -402,6 +419,7 @@ const LandingNext = () => {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+        <script type="application/ld+json">{FAQ_SCHEMA}</script>
       </Helmet>
       <div className="lx" ref={rootRef}>
         {/* BARRA */}
@@ -621,6 +639,27 @@ const LandingNext = () => {
                 ))}
               </div>
               <p className="lx-price-foot lx-reveal">¿Dudas? Empieza gratis y cambia de plan cuando quieras. Sin permanencia.</p>
+            </div>
+          </section>
+
+          {/* PREGUNTAS */}
+          <section className="lx-faq" id="faq" aria-labelledby="lx-faq-t">
+            <div className="lx-wrap lx-faq-grid">
+              <div className="lx-faq-head lx-reveal">
+                <p className="lx-eyebrow">/ Preguntas</p>
+                <h2 className="lx-h2" id="lx-faq-t">Lo que más nos preguntan</h2>
+              </div>
+              <div className="lx-faq-list lx-reveal">
+                {FAQS.map(([q, a]) => (
+                  <details key={q}>
+                    <summary>{q}<span className="lx-faq-ico" aria-hidden="true" /></summary>
+                    <p>{a}</p>
+                  </details>
+                ))}
+                <p className="lx-faq-more">
+                  ¿Otra duda? <button type="button" onClick={() => startStudio("faq_cta")}>Pregúntale a Toogi</button> y te contesta mientras armas tu tienda.
+                </p>
+              </div>
             </div>
           </section>
 
