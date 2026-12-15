@@ -21,7 +21,8 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 await page.goto(PREVIEW, { waitUntil: 'networkidle2', timeout: 60000 });
-await page.waitForSelector('.phone-img', { visible: true, timeout: 30000 });
+// La portada arranca con la caja de Toogi (el Estudio): la bolsa es el ancla.
+await page.waitForSelector('.burst-mascot', { visible: true, timeout: 30000 });
 
 // Recorrer toda la página para que cada .reveal reciba su clase .in
 await page.evaluate(async () => {
@@ -35,11 +36,6 @@ await new Promise((r) => setTimeout(r, 1200));
 
 const html = await page.evaluate(() => {
   const root = document.getElementById('root').cloneNode(true);
-  // La imagen estática del hero va 1px más grande que la regla CSS: así el
-  // repintado cuando React reemplaza el DOM es estrictamente menor y Chrome
-  // no emite un candidato LCP tardío (Render Delay de 2-6s si se omite).
-  const phone = root.querySelector('.phone-img');
-  if (phone) phone.style.width = 'min(441px,96.2vw)';
   // Fuera lo que monta JS después (chat de Toogi, portales, modales)
   root.querySelectorAll('.animate-scale-in, [data-radix-portal], [role="dialog"]').forEach((n) => n.remove());
   root.querySelectorAll(':scope > div:not(.l2root)').forEach((n) => n.remove());
@@ -47,7 +43,7 @@ const html = await page.evaluate(() => {
   return root.innerHTML;
 });
 
-if (!html.includes('phone-img') || !html.includes('l2root')) {
+if (!html.includes('burst-mascot') || !html.includes('l2root')) {
   throw new Error('La captura no parece la landing — ¿el preview está sirviendo otra cosa?');
 }
 writeFileSync(out, html);

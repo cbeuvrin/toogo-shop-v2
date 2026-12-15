@@ -1,12 +1,9 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-// Lazy: el chat arrastra todo su árbol de UI y no hace falta para pintar la
-// landing; se carga en el primer respiro del navegador.
-const ChatBotContainer = lazy(() => import("@/components/ChatBotContainer").then(m => ({ default: m.ChatBotContainer })));
 import { SEOHead } from "@/components/SEOHead";
 import { Helmet } from "react-helmet-async";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
+import { StudioStart } from "@/studio/StudioStart";
 import "./LandingNueva.css";
 
 const A = "/assets/l2";      // assets propios de esta landing
@@ -40,16 +37,11 @@ const FAQS = [
   ["¿Cómo funciona el soporte?", "Chat y correo, más guías paso a paso para resolver todo sin depender de terceros."],
 ];
 
-// landing.html (prerender por host) ya muestra el hero: si re-montamos con
-// las clases reveal "vírgenes", el hero se desvanecería y volvería a entrar.
-// Con el flag nace con .in y no se nota el relevo estático→React.
-const PRE = typeof window !== 'undefined' && (window as any).__prerendered === true;
-const IN = PRE ? ' in' : '';
-
+// landing.html (prerender por host) ya trae la portada pintada; el relevo
+// estático→React lo cuida la caja de Toogi (ver burstResumeStyle).
 const LandingNueva = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
-  const [chatReady, setChatReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -64,32 +56,37 @@ const LandingNueva = () => {
 
   useEffect(() => { trackPageView('/', 'TOOGO - Landing'); }, []);
 
-  // El chat de Toogi se monta cuando el navegador queda libre tras la carga
-  useEffect(() => {
-    const arm = () => setChatReady(true);
-    if ('requestIdleCallback' in window) {
-      const id = (window as any).requestIdleCallback(arm, { timeout: 2000 });
-      return () => (window as any).cancelIdleCallback?.(id);
-    }
-    const t = setTimeout(arm, 1500);
-    return () => clearTimeout(t);
-  }, []);
+  // (El globo de chat de la landing ya no va aquí: en la portada Toogi es la
+  // caja de arriba, y su saludo flotante se abría justo encima de ella.)
 
-  // "?crear=1" (CTA del blog): lleva directo al Estudio al llegar
+  // La caja de Toogi (arriba de todo) es donde se empieza a crear la tienda.
+  const focusStudio = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      document.querySelector<HTMLTextAreaElement>('.studio-start textarea')?.focus({ preventScroll: true });
+    }, 450);
+  };
+
+  // "?crear=1" (CTA del blog): deja la caja de Toogi lista para escribir
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('crear')) {
       trackLead('onboarding_started', { source: 'blog_cta' });
-      navigate('/crear', { replace: true });
+      window.history.replaceState(null, '', '/');
+      focusStudio();
     }
   }, []);
 
-  // Todos los botones de "crear tienda" llevan al Estudio (/crear): ahí Toogi
-  // hace las preguntas y crea la tienda. El modal de registro ya no se abre aquí.
+  // Todos los botones de "crear tienda" llevan a la caja de Toogi de arriba;
+  // con la idea escrita, la plática sigue en el Estudio (/crear).
   const startStudio = (source: string) => {
     trackLead('onboarding_started', { source });
     setMobileOpen(false);
-    navigate('/crear');
+    focusStudio();
+  };
+  const startWithIdea = (idea: string) => {
+    trackLead('onboarding_started', { source: 'home_studio' });
+    navigate('/crear', { state: { idea } });
   };
 
   // CTA flotante en móvil: aparece cuando el hero sale de pantalla
@@ -260,44 +257,14 @@ const LandingNueva = () => {
         </header>
 
         <main>
-          {/* HERO */}
-          <section className="hero" ref={heroRef}>
-            <div className="hero-content">
-              <div className="hero-copy">
-                <p className={`hero-badge reveal hero-r1${IN}`}>0% de comisión de por vida — solo para las primeras tiendas</p>
-                <h1 className={`hero-title reveal hero-r1${IN}`}>Tu tienda en línea gratis, manejada desde <span className="wa-nowrap"><span className="wa-word">WhatsApp</span><img src={`${A}/icons/whatsapp-green.svg`} alt="WhatsApp" className="wa-hero-icon" /></span></h1>
-                <p className={`hero-sub reveal hero-r2${IN}`}>Crea tu tienda gratis y contrólala con un mensaje de WhatsApp.</p>
-                <div className={`hero-ctas reveal hero-r3${IN}`}>
-                  <button type="button" className="btn btn-primary btn-lg" onClick={() => startStudio('hero_cta')}>Crear tienda gratis</button>
-                </div>
-                <p className={`hero-trust reveal hero-r3${IN}`}>Tu tienda queda lista en menos de 5 minutos · Sin tarjeta · Cancela cuando quieras</p>
-              </div>
-              <div className={`hero-visual reveal hero-rv${IN}`} aria-hidden="true">
-                <div className="hero-collage">
-                  <div className="collage-col col-a">
-                    {[`${TPL}/mediterraneo.webp`, `${TPL}/caribe.webp`, `${TPL}/nature.webp`].concat([`${TPL}/mediterraneo.webp`, `${TPL}/caribe.webp`, `${TPL}/nature.webp`]).map((s, i) => <img key={i} src={s} alt="" />)}
-                  </div>
-                  <div className="collage-col col-b">
-                    {[`${TPL}/pacifico.webp`, `${TPL}/indico.webp`, `${TPL}/atlantico.webp`].concat([`${TPL}/pacifico.webp`, `${TPL}/indico.webp`, `${TPL}/atlantico.webp`]).map((s, i) => <img key={i} src={s} alt="" />)}
-                  </div>
-                  <div className="collage-col col-c">
-                    {[`${TPL}/adriatico.webp`, `${TPL}/mediterraneo.webp`, `${TPL}/pacifico.webp`].concat([`${TPL}/adriatico.webp`, `${TPL}/mediterraneo.webp`, `${TPL}/pacifico.webp`]).map((s, i) => <img key={i} src={s} alt="" />)}
-                  </div>
-                </div>
-                <div className="hero-phone-wrap">
-                  {/* Es el elemento LCP: srcset para no bajar 850px en móvil,
-                      y fetchpriority alta para que Chrome no lo encole. */}
-                  <img
-                    src={`${A}/iphone-toogi.webp`}
-                    srcSet={`${A}/iphone-toogi-520.webp 520w, ${A}/iphone-toogi.webp 850w`}
-                    sizes="(max-width: 768px) 68vw, 440px"
-                    fetchPriority="high"
-                    alt="Conversación de WhatsApp con el asistente Toogi"
-                    className="phone-img"
-                  />
-                </div>
-              </div>
-            </div>
+          {/* PORTADA = ESTUDIO: la caja de Toogi arriba de todo (como Lovable).
+              La idea escrita viaja a /crear y ahí sigue la plática. */}
+          <section className="home-studio" ref={heroRef}>
+            <StudioStart
+              home
+              onIdea={startWithIdea}
+              subtitle="Cuéntale a Toogi qué vendes y arma tu tienda en línea gratis, en minutos. Después la manejas desde WhatsApp."
+            />
           </section>
 
           {/* VIDEO — entra reducido y crece con el scroll */}
@@ -577,12 +544,6 @@ const LandingNueva = () => {
         )}
 
       </div>
-
-      {chatReady && (
-        <Suspense fallback={null}>
-          <ChatBotContainer />
-        </Suspense>
-      )}
     </>
   );
 };

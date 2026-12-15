@@ -12,7 +12,12 @@
     --radius-card: 20px;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-.l2root * { margin: 0; padding: 0; box-sizing: border-box; }
+/* La caja de Toogi (.studio-start, arriba de la portada) va con Tailwind:
+   el reset de márgenes/relleno no debe tocarla ni a sus hijos. */
+.l2root *:not(.studio-start, .studio-start *) { margin: 0; padding: 0; box-sizing: border-box; }
+/* El bloque del Estudio en la portada: fondo blanco hasta el borde (la caja
+   trae su propio alto de pantalla y su aire para la barra fija). */
+.l2root .home-studio { background: #fff; }
 /* El que scrollea es el documento, no .l2root: smooth va en html (solo
    cuando esta landing está montada) para que los anclas del menú no salten. */
 html:has(.l2root) { scroll-behavior: smooth; }

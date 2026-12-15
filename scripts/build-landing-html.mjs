@@ -29,8 +29,8 @@ const outPath = join(root, 'dist', 'landing.html');
 let html = readFileSync(indexPath, 'utf8');
 const snippet = readFileSync(snippetPath, 'utf8');
 
-if (!snippet.includes('phone-img') || !snippet.includes('l2root')) {
-  throw new Error('El snippet no parece la landing (falta phone-img/l2root) — regenera con npm run capture:landing');
+if (!snippet.includes('burst-mascot') || !snippet.includes('l2root')) {
+  throw new Error('El snippet no parece la landing (falta burst-mascot/l2root) — regenera con npm run capture:landing');
 }
 
 // Reemplazar TODO el contenido de <div id="root"> (el loader estático) por el
@@ -84,7 +84,7 @@ writeFileSync(outPath, html);
 
 const kb = (html.length / 1024).toFixed(1);
 const checks = {
-  'phone-img en landing.html': html.includes('phone-img'),
+  'burst-mascot en landing.html': html.includes('burst-mascot'),
   'sin modulepreload de supabase': !/modulepreload[^>]*supabase-/.test(html),
   '__prerendered flag': html.includes('window.__prerendered'),
   'script del bundle intacto': html.includes('<script type="module"'),

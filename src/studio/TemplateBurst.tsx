@@ -21,10 +21,16 @@ const CARDS = [
 const FLY_MS = 950; // duración del vuelo; el flotar empieza al aterrizar
 const BOOM_MS = 1750; // momento del estallido (tras el temblor)
 
+// Todos los retardos suman --t0 (0 por defecto). La portada llega
+// prerenderizada (landing.html) y la animación arranca en el HTML estático;
+// cuando React reemplaza ese DOM, un --t0 negativo con lo ya transcurrido hace
+// que cada animación siga donde iba en vez de volver a empezar desde el montón.
+const T0 = 'var(--t0,0ms)';
+
 const CSS = `
 .burst-layer{--oy:96px;--pile-k:.6;--ss:.9}
 @media (min-width:768px){.burst-layer{--oy:136px;--pile-k:1;--ss:.5}}
-.burst-mascot{animation:burst-shake 1.2s ease-in-out .5s both,burst-pop .6s cubic-bezier(.3,1.3,.5,1) ${BOOM_MS}ms forwards}
+.burst-mascot{animation:burst-shake 1.2s ease-in-out calc(.5s + ${T0}) both,burst-pop .6s cubic-bezier(.3,1.3,.5,1) calc(${BOOM_MS}ms + ${T0}) forwards}
 @keyframes burst-shake{
   0%,8%{transform:rotate(0) scale(1)}
   16%{transform:rotate(-2deg) scale(1.01)}24%{transform:rotate(2deg) scale(1.02)}
@@ -37,14 +43,14 @@ const CSS = `
 @keyframes burst-pop{
   0%{transform:scale(1.2)}35%{transform:scale(1.45)}60%{transform:scale(.9)}80%{transform:scale(1.05)}100%{transform:scale(1)}
 }
-.burst-ring{position:absolute;left:50%;top:var(--oy);width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:9999px;border:3px solid rgba(124,58,237,.5);opacity:0;animation:burst-ring .8s ease-out ${BOOM_MS}ms forwards}
-.burst-ring.b{border-width:2px;animation-delay:${BOOM_MS + 90}ms}
+.burst-ring{position:absolute;left:50%;top:var(--oy);width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:9999px;border:3px solid rgba(124,58,237,.5);opacity:0;animation:burst-ring .8s ease-out calc(${BOOM_MS}ms + ${T0}) forwards}
+.burst-ring.b{border-width:2px;animation-delay:calc(${BOOM_MS + 90}ms + ${T0})}
 @keyframes burst-ring{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(3.6)}}
 .burst-card{position:absolute;left:50%;top:var(--oy);width:58px;
   --tx:var(--tx-m);--ty:var(--ty-m);
   --pile:translate(calc(-50% + var(--sx) * var(--pile-k)),calc(-50% + var(--sy) * var(--pile-k))) scale(var(--ss)) rotate(var(--srot));
   transform:var(--pile);
-  animation:burst-jitter 1.25s ease-in-out .5s both,burst-fly ${FLY_MS}ms cubic-bezier(.2,.9,.3,1.18) var(--d) forwards;will-change:transform}
+  animation:burst-jitter 1.25s ease-in-out calc(.5s + ${T0}) both,burst-fly ${FLY_MS}ms cubic-bezier(.2,.9,.3,1.18) calc(var(--d) + ${T0}) forwards;will-change:transform}
 @media (min-width:768px){.burst-card{width:128px;--tx:var(--tx-d);--ty:var(--ty-d)}}
 @media (min-width:1024px){.burst-card{width:160px}}
 @keyframes burst-jitter{
@@ -58,7 +64,7 @@ const CSS = `
   0%{transform:var(--pile)}
   100%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1) rotate(var(--rot))}
 }
-.burst-float{display:block;animation:burst-float var(--fdur) ease-in-out var(--fdelay) infinite}
+.burst-float{display:block;animation:burst-float var(--fdur) ease-in-out calc(var(--fdelay) + ${T0}) infinite}
 .burst-float.b{animation-name:burst-float-b}
 @keyframes burst-float{
   0%,100%{transform:translate(0,0) rotate(0)}
@@ -80,6 +86,19 @@ const CSS = `
 
 // Clase para la bolsa de Toogi (tiembla y estalla).
 export const MASCOT_BURST_CLASS = 'burst-mascot';
+
+// Estilo para el contenedor de la bolsa y la capa (ahí se hereda --t0). Solo
+// aplica la primera vez que se monta sobre una página prerenderizada: ahí la
+// animación ya corre desde el primer pintado y debe continuar, no reiniciarse.
+// Al volver a la portada después (navegación interna) el boom se repite entero.
+let resumed = false;
+export function burstResumeStyle(): React.CSSProperties | undefined {
+  if (resumed || typeof window === 'undefined' || !(window as any).__prerendered) return undefined;
+  resumed = true;
+  const paint = performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint');
+  const elapsed = Math.max(0, performance.now() - (paint?.startTime ?? 0));
+  return { '--t0': `-${Math.round(elapsed)}ms` } as React.CSSProperties;
+}
 
 export const TemplateBurst = () => (
   <div aria-hidden className="burst-layer pointer-events-none absolute inset-0 z-0 overflow-visible">

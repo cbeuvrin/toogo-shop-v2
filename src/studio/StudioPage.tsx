@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, RotateCcw, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,7 +13,7 @@ import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { ColorWidget, DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
-import { MASCOT_BURST_CLASS, TemplateBurst } from './TemplateBurst';
+import { StudioStart } from './StudioStart';
 import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StyleId } from './types';
 
 // /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
@@ -44,15 +44,6 @@ const STEPPER: { id: Step; label: string }[] = [
   { id: 'cuenta', label: 'Crear' },
 ];
 const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'color', 'logo', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
-
-const IDEAS = [
-  'Vendo velas artesanales de soya',
-  'Ropa para mujer, estilo casual',
-  'Café de Chiapas en grano',
-  'Postres y pasteles por encargo',
-  'Joyería de plata hecha a mano',
-  'Accesorios para celular y gaming',
-];
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
@@ -423,6 +414,23 @@ const StudioPage = () => {
     setView('tienda');
   };
 
+  // La portada (toogo.store) trae la idea ya escrita en el estado de la
+  // navegación: se empieza de cero con ella y se limpia para que recargar
+  // no la vuelva a disparar.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const idea = (location.state as { idea?: string } | null)?.idea?.trim();
+    if (!idea) return;
+    navigate('/crear', { replace: true, state: null });
+    restart();
+    const b = { ...EMPTY_BRIEF, idea };
+    setBrief(b);
+    say('user', idea);
+    goTo('nombre', b);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const stepIndex = ORDER.indexOf(step);
   const busy = step === 'creando' || step === 'listo';
   // Posición dentro del stepper (creando/listo cuentan como el último paso).
@@ -437,52 +445,9 @@ const StudioPage = () => {
   if (step === 'idea') {
     return (
       <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white" style={CHAT_FONT}>
-        {/* Brillo morado suave detrás de la caja */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse 55% 42% at 50% 58%, rgba(124,58,237,0.26) 0%, rgba(124,58,237,0.09) 45%, rgba(255,255,255,0) 72%)' }}
-        />
         <Helmet><title>Crea tu tienda con Toogi · Toogo</title></Helmet>
         <StudioHeader transparent />
-        <main className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-16 pt-6 text-center md:pt-10">
-          {/* Toogi tiembla, estalla y las plantillas quedan flotando alrededor */}
-          <TemplateBurst />
-          <img
-            src="/assets/toogo-mascot.png"
-            alt="Toogi"
-            className={`${MASCOT_BURST_CLASS} relative z-10 h-36 w-36 drop-shadow-[0_18px_30px_rgba(124,58,237,0.25)] md:h-48 md:w-48`}
-            draggable={false}
-          />
-          <h1 className="relative z-10 mt-4 text-[32px] font-medium leading-tight tracking-tight text-gray-800 md:text-5xl">¿Qué tienda quieres crear?</h1>
-          <p className="relative z-10 mt-3 text-sm text-gray-500 md:text-base">Cuéntamelo como se lo dirías a un amigo y la voy armando en vivo.</p>
-
-          <div className="relative z-10 mt-8 w-full">
-            <Composer
-              value={input}
-              onChange={setInput}
-              onSend={send}
-              brand={TOOGO_PURPLE}
-              size="lg"
-              autoFocus
-              placeholder="Ej: vendo velas de soya artesanales"
-            />
-          </div>
-
-          <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-1.5">
-            {IDEAS.map((idea) => (
-              <button
-                key={idea}
-                onClick={() => answerIdea(idea)}
-                className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-700 shadow-sm ring-1 ring-black/5 transition hover:bg-violet-50 hover:text-violet-800"
-              >
-                {idea}
-              </button>
-            ))}
-          </div>
-
-          <p className="relative z-10 mt-auto pt-10 text-[11px] text-gray-400">Gratis para empezar · Sin tarjeta · Tu tienda queda en tutienda.toogo.store</p>
-        </main>
+        <StudioStart onIdea={answerIdea} />
       </div>
     );
   }
