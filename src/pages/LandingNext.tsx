@@ -1,86 +1,25 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { SEOHead } from "@/components/SEOHead";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
-import { IDEAS, StudioStart } from "@/studio/StudioStart";
-import { Composer } from "@/studio/ChatUI";
+import { StudioStart } from "@/studio/StudioStart";
 import "./LandingNext.css";
 
-// Landing nueva (/nueva). Estructura y efectos de scroll de la plantilla
+// Portada de toogo.store. Estructura y efectos de scroll de la plantilla
 // "Ledger" (Temlis) adaptados a Toogo; ver LandingNext.css para el detalle de
-// cada efecto. El hero es la caja de Toogi de la portada actual (StudioStart),
-// con la barra y la letra de esta página. Todo el contenido existe en el HTML sin JS: el motor de scroll
-// solo escribe variables CSS de progreso.
+// cada efecto. El hero es la caja de Toogi (StudioStart) con los diseños
+// quietos detrás y el campo de Toogi debajo. Todo el contenido existe en el
+// HTML sin JS: el motor de scroll solo escribe variables CSS de progreso.
 
 const A = "/assets/l2";
 const TPL = "/assets/l2/tpl";
-const T = "/assets/templates";
 const BLUE = "#2671DE"; // azul de Toogi
 
-// Textos del hero (los mismos en las tres versiones)
+// Textos del hero
 const HERO_TITLE = "Cuéntame qué vendes y armo tu tienda gratis en minutos";
 const HERO_SUB = "Después administras todo desde WhatsApp, sin entrar a ningún panel.";
-const HERO_NOTE = "Gratis para empezar · Sin tarjeta · Tu tienda queda en tutienda.toogo.store";
-
-// Los diez diseños, con los nombres y etiquetas de la portada en producción
-const STORES = [
-  { img: `${TPL}/atlantico.webp`, name: "Atlántico", tags: ["Versátil", "Clásico"] },
-  { img: `${TPL}/pacifico.webp`, name: "Pacífico", tags: ["Deporte", "Dinámico", "Moderno"] },
-  { img: `${TPL}/mediterraneo.webp`, name: "Mediterráneo", tags: ["Lujo", "Moda"] },
-  { img: `${TPL}/adriatico.webp`, name: "Adriático", tags: ["Moda", "Editorial", "Moderno"] },
-  { img: `${TPL}/indico.webp`, name: "Índico", tags: ["Moda", "Hero Foto", "Split Layout"] },
-  { img: `${TPL}/caribe.webp`, name: "Caribe", tags: ["Moda", "Elegante", "Premium"] },
-  { img: `${TPL}/nature.webp`, name: "Nature & Earth", tags: ["Ecológico", "Outdoor", "Limpio"] },
-  { img: `${T}/premium_brand.svg`, name: "Premium Brand", tags: ["Premium", "Café", "Oscuro"] },
-  { img: `${T}/bauhaus.svg`, name: "Bauhaus", tags: ["Editorial", "Arte", "Geométrico"] },
-  { img: `${T}/cyber.svg`, name: "Cyber", tags: ["Tech", "Dark", "Neón"] },
-];
-
-// Versión del hero para comparar: /nueva (actual), /nueva?hero=a, ?hero=b,
-// ?hero=c (Limpia) y ?hero=d (Chat)
-type HeroVariant = "actual" | "a" | "b" | "c" | "d";
-const HERO_VARIANTS: HeroVariant[] = ["actual", "a", "b", "c", "d"];
-const HERO_NAMES: Record<HeroVariant, string> = { actual: "Actual", a: "Reordenado", b: "Tiendas de fondo", c: "Limpia", d: "Chat" };
-const readHero = (): HeroVariant => {
-  if (typeof window === "undefined") return "actual";
-  const v = new URLSearchParams(window.location.search).get("hero");
-  return HERO_VARIANTS.includes(v as HeroVariant) ? (v as HeroVariant) : "actual";
-};
-
-// Caja de pregunta de las versiones A y B: la misma del Estudio (Composer),
-// en azul, con las sugerencias opcionales y la línea de "Gratis para empezar".
-const HeroAsk = ({ onIdea, chips = false }: { onIdea: (idea: string) => void; chips?: boolean }) => {
-  const [text, setText] = useState("");
-  // En táctil no se enfoca solo: abriría el teclado al cargar.
-  const autoFocus = useMemo(() => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches, []);
-  const send = () => {
-    const t = text.trim();
-    if (!t) return;
-    setText("");
-    onIdea(t);
-  };
-  return (
-    <>
-      <div className="lx-ask">
-        <Composer value={text} onChange={setText} onSend={send} brand={BLUE} size="lg" autoFocus={autoFocus} placeholder="Ej: vendo velas de soya artesanales" />
-      </div>
-      {chips && (
-        <div className="lx-chips">
-          {IDEAS.map((idea) => (
-            <button key={idea} type="button" onClick={() => onIdea(idea)}>{idea}</button>
-          ))}
-        </div>
-      )}
-      <p className="lx-hero-note">{HERO_NOTE}</p>
-    </>
-  );
-};
-
-// ---- Heroes C (Limpia) y D (Chat): sin abanico de tiendas, el campo manda ----
-const HERO_SUB_CD = "Después la administras desde WhatsApp.";
-const HERO_NOTE_CD = "Gratis para empezar · No pedimos tarjeta · Tu tienda queda en tutienda.toogo.store";
-const TOOGI_HELLO = "Hola, soy Toogi. Cuéntame qué vendes y armo tu tienda gratis en minutos. Después la administras desde WhatsApp.";
+const HERO_NOTE = "Gratis para empezar · No pedimos tarjeta · Tu tienda queda en tutienda.toogo.store";
 const IDLE_PLACEHOLDER = "Escribe aquí...";
 const PLACEHOLDER_EXAMPLES = [
   "vendo velas de soya artesanales",
@@ -89,13 +28,13 @@ const PLACEHOLDER_EXAMPLES = [
   "vendo ropa de mujer tallas grandes",
 ];
 // [etiqueta del chip, frase con la que llena el campo]
-const CHIPS_CD: [string, string][] = [
+const CHIPS: [string, string][] = [
   ["Papelería", "tengo una papelería"],
   ["Postres por encargo", "hago postres por encargo"],
   ["Ropa", "vendo ropa"],
   ["Accesorios", "vendo accesorios"],
 ];
-const TYPE_MS = 30; // por carácter, en el tecleo de la burbuja y del placeholder
+const TYPE_MS = 30; // por carácter, en el tecleo del placeholder
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Placeholder que escribe y borra los ejemplos en bucle mientras `on` sea true
@@ -122,41 +61,20 @@ const useLoopingPlaceholder = (on: boolean, idle: string) => {
   return text;
 };
 
-// Tecleo de la burbuja de Toogi: ~600 ms de "escribiendo..." y luego el texto
-// letra por letra. Con movimiento reducido aparece completo de inmediato.
-const useTypewriter = (full: string) => {
-  const reduce = useMemo(reducedMotion, []);
-  const [shown, setShown] = useState(reduce ? full.length : 0);
-  const [phase, setPhase] = useState<"dots" | "typing" | "done">(reduce ? "done" : "dots");
-  useEffect(() => {
-    if (reduce) return;
-    let n = 0, t = 0;
-    const tick = () => {
-      n += 1;
-      setShown(n);
-      if (n >= full.length) { setPhase("done"); return; }
-      t = window.setTimeout(tick, TYPE_MS);
-    };
-    t = window.setTimeout(() => { setPhase("typing"); tick(); }, 600);
-    return () => window.clearTimeout(t);
-  }, [full, reduce]);
-  return { shown, phase };
-};
-
 const ArrowUp = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
-// Campo de C y D: Enter o la flecha envían (mismo flujo que las demás
-// versiones: la idea viaja a /crear). Foco automático solo en escritorio
-// (>= 768px); ese foco no cuenta como interacción, así que el placeholder
-// sigue animándose hasta que la persona toque el campo, escriba o elija un chip.
-const HeroField = ({ onIdea, avatar = false, animate }: { onIdea: (idea: string) => void; avatar?: boolean; animate: boolean }) => {
+// Campo de Toogi: Enter o la flecha envían y la idea viaja a /crear. Foco
+// automático solo en escritorio (>= 768px); ese foco no cuenta como
+// interacción, así que el placeholder sigue animándose hasta que la persona
+// toque el campo, escriba o elija un chip.
+const HeroField = ({ onIdea }: { onIdea: (idea: string) => void }) => {
   const [text, setText] = useState("");
   const [engaged, setEngaged] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const autoFocusing = useRef(false);
-  const placeholder = useLoopingPlaceholder(animate && !engaged, IDLE_PLACEHOLDER);
+  const placeholder = useLoopingPlaceholder(!engaged, IDLE_PLACEHOLDER);
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -190,8 +108,8 @@ const HeroField = ({ onIdea, avatar = false, animate }: { onIdea: (idea: string)
 
   return (
     <>
-      <form className={`lx-field${avatar ? " has-avatar" : ""}`} onSubmit={(e) => { e.preventDefault(); send(); }}>
-        {avatar && <span className="lx-field-avatar" aria-hidden="true"><img src="/assets/toogo-mascot.png" alt="" /></span>}
+      <form className="lx-field" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <span className="lx-field-avatar" aria-hidden="true"><img src="/assets/toogo-mascot.png" alt="" /></span>
         <textarea
           ref={ref}
           rows={1}
@@ -207,14 +125,14 @@ const HeroField = ({ onIdea, avatar = false, animate }: { onIdea: (idea: string)
         />
         <button type="submit" className="lx-field-send" aria-label="Enviar"><ArrowUp /></button>
       </form>
-      <div className="lx-chips lx-chips-cd">
-        {CHIPS_CD.map(([label, phrase]) => (
+      <div className="lx-chips">
+        {CHIPS.map(([label, phrase]) => (
           <button key={label} type="button" onClick={() => pick(phrase)}>{label}</button>
         ))}
       </div>
       {/* Cada frase entera en su renglón: el punto medio nunca empieza una línea */}
       <p className="lx-hero-note">
-        {HERO_NOTE_CD.split(" · ").map((part, i, all) => (
+        {HERO_NOTE.split(" · ").map((part, i, all) => (
           <Fragment key={part}>
             {i > 0 && " "}
             <span className="lx-note-part">{part}{i < all.length - 1 ? " ·" : ""}</span>
@@ -222,32 +140,6 @@ const HeroField = ({ onIdea, avatar = false, animate }: { onIdea: (idea: string)
         ))}
       </p>
     </>
-  );
-};
-
-// D: el título es el primer mensaje de Toogi. La burbuja reserva su tamaño
-// final desde el inicio (copia invisible del texto), así nada se mueve
-// mientras teclea. El texto completo va en un h1 para lectores de pantalla.
-const HeroChat = ({ onIdea }: { onIdea: (idea: string) => void }) => {
-  const { shown, phase } = useTypewriter(TOOGI_HELLO);
-  return (
-    <section className="lx-hero lx-heroD" id="inicio">
-      <div className="lx-hero-col lx-cd-col">
-        <h1 className="sr-only">{TOOGI_HELLO}</h1>
-        <div className="lx-chat" aria-hidden="true">
-          <span className="lx-chat-avatar"><img src="/assets/toogo-mascot.png" alt="" /></span>
-          <div className="lx-chat-slot">
-            <p className="lx-bubble lx-bubble-sizer">{TOOGI_HELLO}</p>
-            <p className="lx-bubble lx-bubble-live">
-              {phase === "dots"
-                ? <span className="lx-typing">escribiendo<i>.</i><i>.</i><i>.</i></span>
-                : TOOGI_HELLO.slice(0, shown)}
-            </p>
-          </div>
-        </div>
-        <HeroField onIdea={onIdea} animate={phase === "done"} />
-      </div>
-    </section>
   );
 };
 
@@ -350,8 +242,6 @@ const LandingNext = () => {
   const { trackPageView, trackLead } = usePlatformFacebookPixel();
   const [menu, setMenu] = useState(false);
   const [quote, setQuote] = useState(0);
-  const hero = useMemo(readHero, []);
-  const showSwitch = useMemo(() => import.meta.env.DEV || (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("hero")), []);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const zoomRunRef = useRef<HTMLDivElement>(null);
@@ -365,7 +255,7 @@ const LandingNext = () => {
   const circleRunRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { trackPageView("/nueva", "TOOGO - Landing nueva"); }, []);
+  useEffect(() => { trackPageView("/", "TOOGO - Landing"); }, []);
 
   // Los botones de "Crear mi tienda" suben a la caja de Toogi y la enfocan.
   const focusAsk = () => {
@@ -377,7 +267,16 @@ const LandingNext = () => {
     setMenu(false);
     focusAsk();
   };
-  // La idea escrita viaja a /crear y ahí sigue la plática (igual que la portada actual).
+
+  // "?crear=1" (CTA del blog): deja la caja de Toogi lista para escribir
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).get("crear")) return;
+    trackLead("onboarding_started", { source: "blog_cta" });
+    window.history.replaceState(null, "", "/");
+    focusAsk();
+  }, []);
+
+  // La idea escrita viaja a /crear y ahí sigue la plática.
   const startWithIdea = (idea: string) => {
     trackLead("onboarding_started", { source: "home_studio" });
     navigate("/crear", { state: { idea } });
@@ -538,105 +437,19 @@ const LandingNext = () => {
           </div>
         )}
 
-        {showSwitch && (
-          <nav className="lx-variant" aria-label="Versión del hero">
-            <span>Hero</span>
-            {HERO_VARIANTS.map((v) => (
-              <a key={v} href={`?hero=${v}`} title={HERO_NAMES[v]} aria-current={hero === v || undefined}>{v === "actual" ? "Actual" : v.toUpperCase()}</a>
-            ))}
-          </nav>
-        )}
-
         <main>
-          {hero === "actual" && (
-            /* HERO actual: Toogi con los diseños quietos en abanico detrás; la caja es la misma de C */
-            <section className="lx-hero" id="inicio">
-              <StudioStart
-                home
-                burst={false}
-                brand={BLUE}
-                onIdea={startWithIdea}
-                title={HERO_TITLE}
-                subtitle={HERO_SUB}
-                ask={<HeroField onIdea={startWithIdea} avatar animate />}
-              />
-            </section>
-          )}
-
-          {hero === "a" && (
-            <>
-              {/* HERO A: Toogi solo y mediano arriba del título; caja grande y sugerencias */}
-              <section className="lx-hero lx-heroA" id="inicio">
-                <div className="lx-hero-col">
-                  <img className="lx-heroA-toogi" src="/assets/toogo-mascot.png" alt="Toogi" />
-                  <h1 className="lx-hero-title">{HERO_TITLE}</h1>
-                  <p className="lx-hero-sub">{HERO_SUB}</p>
-                  <HeroAsk onIdea={startWithIdea} chips />
-                </div>
-              </section>
-
-              {/* Las tiendas, en su propia sección: carrusel que corre solo */}
-              <section className="lx-stores" aria-labelledby="lx-stores-t">
-                <div className="lx-wrap lx-stores-head lx-reveal">
-                  <p className="lx-eyebrow">/ Diseños</p>
-                  <h2 className="lx-h2" id="lx-stores-t">Así quedan las tiendas</h2>
-                  <p className="lx-stores-sub">Todos los diseños vienen incluidos, también en el plan Gratis.</p>
-                </div>
-                <div className="lx-stores-track">
-                  <ul className="lx-stores-row">
-                    {[...STORES, ...STORES].map((st, i) => (
-                      <li key={i} aria-hidden={i >= STORES.length || undefined}>
-                        <figure>
-                          <span className="lx-store-shot"><img src={st.img} alt={i < STORES.length ? `Diseño ${st.name}` : ""} loading="lazy" /></span>
-                          <figcaption><strong>{st.name}</strong><span>{st.tags.join(" · ")}</span></figcaption>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            </>
-          )}
-
-          {hero === "b" && (
-            /* HERO B: el mosaico de tiendas es el fondo (desenfocado y tenue); Toogi chiquito flota encima */
-            <section className="lx-hero lx-heroB" id="inicio">
-              <div className="lx-heroB-bg" aria-hidden="true">
-                <div className="lx-heroB-mosaic">
-                  {[0, 1, 2, 3, 4, 5].map((c) => (
-                    <div className="col" key={c}>
-                      {[0, 1, 2, 3].map((r) => {
-                        const st = STORES[(c * 3 + r * 7) % STORES.length];
-                        return <img key={r} src={st.img} alt="" loading="eager" decoding="async" />;
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="lx-hero-col">
-                <img className="lx-heroB-toogi" src="/assets/toogo-mascot.png" alt="Toogi" />
-                <h1 className="lx-hero-title">{HERO_TITLE}</h1>
-                <p className="lx-hero-sub">{HERO_SUB}</p>
-                <HeroAsk onIdea={startWithIdea} />
-              </div>
-            </section>
-          )}
-
-          {hero === "c" && (
-            /* HERO C (Limpia): fondo plano, centrado; Toogi va dentro del campo como foto de contacto */
-            <section className="lx-hero lx-heroC" id="inicio">
-              <div className="lx-hero-col lx-cd-col">
-                <h1 className="lx-heroC-title">{HERO_TITLE}</h1>
-                <p className="lx-heroC-sub">{HERO_SUB_CD}</p>
-                <HeroField onIdea={startWithIdea} avatar animate />
-              </div>
-            </section>
-          )}
-
-          {hero === "d" && (
-            /* HERO D (Chat): el título es el primer mensaje de Toogi, con tecleo */
-            <HeroChat onIdea={startWithIdea} />
-          )}
+          {/* HERO: Toogi con los diseños quietos en abanico detrás y su campo debajo */}
+          <section className="lx-hero" id="inicio">
+            <StudioStart
+              home
+              burst={false}
+              brand={BLUE}
+              onIdea={startWithIdea}
+              title={HERO_TITLE}
+              subtitle={HERO_SUB}
+              ask={<HeroField onIdea={startWithIdea} />}
+            />
+          </section>
 
           {/* CELULAR: el panel crece hasta llenar la pantalla; dentro, la tienda en el teléfono */}
           <section className="lx-showcase" aria-label="Así se ve una tienda hecha con Toogo">

@@ -29,8 +29,8 @@ const outPath = join(root, 'dist', 'landing.html');
 let html = readFileSync(indexPath, 'utf8');
 const snippet = readFileSync(snippetPath, 'utf8');
 
-if (!snippet.includes('burst-mascot') || !snippet.includes('l2root')) {
-  throw new Error('El snippet no parece la landing (falta burst-mascot/l2root) — regenera con npm run capture:landing');
+if (!snippet.includes('lx-hero') || !snippet.includes('class="lx"')) {
+  throw new Error('El snippet no parece la landing (falta lx-hero/.lx) — regenera con npm run capture:landing');
 }
 
 // Reemplazar TODO el contenido de <div id="root"> (el loader estático) por el
@@ -55,7 +55,7 @@ html = html.slice(0, rootOpen)
 // modulepreload SOLO aquí (el provider lo importa igual cuando lo necesite).
 html = html.replace(/\s*<link rel="modulepreload"[^>]*supabase-[^>]*>/g, '');
 
-// El CSS de la landing viaja en el chunk de LandingNueva, que carga el JS.
+// El CSS de la landing viaja en el chunk de LandingNext, que carga el JS.
 // Pero el markup del hero ya está EN el HTML (arriba), así que el navegador
 // lo pintaba con el CSS base —que no tiene ninguna de estas clases— y se veía
 // un instante sin estilos: el <img> del ícono de WhatsApp del <h1> no trae
@@ -65,9 +65,9 @@ html = html.replace(/\s*<link rel="modulepreload"[^>]*supabase-[^>]*>/g, '');
 // Lo enlazamos como hoja bloqueante para que el markup prerenderizado y su
 // CSS lleguen juntos. Solo aquí: index.html (las tiendas) no lo necesita.
 const landingCss = readdirSync(join(root, 'dist', 'assets'))
-  .find((f) => /^LandingNueva-.*\.css$/.test(f));
+  .find((f) => /^LandingNext-.*\.css$/.test(f));
 if (!landingCss) {
-  throw new Error('No encuentro dist/assets/LandingNueva-*.css — ¿cambió el nombre del chunk?');
+  throw new Error('No encuentro dist/assets/LandingNext-*.css — ¿cambió el nombre del chunk?');
 }
 // Después de la hoja principal, para conservar el mismo orden de cascada que
 // tenía en runtime (base primero, landing después).
@@ -75,16 +75,24 @@ const mainCss = /<link rel="stylesheet"[^>]*href="\/assets\/index-[^"]+\.css"[^>
 if (!mainCss.test(html)) {
   throw new Error('No encuentro la hoja de estilos principal en dist/index.html');
 }
+// La letra de la landing (Outfit) la pide Helmet cuando monta React; aquí la
+// pedimos desde el HTML para que el hero prerenderizado no espere al JS. Sin
+// bloquear el pintado (mismo truco que Lato en index.html): mientras llega,
+// se ve la letra del sistema que ya trae --font como respaldo.
+const OUTFIT = 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap';
 html = html.replace(
   mainCss,
-  (tag) => `${tag}\n  <link rel="stylesheet" crossorigin href="/assets/${landingCss}">`,
+  (tag) => `${tag}\n  <link rel="stylesheet" crossorigin href="/assets/${landingCss}">`
+    + `\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`
+    + `\n  <link href="${OUTFIT}" rel="stylesheet" media="print" onload="this.media='all'">`,
 );
 
 writeFileSync(outPath, html);
 
 const kb = (html.length / 1024).toFixed(1);
 const checks = {
-  'burst-mascot en landing.html': html.includes('burst-mascot'),
+  'hero de la landing en landing.html': html.includes('lx-hero'),
+  'letra Outfit pedida': html.includes('family=Outfit'),
   'sin modulepreload de supabase': !/modulepreload[^>]*supabase-/.test(html),
   '__prerendered flag': html.includes('window.__prerendered'),
   'script del bundle intacto': html.includes('<script type="module"'),

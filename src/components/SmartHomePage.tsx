@@ -5,7 +5,7 @@ import { LoadingScreen } from '@/components/ui/LoadingScreen';
 // Lazy: la landing y la tienda NO deben viajar juntas en el chunk inicial.
 // Tienda arrastra las 10 plantillas (~cientos de KB) y la landing no la usa;
 // era la mayor parte del "JS sin usar" que marcaba PageSpeed en '/'.
-const LandingNueva = React.lazy(() => import('@/pages/LandingNueva'));
+const LandingNext = React.lazy(() => import('@/pages/LandingNext'));
 const Tienda = React.lazy(() => import('@/pages/Tienda'));
 
 export const SmartHomePage = () => {
@@ -47,7 +47,7 @@ export const SmartHomePage = () => {
       return <Suspense fallback={<LoadingScreen />}><Tienda /></Suspense>;
     }
     console.log('🏠 [SmartHomePage] Dominio principal/preview detectado - mostrando Index (landing)');
-    return <Suspense fallback={<LoadingScreen />}><LandingNueva /></Suspense>;
+    return <Suspense fallback={<LoadingScreen />}><LandingNext /></Suspense>;
   }
 
   // Show loading state (with fallback)
@@ -63,7 +63,7 @@ export const SmartHomePage = () => {
       return <Suspense fallback={<LoadingScreen />}><Tienda /></Suspense>;
     } else {
       console.log('🏠 [SmartHomePage] Dominio de preview - mostrando Index (landing) (fallback:', fallbackToIndex, ')');
-      return <Suspense fallback={<LoadingScreen />}><LandingNueva /></Suspense>;
+      return <Suspense fallback={<LoadingScreen />}><LandingNext /></Suspense>;
     }
   }
 

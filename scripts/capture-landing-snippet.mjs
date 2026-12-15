@@ -21,10 +21,10 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 await page.goto(PREVIEW, { waitUntil: 'networkidle2', timeout: 60000 });
-// La portada arranca con la caja de Toogi (el Estudio): la bolsa es el ancla.
-await page.waitForSelector('.burst-mascot', { visible: true, timeout: 30000 });
+// La portada (LandingNext) arranca con la caja de Toogi: su campo es el ancla.
+await page.waitForSelector('.lx-hero .lx-field', { visible: true, timeout: 30000 });
 
-// Recorrer toda la página para que cada .reveal reciba su clase .in
+// Recorrer toda la página para que cada .lx-reveal reciba su clase .in
 await page.evaluate(async () => {
   for (let y = 0; y < document.body.scrollHeight; y += 500) {
     window.scrollTo(0, y);
@@ -38,12 +38,19 @@ const html = await page.evaluate(() => {
   const root = document.getElementById('root').cloneNode(true);
   // Fuera lo que monta JS después (chat de Toogi, portales, modales)
   root.querySelectorAll('.animate-scale-in, [data-radix-portal], [role="dialog"]').forEach((n) => n.remove());
-  root.querySelectorAll(':scope > div:not(.l2root)').forEach((n) => n.remove());
+  root.querySelectorAll(':scope > div:not(.lx)').forEach((n) => n.remove());
   root.querySelectorAll('script').forEach((n) => n.remove());
+  // El placeholder del campo se escribe solo y se capturaría a medio teclear
+  // (React lo vuelve a escribir desde cero al montar). La altura en línea es
+  // la de esta captura en escritorio: sin ella, cada pantalla usa la de su CSS.
+  root.querySelectorAll('.lx-field textarea').forEach((n) => {
+    n.setAttribute('placeholder', '');
+    n.removeAttribute('style');
+  });
   return root.innerHTML;
 });
 
-if (!html.includes('burst-mascot') || !html.includes('l2root')) {
+if (!html.includes('lx-hero') || !html.includes('class="lx"')) {
   throw new Error('La captura no parece la landing — ¿el preview está sirviendo otra cosa?');
 }
 writeFileSync(out, html);

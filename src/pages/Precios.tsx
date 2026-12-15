@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import LandingNueva from "./LandingNueva";
+import LandingNext from "./LandingNext";
 
 /**
  * /precios para personas.
@@ -32,7 +32,7 @@ const Precios = () => {
     return () => clearInterval(t);
   }, []);
 
-  return <LandingNueva />;
+  return <LandingNext />;
 };
 
 export default Precios;

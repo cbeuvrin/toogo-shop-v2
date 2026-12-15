@@ -5,7 +5,7 @@ import './index.css';
 
 // Precalentar el chunk lazy de la ruta '/' EN PARALELO con el arranque de
 // React. Sin esto, el split de SmartHomePage encadena la red (chunk inicial
-// → arranca React → recién pide LandingNueva/Tienda) y el LCP paga un viaje
+// → arranca React → recién pide LandingNext/Tienda) y el LCP paga un viaje
 // extra. Vite deduplica: el React.lazy reutiliza esta misma promesa.
 let warmup: Promise<unknown> | null = null;
 if (window.location.pathname.replace(/\/$/, '') === '') {
@@ -13,7 +13,7 @@ if (window.location.pathname.replace(/\/$/, '') === '') {
   const esMarketing = h === 'toogo.store' || h === 'www.toogo.store'
     || h.includes('vercel.app') || h.includes('localhost')
     || h.includes('lovableproject.com') || h.includes('lovable.app');
-  warmup = (esMarketing ? import('@/pages/LandingNueva') : import('@/pages/Tienda')).catch(() => {});
+  warmup = (esMarketing ? import('@/pages/LandingNext') : import('@/pages/Tienda')).catch(() => {});
 }
 
 const mount = () => createRoot(document.getElementById("root")!).render(<App />);

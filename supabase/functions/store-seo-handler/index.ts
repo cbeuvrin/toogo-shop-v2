@@ -34,7 +34,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
     },
     // /precios existia en el nav y en offers.url del schema pero nunca fue una ruta:
     // devolvia 404 a todos los bots. Los precios salen de la seccion #precios de
-    // LandingNueva.tsx; si cambian alli, cambiarlos aqui.
+    // LandingNext.tsx; si cambian alli, cambiarlos aqui.
     '/precios': {
         title: 'Precios de TOOGO: plan gratis y plan Basic desde $299 MXN al mes',
         description: 'TOOGO tiene un plan gratuito real, sin tarjeta y para siempre, y un plan Basic de $299 MXN al mes con dominio propio y productos ilimitados. 0% de comisión por venta en ambos.',

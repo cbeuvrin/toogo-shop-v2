@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import React, { Suspense } from "react";
 import { LoadingScreen } from "./components/ui/LoadingScreen";
 import { SmartHomePage } from "./components/SmartHomePage";
@@ -8,7 +8,6 @@ const Index = React.lazy(() => import("./pages/Index"));
 const LandingOriginal = React.lazy(() => import("./pages/Index"));
 const Landing4 = React.lazy(() => import("./pages/Landing4"));
 const LandingNueva = React.lazy(() => import("./pages/LandingNueva"));
-const LandingNext = React.lazy(() => import("./pages/LandingNext"));
 const Auth = React.lazy(() => import("./pages/Auth"));
 const Tienda = React.lazy(() => import("./pages/Tienda"));
 const Catalogo = React.lazy(() => import("./pages/Catalogo"));
@@ -44,7 +43,8 @@ export const AppRoutes = () => {
                 <Route path="/" element={<SmartHomePage />} />
                 <Route path="/landing4" element={<Landing4 />} />
                 <Route path="/landing-nueva" element={<LandingNueva />} />
-                <Route path="/nueva" element={<LandingNext />} />
+                {/* La landing nueva ya es la portada */}
+                <Route path="/nueva" element={<Navigate to="/" replace />} />
                 <Route path="/landing-original" element={<LandingOriginal />} />
 
                 {/* Lazy loaded routes */}
