@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTenantAuth } from "@/hooks/useTenantAuth";
 import { useTenantContext } from "@/contexts/TenantContext";
-import { ChatBotContainer } from "@/components/ChatBotContainer";
 import { useTenantUrl } from "@/hooks/useTenantUrl";
 import { DashboardProductsAndCategories } from "@/components/dashboard/DashboardProductsAndCategories";
 import { DashboardPayments } from "@/components/dashboard/DashboardPayments";
@@ -18,9 +17,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TenantSelector } from "@/components/dashboard/TenantSelector";
 import { supabase } from "@/integrations/supabase/client";
 import { useFavicon } from "@/hooks/useFavicon";
-import { useDashboardDesign } from "@/studio/dashboardDesign";
+import { TOOGO_BLUE, useDashboardDesign } from "@/studio/dashboardDesign";
 import { ToogiDock } from "@/studio/ToogiDock";
 import { ACCENT_CLASS, DashboardAccentStyle } from "@/studio/DashboardAccentStyle";
+import { ToogoFont } from "@/components/ToogoFont";
 type DashboardSection = "productos" | "ordenes" | "pagos" | "envios" | "analytics" | "editor-visual" | "compartir" | "mi-perfil";
 // Sub-pestañas dentro de "Mi Perfil". Sirven como lista blanca de deep-links:
 // un ?tab= que coincida abre Mi Perfil y después la sub-pestaña correspondiente.
@@ -49,9 +49,14 @@ const Dashboard3 = () => {
   const [logoUrl, setLogoUrl] = useState<string>('');
   // Diseño del panel elegido en el Estudio (/crear): Toogi fijo a la derecha
   // y color del panel. Sin preferencia guardada, el panel se ve como siempre.
-  const { design: panelDesign, update: updatePanelDesign } = useDashboardDesign(tenant?.id);
+  // En toogo.store/dashboard no hay tienda "por dominio" (tenant sale null):
+  // ahí se usa la tienda elegida del vendedor.
+  const panelTenantId: string | undefined = tenant?.id || currentTenantId || undefined;
+  const { design: panelDesign, update: updatePanelDesign } = useDashboardDesign(panelTenantId);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const docked = panelDesign?.layout === 'toogi-lado';
+  // Panel clásico: Toogi flotante (la bolsa abajo a la derecha), cerrado al entrar.
+  const [floatOpen, setFloatOpen] = useState(false);
 
   // Ya no hay "Configuración inicial" (la lista de 5 pasos): la tienda nace
   // armada desde el Estudio y Toogi acompaña lo demás.
@@ -117,7 +122,7 @@ const Dashboard3 = () => {
 
   // Show loading state
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-background">
+    return <div className="tg-app min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
         <p className="text-muted-foreground mt-2">Cargando dashboard...</p>
@@ -127,7 +132,7 @@ const Dashboard3 = () => {
 
   // Show auth redirect if not authenticated for this tenant
   if (!isAuthenticated) {
-    return <div className="min-h-screen flex items-center justify-center bg-background">
+    return <div className="tg-app min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
         <p className="text-muted-foreground mt-2">Redirigiendo a autenticación...</p>
@@ -210,55 +215,49 @@ const Dashboard3 = () => {
   }];
   return <div className={`min-h-screen bg-background ${ACCENT_CLASS} ${docked && !dockCollapsed ? 'lg:pr-[380px]' : ''}`}>
     {panelDesign?.accentColor && <DashboardAccentStyle color={panelDesign.accentColor} />}
-    {/* Header */}
-    <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-2 md:gap-4">
-          <h1 className="text-base md:text-lg font-semibold">Dashboard</h1>
+    <ToogoFont />
+    {/* Barra: píldora blanca como la de la portada */}
+    <header className="px-3 pt-3 md:px-6 md:pt-4">
+      <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 rounded-full bg-white px-2 shadow-[0_10px_30px_rgba(17,17,17,0.06)] ring-1 ring-black/5 md:h-16 md:w-[80%] md:min-w-[720px] md:max-w-none md:px-3">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
+          <Link to="/dashboard" className="flex shrink-0 items-center gap-1 pl-1" aria-label="Toogo, inicio del panel">
+            <img src="/assets/toogo-mascot.png" alt="" className="h-9 w-9 object-contain md:h-10 md:w-10" />
+            <img src="/assets/l2/toogo-wordmark.webp" alt="Toogo" className="hidden h-5 w-auto sm:block" />
+          </Link>
+          <h1 className="sr-only">Panel de tu tienda</h1>
+          <span aria-hidden className="hidden h-6 w-px bg-border md:block" />
           <TenantSelector />
-          <span className="hidden md:inline text-sm text-muted-foreground">{user.email}</span>
+          <span className="hidden truncate text-sm text-muted-foreground 2xl:inline">{user.email}</span>
         </div>
 
-
-        <div className="flex items-center gap-2 md:gap-4">
-          <Button asChild variant="ghost" className="text-black hover:bg-gray-100 rounded-[30px] text-xs md:text-sm" disabled={!tenantUrl}>
+        <div className="flex shrink-0 items-center gap-1 md:gap-2">
+          <Button asChild variant="ghost" className="rounded-full text-xs text-foreground md:text-sm" disabled={!tenantUrl}>
             <a href={tenantUrl || '#'} target="_blank" rel="noopener noreferrer" className={!tenantUrl ? 'pointer-events-none opacity-50' : ''}>
-              <ExternalLink className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <ExternalLink className="mr-1 h-3 w-3 md:mr-2 md:h-4 md:w-4" />
               <span className="hidden md:inline">Ver Tienda</span>
               <span className="md:hidden">Ver tienda</span>
             </a>
           </Button>
 
-          {!docked && tenant?.id && (
-            <Button variant="ghost" className="hidden lg:inline-flex rounded-[30px] text-xs md:text-sm" onClick={() => updatePanelDesign({ layout: 'toogi-lado' })}>
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Toogi fijo
-            </Button>
-          )}
-
           {isSuperAdmin && (
-            <Button asChild variant="secondary" className="rounded-[30px] text-xs md:text-sm">
+            <Button asChild variant="secondary" className="rounded-full text-xs md:text-sm">
               <Link to="/admin">
-                <Shield className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                <span className="hidden md:inline">Admin</span>
-                <span className="md:hidden">Admin</span>
+                <Shield className="mr-1 h-3 w-3 md:mr-2 md:h-4 md:w-4" />
+                Admin
               </Link>
             </Button>
           )}
 
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-muted-foreground" />
-            <Button variant="ghost" onClick={() => {
-              supabase.auth.signOut();
-              navigate('/auth', {
-                replace: true
-              });
-            }} className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs md:text-sm">
-              <LogOut className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-              <span className="hidden md:inline">Cerrar Sesión</span>
-              <span className="md:hidden">Salir</span>
-            </Button>
-          </div>
+          <Button variant="ghost" onClick={() => {
+            supabase.auth.signOut();
+            navigate('/auth', {
+              replace: true
+            });
+          }} className="rounded-full text-xs text-red-600 hover:bg-red-50 hover:text-red-700 md:text-sm">
+            <LogOut className="mr-1 h-3 w-3 md:mr-2 md:h-4 md:w-4" />
+            <span className="hidden md:inline">Cerrar Sesión</span>
+            <span className="md:hidden">Salir</span>
+          </Button>
         </div>
       </div>
     </header>
@@ -269,30 +268,21 @@ const Dashboard3 = () => {
       <Tabs value={activeTab} onValueChange={value => setActiveTab(value as DashboardSection)}>
         {/* Tab Navigation */}
         <div className="relative">
-          <TabsList className="grid w-full grid-cols-8 mb-4 bg-gray-100 p-2 rounded-[30px] h-auto gap-1">
-            {tabItems.map(tab => <TabsTrigger key={tab.id} value={tab.id} className="flex items-center justify-center rounded-[25px] px-2 md:px-4 py-2 md:py-3 text-xs md:text-sm data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-700 transition-all duration-200">
+          <TabsList className="grid w-full grid-cols-8 mb-4 h-auto gap-1 rounded-full bg-white p-1.5 shadow-[0_10px_30px_rgba(17,17,17,0.05)] ring-1 ring-black/5">
+            {tabItems.map(tab => <TabsTrigger key={tab.id} value={tab.id} className="flex items-center justify-center rounded-full px-2 md:px-4 py-2 md:py-3 text-xs md:text-sm font-medium data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:bg-transparent data-[state=inactive]:text-foreground/70 hover:data-[state=inactive]:text-foreground hover:data-[state=inactive]:bg-black/[0.03] transition-all duration-200">
               <tab.icon className="w-4 h-4 md:w-4 md:h-4 flex-shrink-0" />
               <span className={`hidden ${docked && !dockCollapsed ? '2xl:inline' : 'lg:inline'} md:ml-2`}>{tab.label}</span>
             </TabsTrigger>)}
           </TabsList>
 
-          {/* Triangle indicator for "Mis Productos" tab */}
-          {activeTab === "productos" && <div className="absolute -bottom-2 transform -translate-x-1/2 left-[43.75%]" /* 4ª de 8 pestañas */>
-            <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-b-[8px] border-l-transparent border-r-transparent border-b-purple-600"></div>
-          </div>}
         </div>
 
         {/* Profile Sub-menu - appears below main tabs when Mi Perfil is active */}
         {activeTab === "mi-perfil" && <div className="relative mb-8">
-          {/* Visual indicator pointing to Mi Perfil tab */}
-          <div className="absolute -top-2 right-[8.33%] transform -translate-x-1/2">
-            <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-b-[8px] border-l-transparent border-r-transparent border-b-purple-600"></div>
-          </div>
-
           {/* Sub-menu container */}
-          <div className="bg-purple-50 border border-purple-200 rounded-[30px] p-3 shadow-sm">
-            <div className="flex items-center gap-1 justify-center">
-              {profileSubItems.map(item => <Button key={item.id} variant={profileSubTab === item.id ? "default" : "ghost"} size="sm" onClick={() => setProfileSubTab(item.id)} className={`text-xs md:text-sm rounded-[30px] ${profileSubTab === item.id ? "bg-purple-600 text-white hover:bg-purple-700" : "text-purple-700 hover:bg-purple-100"}`}>
+          <div className="overflow-x-auto rounded-full bg-white p-1.5 shadow-[0_10px_30px_rgba(17,17,17,0.05)] ring-1 ring-black/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="mx-auto flex w-max items-center gap-1">
+              {profileSubItems.map(item => <Button key={item.id} variant={profileSubTab === item.id ? "default" : "ghost"} size="sm" onClick={() => setProfileSubTab(item.id)} className={`text-xs md:text-sm rounded-full ${profileSubTab === item.id ? "bg-primary text-primary-foreground hover:bg-primary/90" : "text-foreground/70 hover:bg-primary/10 hover:text-primary"}`}>
                 <item.icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
                 {item.label}
               </Button>)}
@@ -337,16 +327,23 @@ const Dashboard3 = () => {
         </TabsContent>
       </Tabs>
     </main>
-    {docked && tenant?.id ? (
+    {/* Toogi del panel (el agente que conoce tu tienda): fijo a la derecha o
+        flotante en el panel clásico. Antes, en el clásico salía el chat de
+        ventas de la portada. */}
+    {panelTenantId && (
       <ToogiDock
-        tenantId={tenant.id}
-        accent={panelDesign?.accentColor || '#7C3AED'}
-        collapsed={dockCollapsed}
-        onCollapsedChange={setDockCollapsed}
-        onMakeFloating={() => updatePanelDesign({ layout: 'clasico' })}
+        tenantId={panelTenantId}
+        accent={panelDesign?.accentColor || TOOGO_BLUE}
+        floating={!docked}
+        collapsed={docked ? dockCollapsed : !floatOpen}
+        onCollapsedChange={docked ? setDockCollapsed : (v) => setFloatOpen(!v)}
+        onToggleFloating={() => {
+          if (docked) { setFloatOpen(true); updatePanelDesign({ layout: 'clasico' }); }
+          else { setDockCollapsed(false); updatePanelDesign({ layout: 'toogi-lado' }); }
+        }}
         onOpenPanel={openPanel}
       />
-    ) : <ChatBotContainer />}
+    )}
   </div>;
 };
 export default Dashboard3;

@@ -293,6 +293,19 @@ const LandingNext = () => {
     focusAsk();
   }, []);
 
+  // "/#incluido" (barra del blog): baja a esa sección cuando ya está montada.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+      if (el || ++tries > 20) window.clearInterval(t);
+    }, 100);
+    return () => window.clearInterval(t);
+  }, []);
+
   // La idea escrita viaja a /crear y ahí sigue la plática.
   const startWithIdea = (idea: string) => {
     trackLead("onboarding_started", { source: "home_studio" });

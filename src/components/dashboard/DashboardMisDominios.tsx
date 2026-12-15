@@ -182,10 +182,10 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-br from-purple-50 to-white">
+        <Card className="border-2 border-dashed border-primary/20 bg-gradient-to-br from-primary/5 to-white">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Globe className="w-5 h-5 text-purple-600" />
+              <Globe className="w-5 h-5 text-primary" />
               Comprar dominio propio o transferir
             </CardTitle>
             <CardDescription>
@@ -194,11 +194,11 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col sm:flex-row gap-3">
-            <Button onClick={() => triggerDomainAction("buy")} className="bg-purple-600 hover:bg-purple-700 flex-1">
+            <Button onClick={() => triggerDomainAction("buy")} className="bg-primary hover:bg-primary/90 flex-1">
               <ShoppingCart className="w-4 h-4 mr-2" />
               Comprar dominio nuevo
             </Button>
-            <Button onClick={() => triggerDomainAction("transfer")} variant="outline" className="flex-1 border-purple-300 text-purple-700 hover:bg-purple-50">
+            <Button onClick={() => triggerDomainAction("transfer")} variant="outline" className="flex-1 border-primary/30 text-primary hover:bg-primary/5">
               <ArrowRightLeft className="w-4 h-4 mr-2" />
               Transferir mi dominio
             </Button>
@@ -304,10 +304,10 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
       </div>
 
       {/* Comprar dominio propio o transferir — abre el dialog directamente */}
-      <Card className="border-2 border-dashed border-purple-200 bg-gradient-to-br from-purple-50 to-white">
+      <Card className="border-2 border-dashed border-primary/20 bg-gradient-to-br from-primary/5 to-white">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Globe className="w-5 h-5 text-purple-600" />
+            <Globe className="w-5 h-5 text-primary" />
             Comprar dominio propio o transferir
           </CardTitle>
           <CardDescription>
@@ -319,7 +319,7 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
         <CardContent className="flex flex-col sm:flex-row gap-3">
           <Button
             onClick={() => triggerDomainAction("buy")}
-            className="bg-purple-600 hover:bg-purple-700 flex-1"
+            className="bg-primary hover:bg-primary/90 flex-1"
           >
             <ShoppingCart className="w-4 h-4 mr-2" />
             Comprar dominio nuevo
@@ -327,7 +327,7 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
           <Button
             onClick={() => triggerDomainAction("transfer")}
             variant="outline"
-            className="flex-1 border-purple-300 text-purple-700 hover:bg-purple-50"
+            className="flex-1 border-primary/30 text-primary hover:bg-primary/5"
           >
             <ArrowRightLeft className="w-4 h-4 mr-2" />
             Transferir mi dominio

@@ -61,7 +61,7 @@ const CSS = `
 @keyframes burst-pop{
   0%{transform:scale(1.2)}35%{transform:scale(1.45)}60%{transform:scale(.9)}80%{transform:scale(1.05)}100%{transform:scale(1)}
 }
-.burst-ring{position:absolute;left:50%;top:var(--oy);width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:9999px;border:3px solid rgba(124,58,237,.5);opacity:0;animation:burst-ring .8s ease-out calc(${BOOM_MS}ms + ${T0}) forwards}
+.burst-ring{position:absolute;left:50%;top:var(--oy);width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:9999px;border:3px solid rgba(38,113,222,.5);opacity:0;animation:burst-ring .8s ease-out calc(${BOOM_MS}ms + ${T0}) forwards}
 .burst-ring.b{border-width:2px;animation-delay:calc(${BOOM_MS + 90}ms + ${T0})}
 @keyframes burst-ring{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(3.6)}}
 .burst-card{position:absolute;left:50%;top:var(--oy);width:58px;

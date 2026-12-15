@@ -174,14 +174,14 @@ const DashboardResumen = () => {
       value: stats.activeVisitors,
       description: "En línea ahora",
       icon: Users,
-      color: "text-purple-600",
+      color: "text-primary",
     },
     {
       title: "Categorías",
       value: stats.categoriesCount,
       description: "Categorías creadas",
       icon: TrendingUp,
-      color: "text-indigo-600",
+      color: "text-primary",
     },
   ];
 
@@ -231,7 +231,7 @@ const DashboardResumen = () => {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="sales" stroke="#8884d8" strokeWidth={2} />
+                <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" strokeWidth={2} />
                 <Line type="monotone" dataKey="orders" stroke="#82ca9d" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
@@ -251,7 +251,7 @@ const DashboardResumen = () => {
                 <XAxis type="number" />
                 <YAxis dataKey="name" type="category" width={100} />
                 <Tooltip />
-                <Bar dataKey="sales" fill="#8884d8" />
+                <Bar dataKey="sales" fill="hsl(var(--primary))" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -281,7 +281,7 @@ const DashboardResumen = () => {
               </div>
             </div>
             <div className="flex items-center gap-4 p-3 rounded-lg bg-muted/50">
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
               <div className="flex-1">
                 <p className="text-sm font-medium">Nuevo visitante en la tienda</p>
                 <p className="text-xs text-muted-foreground">Hace 2 horas</p>

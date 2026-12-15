@@ -126,7 +126,7 @@ export const DesignWizard = ({ open, onOpenChange }: DesignWizardProps) => {
           </TabsList>
 
           <TabsContent value="captura" className="space-y-3">
-            <label className="block cursor-pointer rounded-xl border-2 border-dashed p-6 text-center text-sm text-gray-500 hover:border-violet-400">
+            <label className="block cursor-pointer rounded-xl border-2 border-dashed p-6 text-center text-sm text-gray-500 hover:border-primary/50">
               {previewUrl ? (
                 <img src={previewUrl} alt="Inspiración" className="mx-auto max-h-48 rounded-lg" />
               ) : (

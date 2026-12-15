@@ -152,12 +152,13 @@ export const Composer = ({ value, onChange, onSend, placeholder, brand, disabled
       <button
         onClick={onSend}
         disabled={!ready}
-        className={`flex shrink-0 items-center justify-center rounded-full bg-white shadow-md shadow-black/10 ring-1 ring-black/5 transition hover:scale-105 disabled:shadow-none disabled:ring-0 disabled:hover:scale-100 ${
+        className={`flex shrink-0 items-center justify-center rounded-full transition hover:brightness-110 active:scale-95 disabled:hover:brightness-100 disabled:active:scale-100 ${
           big ? 'h-12 w-12' : 'h-10 w-10'
         }`}
+        style={{ backgroundColor: ready ? inkFor(brand) : '#ECEBE6' }}
         aria-label="Enviar"
       >
-        <ArrowUp className={big ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={2.5} style={{ color: ready ? inkFor(brand) : '#CBD5E1' }} />
+        <ArrowUp className={big ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={2.5} style={{ color: ready ? '#FFFFFF' : '#A8A6A0' }} />
       </button>
     </div>
   );

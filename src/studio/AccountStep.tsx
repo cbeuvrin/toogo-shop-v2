@@ -136,7 +136,7 @@ export const CreatingWidget = ({ progress }: { progress: Partial<Record<CreateSt
         <li key={id} className="flex items-start gap-2.5 text-sm">
           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
             {status === 'listo' && <Check className="h-4 w-4 text-green-600" />}
-            {status === 'trabajando' && <Loader2 className="h-4 w-4 animate-spin text-violet-600" />}
+            {status === 'trabajando' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
             {status === 'aviso' && <AlertTriangle className="h-4 w-4 text-amber-500" />}
             {status === 'pendiente' && <span className="h-2 w-2 rounded-full bg-gray-300" />}
           </span>

@@ -979,12 +979,12 @@ export const DashboardVisualEditor = () => {
 
         <TabsContent value="editor" className="space-y-6">
           {usingCustom ? (
-            <div className="flex flex-col items-center gap-3 rounded-lg border bg-violet-50/60 px-6 py-12 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-700"><Sparkles className="h-5 w-5" /></span>
+            <div className="flex flex-col items-center gap-3 rounded-lg border bg-primary/5 px-6 py-12 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Sparkles className="h-5 w-5" /></span>
               <p className="font-semibold text-gray-900">Tu tienda usa una plantilla propia</p>
               <p className="max-w-md text-sm text-gray-600">Las plantillas que armas con Toogi se editan en su propio diseñador. Si prefieres volver al editor de clics, elige una plantilla de la galería.</p>
               <div className="flex gap-2 pt-1">
-                <Button onClick={() => setActiveEditorTab('mine')} className="rounded-full bg-violet-600 hover:bg-violet-700">Ir a Mis plantillas</Button>
+                <Button onClick={() => setActiveEditorTab('mine')} className="rounded-full bg-primary hover:bg-primary/90">Ir a Mis plantillas</Button>
                 <Button variant="outline" onClick={() => setActiveEditorTab('templates')} className="rounded-full">Ver la galería</Button>
               </div>
             </div>
@@ -1011,7 +1011,7 @@ export const DashboardVisualEditor = () => {
               <div className="flex items-center gap-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="default" size="sm" onClick={() => setActiveEditorTab("templates")} disabled={isLoading || isSaving} className="gap-2 text-xs bg-purple-600 hover:bg-purple-700">
+                    <Button variant="default" size="sm" onClick={() => setActiveEditorTab("templates")} disabled={isLoading || isSaving} className="gap-2 text-xs bg-primary hover:bg-primary/90">
                       <LayoutGrid className="w-4 h-4" />
                       <span className="hidden md:inline">Cambiar Plantilla</span>
                     </Button>
@@ -1095,7 +1095,8 @@ export const DashboardVisualEditor = () => {
 
           {/* Store Preview — wrapped so we can constrain its width for tablet/mobile simulation */}
           <div className={`mx-auto transition-[max-width] duration-200 ${deviceWidthClass}`}>
-          <div ref={storePreviewRef} className="border rounded-lg overflow-hidden relative min-h-[600px]">
+          {/* tg-store: la tienda se ve con su tema, no con el del panel (toogo-theme.css) */}
+          <div ref={storePreviewRef} className="tg-store border rounded-lg overflow-hidden relative min-h-[600px]">
             <StorePreview
               key={`preview-${editorData.logo?.url}-${editorData.banners?.map(b => b.imageUrl).join('-')}-${JSON.stringify(editorData.allColors)}-${deviceMode}`}
               data={editorData}

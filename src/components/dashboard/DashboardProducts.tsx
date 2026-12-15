@@ -89,7 +89,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
               variant="ghost"
               size="sm"
               onClick={() => setShowProductsTutorial(true)}
-              className="text-purple-600 hover:bg-purple-100 rounded-full w-8 h-8 p-0"
+              className="text-primary hover:bg-primary/10 rounded-full w-8 h-8 p-0"
               title="Ver tutorial de productos"
             >
               <HelpCircle className="w-4 h-4" />
@@ -106,7 +106,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
               variant="outline"
               size="sm"
               onClick={onNavigateToCategories}
-              className="rounded-[30px] border-purple-200 text-purple-700 hover:bg-purple-50"
+              className="rounded-[30px] border-primary/20 text-primary hover:bg-primary/5"
             >
               <Tag className="w-4 h-4 mr-1.5" />
               Categorías
@@ -115,7 +115,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
               variant="ghost"
               size="sm"
               onClick={onCategoriesHelp}
-              className="text-purple-600 hover:bg-purple-100 rounded-full w-6 h-6 p-0 ml-0.5"
+              className="text-primary hover:bg-primary/10 rounded-full w-6 h-6 p-0 ml-0.5"
               title="¿Qué son las categorías?"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -127,7 +127,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
               variant="outline"
               size="sm"
               onClick={onNavigateToVariables}
-              className="rounded-[30px] border-purple-200 text-purple-700 hover:bg-purple-50"
+              className="rounded-[30px] border-primary/20 text-primary hover:bg-primary/5"
             >
               <Settings className="w-4 h-4 mr-1.5" />
               Variables
@@ -136,7 +136,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
               variant="ghost"
               size="sm"
               onClick={onVariablesHelp}
-              className="text-purple-600 hover:bg-purple-100 rounded-full w-6 h-6 p-0 ml-0.5"
+              className="text-primary hover:bg-primary/10 rounded-full w-6 h-6 p-0 ml-0.5"
               title="¿Qué son las variables?"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -144,7 +144,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
           </div>
           <Button
             onClick={handleNewProduct}
-            className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]"
+            className="bg-primary hover:bg-primary/90 text-white rounded-[30px]"
             disabled={products.length >= restrictions.maxProducts}
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -247,7 +247,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
                 <p className="text-muted-foreground mb-4">
                   Comienza agregando tu primer producto al catálogo
                 </p>
-                <Button onClick={handleNewProduct} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+                <Button onClick={handleNewProduct} className="bg-primary hover:bg-primary/90 text-white rounded-[30px]">
                   <Plus className="w-4 h-4 mr-2" />
                   Agregar Producto
                 </Button>
@@ -263,7 +263,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
             <p className="text-muted-foreground mb-4">
               Comienza agregando tu primer producto al catálogo
             </p>
-            <Button onClick={handleNewProduct} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+            <Button onClick={handleNewProduct} className="bg-primary hover:bg-primary/90 text-white rounded-[30px]">
               <Plus className="w-4 h-4 mr-2" />
               Agregar Producto
             </Button>

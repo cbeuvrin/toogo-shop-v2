@@ -54,7 +54,7 @@ export const ProductsTutorialModal = ({
   return <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-[90vw] sm:max-w-[500px] p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg sm:text-2xl font-bold text-purple-600">
+          <DialogTitle className="text-lg sm:text-2xl font-bold text-primary">
             Pasos para subir tus productos
           </DialogTitle>
         </DialogHeader>
@@ -64,7 +64,7 @@ export const ProductsTutorialModal = ({
           <div className="space-y-4 text-center">
             {/* Icon */}
             <div className="flex justify-center">
-              <Icon className="w-10 h-10 sm:w-12 sm:h-12 text-purple-600" />
+              <Icon className="w-10 h-10 sm:w-12 sm:h-12 text-primary" />
             </div>
 
             {/* Title */}
@@ -89,7 +89,7 @@ export const ProductsTutorialModal = ({
           </div>
 
           {/* Action button */}
-          <Button onClick={handleClose} className="gap-2 bg-purple-600 hover:bg-purple-700 text-sm w-full sm:w-auto">
+          <Button onClick={handleClose} className="gap-2 bg-primary hover:bg-primary/90 text-sm w-full sm:w-auto">
             Entendido
           </Button>
         </DialogFooter>

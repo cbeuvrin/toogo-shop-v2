@@ -1,26 +1,42 @@
-import { mixColors } from './designEngine';
-import { TOOGO_PURPLE } from './dashboardDesign';
+import { TOOGO_BLUE } from './dashboardDesign';
 
-// El dashboard usa clases fijas de Tailwind (bg-purple-600, text-purple-700…).
-// Para el "color del panel" elegido en el Estudio se re-pintan esas clases
-// dentro de .toogo-accent, sin tocar cada componente.
-export const ACCENT_CLASS = 'toogo-accent';
+// El panel se pinta con el color principal del tema de Toogo (--primary, ver
+// src/styles/toogo-theme.css): bg-primary, text-primary, bg-primary/10…
+// Si en el Estudio eligieron otro color para el panel (negro o el de su
+// marca), aquí solo se cambia esa variable.
+export const ACCENT_CLASS = 'tg-app';
+
+// "#RRGGBB" -> "H S% L%", el formato de las variables del tema
+function hslVar(hex: string): string | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0, s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  return `${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+}
+
+// Luminancia relativa: con colores de marca claros (amarillo, menta…) el texto
+// encima va oscuro para que se lea.
+function isLight(hex: string): boolean {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return L > 0.45;
+}
 
 export const DashboardAccentStyle = ({ color }: { color: string }) => {
-  if (!color || color.toUpperCase() === TOOGO_PURPLE) return null;
-  const dark = mixColors(color, '#000000', 0.15);
-  const light = mixColors(color, '#FFFFFF', 0.92);
-  const light2 = mixColors(color, '#FFFFFF', 0.85);
-  const border = mixColors(color, '#FFFFFF', 0.7);
-  const s = `.${ACCENT_CLASS}`;
-  const css = `
-${s} .bg-purple-600, ${s} .data-\\[state\\=active\\]\\:bg-purple-600[data-state=active] { background-color: ${color} !important; }
-${s} .hover\\:bg-purple-700:hover { background-color: ${dark} !important; }
-${s} .text-purple-600, ${s} .text-purple-700 { color: ${color} !important; }
-${s} .bg-purple-50, ${s} .bg-\\[\\#F5F0FA\\] { background-color: ${light} !important; }
-${s} .hover\\:bg-purple-100:hover { background-color: ${light2} !important; }
-${s} .border-purple-200 { border-color: ${border} !important; }
-${s} .border-b-purple-600 { border-bottom-color: ${color} !important; }
-`;
-  return <style>{css}</style>;
+  if (!color || color.toUpperCase() === TOOGO_BLUE) return null;
+  const hsl = hslVar(color);
+  if (!hsl) return null;
+  const fg = isLight(color) ? '0 0% 7%' : '0 0% 100%';
+  return <style>{`html:has(.tg-app){--primary:${hsl};--ring:${hsl};--primary-foreground:${fg};}`}</style>;
 };

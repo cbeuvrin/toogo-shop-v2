@@ -15,7 +15,7 @@ export const IDEAS = [
   'Accesorios para celular y gaming',
 ];
 
-const TOOGO_PURPLE = '#7C3AED';
+const TOOGI_BLUE = '#2671DE';
 
 // "#RRGGBB" -> "r,g,b" para armar los rgba del brillo y la sombra.
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
@@ -38,7 +38,7 @@ interface Props {
   ask?: ReactNode;
 }
 
-export const StudioStart = ({ onIdea, subtitle, title, home = false, burst = true, brand = TOOGO_PURPLE, ask }: Props) => {
+export const StudioStart = ({ onIdea, subtitle, title, home = false, burst = true, brand = TOOGI_BLUE, ask }: Props) => {
   const rgb = rgbOf(brand);
   const [input, setInput] = useState('');
   // Si la página llegó prerenderizada, la animación sigue donde iba (ver TemplateBurst).
@@ -58,7 +58,7 @@ export const StudioStart = ({ onIdea, subtitle, title, home = false, burst = tru
 
   return (
     <section
-      className={`studio-start relative flex w-full flex-col overflow-hidden bg-white ${home ? 'min-h-[100dvh] pt-[88px]' : 'flex-1'}`}
+      className={`studio-start relative flex w-full flex-col overflow-hidden bg-background ${home ? 'min-h-[100dvh] pt-[88px]' : 'flex-1'}`}
       style={CHAT_FONT}
     >
       {/* Brillo suave del color de la marca detrás de la caja */}
@@ -107,7 +107,7 @@ export const StudioStart = ({ onIdea, subtitle, title, home = false, burst = tru
                     key={idea}
                     type="button"
                     onClick={() => onIdea(idea)}
-                    className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-700 shadow-sm ring-1 ring-black/5 transition hover:bg-violet-50 hover:text-violet-800"
+                    className="rounded-full bg-white px-3 py-1.5 text-xs text-gray-700 shadow-sm ring-1 ring-black/5 transition hover:bg-primary/5 hover:text-primary"
                   >
                     {idea}
                   </button>

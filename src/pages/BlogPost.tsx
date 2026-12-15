@@ -2,13 +2,17 @@ import { useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Link } from 'react-router-dom';
 import { useBlogPost } from '@/hooks/useBlogPosts';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Calendar, Eye, Share2, Twitter, Facebook, Linkedin } from 'lucide-react';
+import { ArrowLeft, Twitter, Facebook, Linkedin } from 'lucide-react';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
 import { TableOfContents } from '@/components/blog/TableOfContents';
 import { RelatedArticles } from '@/components/blog/RelatedArticles';
 import { processHeadingsWithIds, extractHeadings } from '@/lib/blogUtils';
-import { BlogHeader } from '@/components/BlogHeader';
+import { BlogFooter, BlogHeader, CreateStoreButton } from '@/components/BlogHeader';
+import { formatBlogDate } from '@/components/blog/BlogCard';
+import { ToogoFont } from '@/components/ToogoFont';
+
+const shareBtn =
+  'inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium shadow-[0_1px_2px_rgba(17,17,17,0.05)] ring-1 ring-black/5 transition hover:ring-black/15';
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -41,21 +45,21 @@ export default function BlogPost() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">Cargando artículo...</p>
+      <div className="tg-app flex min-h-screen items-center justify-center bg-background">
+        <ToogoFont />
+        <p className="text-muted-foreground">Cargando artículo…</p>
       </div>
     );
   }
 
   if (!post) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+      <div className="tg-app flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
+        <ToogoFont />
         <p className="text-xl text-muted-foreground">Artículo no encontrado</p>
-        <Link to="/blog">
-          <Button variant="outline">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Volver al blog
-          </Button>
+        <Link to="/blog" className={shareBtn}>
+          <ArrowLeft className="h-4 w-4" />
+          Volver al blog
         </Link>
       </div>
     );
@@ -138,172 +142,137 @@ export default function BlogPost() {
         </script>
       </Helmet>
 
-      <div className="min-h-screen bg-background">
+      <ToogoFont />
+      <div className="tg-app min-h-screen bg-background px-3 pb-3 text-foreground antialiased md:px-4 md:pb-4">
         <BlogHeader />
-        {/* Header */}
-        <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-8">
-          <div className="container mx-auto px-4">
-            <Link to="/blog">
-              <Button variant="ghost" className="mb-4 text-primary-foreground hover:text-primary-foreground/80">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Volver al blog
-              </Button>
+
+        <main className="mx-auto max-w-[1180px] px-1 pt-28 md:px-6 md:pt-36">
+          {/* Título */}
+          <header className="mx-auto max-w-[1000px] md:px-2">
+            <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground">
+              <ArrowLeft className="h-4 w-4" />
+              Volver al blog
             </Link>
-          </div>
-        </div>
+            <h1 className="mt-6 max-w-[24ch] text-balance text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.035em]">{post.title}</h1>
+            <p className="mt-5 text-sm text-muted-foreground">
+              {formatBlogDate(post)}
+            </p>
+          </header>
 
-        {/* Article */}
-        <div className="container mx-auto px-4 py-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Featured Image */}
-            {post.featured_image_url && (
-              <div className="mb-8 -mt-0 md:-mt-16 rounded-lg overflow-hidden shadow-2xl max-w-4xl mx-auto">
-                <img
-                  src={post.featured_image_url}
-                  alt={post.title}
-                  className="w-full h-[200px] sm:h-[250px] md:h-[350px] lg:h-[400px] object-cover"
-                />
-              </div>
-            )}
-
-            {/* Title */}
-            <div className="max-w-4xl mx-auto px-4 lg:px-0">
-              <h1 className="text-4xl md:text-5xl font-bold mb-4">{post.title}</h1>
-
-              {/* Meta */}
-              <div className="flex items-center gap-6 text-sm text-muted-foreground mb-8 pb-8 border-b">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  {new Date(post.published_at || post.created_at).toLocaleDateString('es-ES', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Eye className="w-4 h-4" />
-                  {post.view_count || 0} vistas
-                </div>
-              </div>
-
-              {/* Excerpt */}
-              {post.excerpt && (
-                <p className="text-xl text-muted-foreground mb-8 italic border-l-4 border-primary pl-4">
-                  {post.excerpt}
-                </p>
-              )}
+          {/* Imagen principal */}
+          {post.featured_image_url && (
+            <div className="mx-auto mt-8 max-w-[1000px] overflow-hidden rounded-[28px] bg-secondary">
+              <img
+                src={post.featured_image_url}
+                alt={post.title}
+                className="h-[220px] w-full object-cover sm:h-[300px] md:h-[420px]"
+              />
             </div>
+          )}
 
-            {/* Two Column Layout: Content + TOC */}
-            <div className="lg:grid lg:grid-cols-[1fr_280px] lg:gap-8 max-w-4xl mx-auto px-4 lg:px-0">
-              {/* Main Content */}
-              <article className="max-w-none">
-                {/* Table of Contents - Mobile/Tablet ONLY (arriba del contenido) */}
-                <div className="lg:hidden mb-8">
+          {/* Contenido + índice */}
+          <div className="mx-auto mt-8 max-w-[1000px] rounded-[28px] bg-white px-5 py-8 md:mt-10 md:px-12 md:py-12">
+            <div className="lg:grid lg:grid-cols-[1fr_250px] lg:gap-12">
+              <article className="min-w-0">
+                {post.excerpt && (
+                  <p className="mb-8 text-xl leading-relaxed text-muted-foreground">
+                    {post.excerpt}
+                  </p>
+                )}
+
+                {/* Índice: celular y tablet, arriba del contenido */}
+                <div className="lg:hidden">
                   {headings.length > 0 && <TableOfContents headings={headings} />}
                 </div>
 
-                {/* Content */}
                 {processedContent ? (
-                  <div 
-                    className="prose prose-lg max-w-none mb-12"
+                  <div
+                    className="prose prose-lg max-w-none prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:scroll-mt-28 prose-a:text-primary prose-img:rounded-2xl"
                     dangerouslySetInnerHTML={{ __html: processedContent }}
                   />
                 ) : (
-                  <div className="text-center py-12">
-                    <p className="text-muted-foreground text-lg">
-                      Este artículo está siendo procesado...
-                    </p>
-                  </div>
+                  <p className="py-12 text-center text-lg text-muted-foreground">
+                    Este artículo está siendo procesado…
+                  </p>
                 )}
               </article>
 
-              {/* Table of Contents - Desktop ONLY (sidebar) */}
+              {/* Índice: escritorio, a un lado */}
               <aside className="hidden lg:block">
                 {headings.length > 0 && <TableOfContents headings={headings} />}
               </aside>
             </div>
-          </div>
-        </div>
 
-        {/* Bottom Section - Full Width */}
-        <div className="container mx-auto max-w-4xl px-4 lg:px-0">
-          {/* Share Buttons */}
-          <div className="border-t pt-8">
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Share2 className="w-5 h-5" />
-              Compartir este artículo
-            </h3>
-            <div className="flex gap-3">
-              <Button variant="outline" size="sm" onClick={shareOnTwitter}>
-                <Twitter className="w-4 h-4 mr-2" />
-                Twitter
-              </Button>
-              <Button variant="outline" size="sm" onClick={shareOnFacebook}>
-                <Facebook className="w-4 h-4 mr-2" />
-                Facebook
-              </Button>
-              <Button variant="outline" size="sm" onClick={shareOnLinkedIn}>
-                <Linkedin className="w-4 h-4 mr-2" />
-                LinkedIn
-              </Button>
-            </div>
-          </div>
-
-          {/* Keywords */}
-          {post.seo_keywords && post.seo_keywords.length > 0 && (
-            <div className="mt-8 pt-8 border-t">
-              <h3 className="font-semibold mb-3">Temas relacionados</h3>
-              <div className="flex flex-wrap gap-2">
-                {post.seo_keywords.map((keyword) => (
-                  <span
-                    key={keyword}
-                    className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm"
-                  >
-                    {keyword}
-                  </span>
-                ))}
+            {/* Compartir y temas */}
+            <div className="mt-12 border-t border-border pt-8">
+              <h3 className="mb-4 text-[15px] font-semibold">Compartir este artículo</h3>
+              <div className="flex flex-wrap gap-2.5">
+                <button type="button" className={shareBtn} onClick={shareOnTwitter}>
+                  <Twitter className="h-4 w-4" />
+                  Twitter
+                </button>
+                <button type="button" className={shareBtn} onClick={shareOnFacebook}>
+                  <Facebook className="h-4 w-4" />
+                  Facebook
+                </button>
+                <button type="button" className={shareBtn} onClick={shareOnLinkedIn}>
+                  <Linkedin className="h-4 w-4" />
+                  LinkedIn
+                </button>
               </div>
-            </div>
-          )}
 
-          {/* CTA Banner */}
-          <div className="mt-12">
-            <div className="bg-gradient-to-r from-primary to-primary/80 rounded-2xl p-6 md:p-8 shadow-2xl overflow-hidden relative">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                {/* Texto y botón */}
-                <div className="flex-1 text-center md:text-left z-10">
-                  <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
-                    ¿Listo para crear tu tienda online?
-                  </h2>
-                  <p className="text-white/90 text-base md:text-lg mb-5 max-w-xl">
-                    Con TOOGO puedes lanzar tu e-commerce en minutos. Sin complicaciones técnicas, sin costos iniciales.
-                  </p>
-                  <Link to="/">
-                    <Button 
-                      size="lg" 
-                      className="bg-white text-primary hover:bg-white/90 font-bold rounded-full px-6 py-5 text-base md:text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-105"
-                    >
-                      TOOGO
-                    </Button>
-                  </Link>
+              {post.seo_keywords && post.seo_keywords.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="mb-3 text-[15px] font-semibold">Temas relacionados</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {post.seo_keywords.map((keyword) => (
+                      <span key={keyword} className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-foreground/80">
+                        {keyword}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                
-                {/* Imagen del muñeco */}
-                <div className="flex-shrink-0 relative">
-                  <img 
-                    src="/assets/blog-cta-mascot.png" 
-                    alt="TOOGO Shopping Mascot" 
-                    className="w-32 md:w-48 lg:w-56 h-auto drop-shadow-2xl animate-float"
-                  />
-                </div>
-              </div>
+              )}
             </div>
           </div>
+
+          {/* Invitación a crear la tienda */}
+          <section className="relative mx-auto mt-10 max-w-[1000px] overflow-hidden rounded-[28px] bg-primary px-6 py-9 text-white md:px-12 md:py-12">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)',
+                backgroundSize: '48px 48px',
+              }}
+            />
+            <div className="relative flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
+              <div className="flex-1">
+                <h2 className="text-balance text-[clamp(1.7rem,3.6vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em]">
+                  ¿Listo para crear tu tienda en línea?
+                </h2>
+                <p className="mt-3 max-w-[46ch] text-base text-white/85 md:text-lg">
+                  Cuéntale a Toogi qué vendes y te arma tu tienda en minutos. Gratis para empezar, sin tarjeta.
+                </p>
+                <CreateStoreButton
+                  label="Crear mi tienda gratis"
+                  className="mt-6 !bg-white !text-primary hover:!bg-[#EDF3FD] [&>span]:!bg-primary [&>span]:!text-white"
+                />
+              </div>
+              <img
+                src="/assets/blog-cta-mascot.png"
+                alt=""
+                className="w-32 shrink-0 drop-shadow-2xl md:w-44 lg:w-52"
+              />
+            </div>
+          </section>
 
           {/* Artículos relacionados */}
           <RelatedArticles currentPostId={post.id} />
-        </div>
+        </main>
+
+        <BlogFooter />
       </div>
     </>
   );

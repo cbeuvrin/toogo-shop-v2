@@ -241,7 +241,7 @@ export const DashboardAnalytics = () => {
         change: "+0%",
         trend: "up",
         icon: Package,
-        color: "text-purple-600"
+        color: "text-primary"
       }]);
 
     } catch (error) {
@@ -363,7 +363,7 @@ export const DashboardAnalytics = () => {
               <XAxis dataKey="date" />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="sales" stroke="#8884d8" strokeWidth={2} />
+              <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>
@@ -446,7 +446,7 @@ export const DashboardAnalytics = () => {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="sales" fill="#8884d8" />
+                <Bar dataKey="sales" fill="hsl(var(--primary))" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

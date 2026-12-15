@@ -212,7 +212,7 @@ export const DashboardBranding = () => {
           ))}
 
           {banners.length > 0 && (
-            <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+            <Button className="w-full bg-primary hover:bg-primary/90 text-white rounded-[30px]">
               Guardar Banners
             </Button>
           )}

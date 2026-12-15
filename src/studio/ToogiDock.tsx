@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, ImagePlus, Loader2, MoreVertical, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/utils/compressImage';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
@@ -12,11 +12,14 @@ import {
   saveDesignSnapshot,
   setPendingSnapshot,
 } from '@/lib/designSnapshots';
-import { Bokeh, CHAT_FONT, Composer, ToogiAvatar, ToogiBubble, UserBubble, wallStyle } from './ChatUI';
+import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, wallStyle } from './ChatUI';
 
-// Toogi fijo en el panel: el mismo agente que contesta por WhatsApp
+// Toogi en el panel: el mismo agente que contesta por WhatsApp
 // (whatsapp-ai-agent, con sus herramientas de productos, pedidos, cupones,
-// banners y diseño), pero como columna permanente a la derecha del dashboard.
+// banners y diseño). Fijo, es una columna permanente a la derecha del
+// dashboard; flotante (panel clásico), es la bolsa de Toogi abajo a la
+// derecha que abre el mismo chat en una tarjeta. En celular, en ambos casos,
+// un botón abre el chat a pantalla completa.
 // Antes de cada petición se guarda el estado visual; si Toogi cambió el
 // diseño, aparece "Deshacer" (lo que antes hacía el Diseñador IA del editor).
 
@@ -29,9 +32,13 @@ interface DockMsg {
 interface Props {
   tenantId: string;
   accent: string;
+  /** Fijo: columna cerrada (pestaña al borde). Flotante: tarjeta cerrada (solo la bolsa). */
   collapsed: boolean;
   onCollapsedChange: (v: boolean) => void;
-  onMakeFloating: () => void;
+  /** Flotante en vez de columna fija. */
+  floating?: boolean;
+  /** Cambia entre fijo y flotante (el menú de tres puntos). */
+  onToggleFloating: () => void;
   // Abre una sección del panel (pestaña o sub-pestaña de Mi Perfil): la pide
   // Toogi con "PANEL: <id>" cuando guía al vendedor, y el chip de WhatsApp.
   onOpenPanel?: (section: string) => void;
@@ -61,7 +68,7 @@ const SUGGESTIONS: Suggestion[] = [
 // se le escapa, que no se vean asteriscos ni almohadillas.
 const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\s+/gm, '');
 
-export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, onMakeFloating, onOpenPanel }: Props) => {
+export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, floating = false, onToggleFloating, onOpenPanel }: Props) => {
   const storageKey = `toogo-dock:${tenantId}`;
   const fromStudio = new URLSearchParams(window.location.search).has('studio');
   const { loadSettings } = useTenantSettings();
@@ -221,16 +228,16 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
 
   const panel = (
     <div className="flex h-full flex-col" style={{ ...wallStyle(accent), ...CHAT_FONT }}>
-      <div className="relative flex items-center gap-2.5 px-4 py-3 text-white" style={{ backgroundColor: accent }}>
+      <div className="relative flex items-center gap-2.5 border-b border-black/5 bg-white px-4 py-3 text-gray-900">
         <ToogiAvatar className="h-9 w-9" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Toogi</p>
-          <p className="flex items-center gap-1.5 text-[11px] opacity-85">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-300" /> Tu asistente, siempre aquí
+          <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Tu asistente, siempre aquí
           </p>
         </div>
         <div className="relative">
-          <button onClick={() => setMenu((v) => !v)} className="rounded-md p-1.5 hover:bg-white/15" aria-label="Opciones">
+          <button onClick={() => setMenu((v) => !v)} className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900" aria-label="Opciones">
             <MoreVertical className="h-4 w-4" />
           </button>
           {menu && (
@@ -238,14 +245,14 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
               <button className="block w-full px-3 py-2 text-left hover:bg-gray-50" onClick={() => { setMenu(false); setMessages([{ role: 'assistant', content: WELCOME }]); }}>
                 Nueva conversación
               </button>
-              <button className="block w-full px-3 py-2 text-left hover:bg-gray-50" onClick={() => { setMenu(false); onMakeFloating(); }}>
-                Usar a Toogi flotante
+              <button className="hidden w-full px-3 py-2 text-left hover:bg-gray-50 lg:block" onClick={() => { setMenu(false); onToggleFloating(); }}>
+                {floating ? 'Fijar a Toogi a un lado' : 'Usar a Toogi flotante'}
               </button>
             </div>
           )}
         </div>
-        <button onClick={() => { setCollapsed(true); setMobileOpen(false); }} className="rounded-md p-1.5 hover:bg-white/15" aria-label="Ocultar">
-          <span className="hidden lg:inline"><ChevronRight className="h-4 w-4" /></span>
+        <button onClick={() => { setCollapsed(true); setMobileOpen(false); }} className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900" aria-label="Ocultar">
+          <span className="hidden lg:inline">{floating ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</span>
           <span className="lg:hidden"><X className="h-4 w-4" /></span>
         </button>
       </div>
@@ -344,8 +351,32 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
 
   return (
     <>
-      {/* Escritorio: columna fija a la derecha (el dashboard le deja espacio con padding) */}
-      {!collapsed ? (
+      {/* Escritorio, flotante: la bolsa de Toogi abre y cierra la tarjeta del chat */}
+      {floating && (
+        <>
+          {!collapsed && (
+            <div
+              className="fixed bottom-[104px] right-6 z-40 hidden w-[400px] overflow-hidden rounded-[26px] shadow-[0_24px_70px_rgba(17,17,17,0.22)] ring-1 ring-black/5 duration-200 animate-in fade-in slide-in-from-bottom-3 lg:block"
+              style={{ height: 'min(640px, calc(100vh - 140px))' }}
+            >
+              {panel}
+            </div>
+          )}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="fixed bottom-6 right-6 z-40 hidden h-[68px] w-[68px] items-center justify-center rounded-full bg-white shadow-[0_12px_32px_rgba(17,17,17,0.18)] ring-1 ring-black/5 transition hover:scale-105 lg:flex"
+            aria-label={collapsed ? 'Hablar con Toogi' : 'Cerrar el chat de Toogi'}
+            aria-expanded={!collapsed}
+          >
+            {collapsed
+              ? <img src={TOOGI_IMG} alt="" className="h-12 w-12 object-contain" draggable={false} />
+              : <X className="h-6 w-6 text-gray-700" />}
+          </button>
+        </>
+      )}
+
+      {/* Escritorio, fijo: columna a la derecha (el dashboard le deja espacio con padding) */}
+      {floating ? null : !collapsed ? (
         <aside className="fixed right-0 top-0 z-30 hidden h-screen border-l shadow-xl lg:block" style={{ width: DOCK_WIDTH }}>
           {panel}
         </aside>
@@ -363,11 +394,10 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
       {/* Celular / tablet: botón flotante y pantalla completa */}
       {!mobileOpen && (
         <button
-          onClick={() => { setMobileOpen(true); setCollapsed(false); }}
-          className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-white shadow-xl lg:hidden"
-          style={{ backgroundColor: accent }}
+          onClick={() => { setMobileOpen(true); if (!floating) setCollapsed(false); }}
+          className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-gray-900 shadow-[0_12px_32px_rgba(17,17,17,0.18)] ring-1 ring-black/5 lg:hidden"
         >
-          <MessageCircle className="h-4 w-4" /> Toogi
+          <img src={TOOGI_IMG} alt="" className="h-9 w-9 object-contain" draggable={false} /> Toogi
         </button>
       )}
       {mobileOpen && <div className="fixed inset-0 z-40 lg:hidden">{panel}</div>}

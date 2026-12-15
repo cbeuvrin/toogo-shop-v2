@@ -149,7 +149,7 @@ export const DashboardCategories = () => {
               variant="ghost"
               size="sm"
               onClick={() => setShowCategoryTutorial(true)}
-              className="text-purple-600 hover:bg-purple-100 rounded-full w-8 h-8 p-0"
+              className="text-primary hover:bg-primary/10 rounded-full w-8 h-8 p-0"
               title="Ver tutorial de categorías"
             >
               <HelpCircle className="w-4 h-4" />
@@ -161,7 +161,7 @@ export const DashboardCategories = () => {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={resetForm} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+            <Button onClick={resetForm} className="bg-primary hover:bg-primary/90 text-white rounded-[30px]">
               <Plus className="w-4 h-4 mr-2" />
               Nueva Categoría
             </Button>
@@ -244,7 +244,7 @@ export const DashboardCategories = () => {
               <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]"
+                className="bg-primary hover:bg-primary/90 text-white rounded-[30px]"
               >
                 {isSaving ? "Guardando..." : editingCategory ? "Actualizar" : "Crear"} Categoría
               </Button>
@@ -269,7 +269,7 @@ export const DashboardCategories = () => {
             <p className="text-muted-foreground mb-4">
               Crea categorías para organizar mejor tus productos
             </p>
-            <Button onClick={() => setIsDialogOpen(true)} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+            <Button onClick={() => setIsDialogOpen(true)} className="bg-primary hover:bg-primary/90 text-white rounded-[30px]">
               <Plus className="w-4 h-4 mr-2" />
               Crear Categoría
             </Button>

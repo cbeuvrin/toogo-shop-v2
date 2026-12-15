@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+// Tema de Toogo (panel, Estudio, blog): solo aplica si hay un .tg-app en la página
+import './styles/toogo-theme.css';
 
 // Precalentar el chunk lazy de la ruta '/' EN PARALELO con el arranque de
 // React. Sin esto, el split de SmartHomePage encadena la red (chunk inicial

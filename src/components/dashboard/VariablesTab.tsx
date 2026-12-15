@@ -17,7 +17,7 @@ export const VariablesTab = () => {
             variant="ghost"
             size="sm"
             onClick={() => setShowVariablesTutorial(true)}
-            className="text-purple-600 hover:bg-purple-100 rounded-full w-8 h-8 p-0"
+            className="text-primary hover:bg-primary/10 rounded-full w-8 h-8 p-0"
             title="Ver tutorial de variables"
           >
             <HelpCircle className="w-4 h-4" />

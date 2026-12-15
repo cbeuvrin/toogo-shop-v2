@@ -381,10 +381,10 @@ export const DashboardPayments = () => {
 
       {/* Banner informativo de comisión para plan free */}
       {COMISION_FREE_ACTIVA && plan === 'free' && (
-        <Alert className="bg-purple-50 border-purple-200">
-          <DollarSign className="h-5 w-5 text-purple-600" />
+        <Alert className="bg-primary/5 border-primary/20">
+          <DollarSign className="h-5 w-5 text-primary" />
           <AlertDescription className="text-sm">
-            <strong className="text-purple-900">Plan Free — 1% de comisión por venta procesada en plataforma.</strong>
+            <strong className="text-primary">Plan Free — 1% de comisión por venta procesada en plataforma.</strong>
             <br />
             Conecta tu pasarela y empieza a vender. Por cada venta procesada en la tienda
             web (no aplica a ventas por WhatsApp), Toogo retiene automáticamente el 1%.
@@ -649,7 +649,7 @@ export const DashboardPayments = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-purple-600" />
+              <CreditCard className="w-5 h-5 text-primary" />
               <CardTitle>Stripe</CardTitle>
               {!restrictions.canUseStripe && (
                 <Badge variant="outline" className="bg-orange-50 text-orange-600 border-orange-200">
@@ -718,7 +718,7 @@ export const DashboardPayments = () => {
       <Button
         onClick={handleSave}
         disabled={loading}
-        className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]"
+        className="w-full bg-primary hover:bg-primary/90 text-white rounded-[30px]"
       >
         <Settings className="w-4 h-4 mr-2" />
         {loading ? "Guardando..." : "Guardar configuración de pago"}

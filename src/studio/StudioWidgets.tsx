@@ -110,7 +110,7 @@ export const StyleWidget = ({ suggested, current, onPick }: { suggested: StyleId
         className={`relative ${CARD} p-3 text-left ${current === s.id ? CARD_ON : CARD_OFF}`}
       >
         {s.id === suggested && (
-          <span className="absolute right-2 top-2 rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">Sugerido</span>
+          <span className="absolute right-2 top-2 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Sugerido</span>
         )}
         {/* Estilo ≠ color: icono y muestra de letra en neutro, sin paletas. */}
         <div className="mb-2 flex items-center gap-2">
@@ -426,7 +426,7 @@ export const PanelWidget = ({
       className={`relative overflow-hidden ${CARD} text-left ${value.layout === layout ? CARD_ON : CARD_OFF}`}
     >
       {badge && (
-        <span className="absolute left-2 top-2 z-10 rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-medium text-white">{badge}</span>
+        <span className="absolute left-2 top-2 z-10 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-white">{badge}</span>
       )}
       <div className="h-24 bg-gray-50">
         <ScaledBox width={1200} height={760}>

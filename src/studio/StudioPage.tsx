@@ -16,6 +16,7 @@ import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallSt
 import { StudioStart } from './StudioStart';
 import { askStudioToogi, isQuestion, MAX_QUESTIONS_PER_SESSION, type ToogiAnswer } from './studioToogi';
 import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StyleId } from './types';
+import { ToogoFont } from '@/components/ToogoFont';
 
 // /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
 // Izquierda: la conversación con preguntas y respuestas rápidas.
@@ -32,7 +33,8 @@ interface Msg {
   gate?: boolean;
 }
 
-const TOOGO_PURPLE = '#7C3AED';
+// Color de la pared y la caja mientras la tienda aún no tiene diseño: el azul de Toogi
+const TOOGI_BLUE = '#2671DE';
 
 const STEPPER: { id: Step; label: string }[] = [
   { id: 'nombre', label: 'Nombre' },
@@ -198,7 +200,7 @@ const StudioPage = () => {
   // La propuesta que se ve a la derecha: desde que eligió estilo hay vista previa.
   const current: DesignProposal | null = proposals[selected] ?? null;
   const payload = current ? { proposal: current, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
-  const brandColor = current?.colors.primary ?? TOOGO_PURPLE;
+  const brandColor = current?.colors.primary ?? TOOGI_BLUE;
   const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
 
   const refreshProposals = (b: StudioBrief, keepSelected = false) => {
@@ -545,8 +547,9 @@ const StudioPage = () => {
   // ── Pantalla inicial (como Lovable: una sola caja grande) ─────────────────
   if (step === 'idea' && messages.length === 0) {
     return (
-      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white" style={CHAT_FONT}>
+      <div className="tg-app relative flex min-h-[100dvh] flex-col overflow-hidden bg-background" style={CHAT_FONT}>
         <Helmet><title>Crea tu tienda con Toogi · Toogo</title></Helmet>
+        <ToogoFont />
         <StudioHeader transparent />
         <StudioStart onIdea={startFromText} />
       </div>
@@ -615,8 +618,9 @@ const StudioPage = () => {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-gray-100" style={CHAT_FONT}>
+    <div className="tg-app flex h-[100dvh] flex-col bg-background" style={CHAT_FONT}>
       <Helmet><title>{brief.storeName ? `${brief.storeName} · Estudio Toogo` : 'Estudio Toogo'}</title></Helmet>
+      <ToogoFont />
       <StudioHeader>
         <nav className="hidden items-center gap-1 lg:flex">
           {STEPPER.map((s, i) => {
@@ -629,11 +633,11 @@ const StudioPage = () => {
                 disabled={!done || busy}
                 onClick={() => goTo(s.id)}
                 className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
-                  active ? 'bg-violet-600 text-white' : done ? 'text-violet-700 hover:bg-violet-50' : 'text-gray-400'
+                  active ? 'bg-primary text-white' : done ? 'text-primary hover:bg-primary/5' : 'text-gray-400'
                 }`}
                 title={done ? `Cambiar ${s.label.toLowerCase()}` : undefined}
               >
-                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${active ? 'bg-white/25' : done ? 'bg-violet-100' : 'bg-gray-100'}`}>
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${active ? 'bg-white/25' : done ? 'bg-primary/10' : 'bg-gray-100'}`}>
                   {done ? '✓' : i + 1}
                 </span>
                 {s.label}
@@ -716,7 +720,7 @@ const StudioPage = () => {
 
       {/* Celular: la vista previa se abre encima (botón en el header) */}
       {mobilePreview && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-gray-100 lg:hidden">
+        <div className="fixed inset-0 z-40 flex flex-col bg-background lg:hidden">
           <button onClick={() => setMobilePreview(false)} className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow" aria-label="Cerrar">
             <X className="h-5 w-5" />
           </button>
@@ -739,10 +743,13 @@ const StudioPage = () => {
 };
 
 const StudioHeader = ({ children, transparent = false }: { children?: React.ReactNode; transparent?: boolean }) => (
-  <header className={`relative flex h-14 shrink-0 items-center justify-between gap-4 px-4 ${transparent ? '' : 'border-b bg-white/80 backdrop-blur'}`}>
-    <Link to="/" className="flex items-center gap-2">
-      <img src="/assets/toogo-logo.png" alt="Toogo" className="h-7" />
-      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">Estudio</span>
+  <header className={`relative flex h-14 shrink-0 items-center justify-between gap-4 px-4 ${transparent ? '' : 'border-b border-black/5 bg-white/85 backdrop-blur'}`}>
+    <Link to="/" className="flex items-center gap-2" aria-label="Toogo">
+      <span className="flex items-center gap-1">
+        <img src="/assets/toogo-mascot.png" alt="" className="h-8 w-8 object-contain" />
+        <img src="/assets/l2/toogo-wordmark.webp" alt="Toogo" className="h-[18px] w-auto" />
+      </span>
+      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">Estudio</span>
     </Link>
     {children}
     <Link to="/auth" className={`text-xs text-gray-500 hover:text-gray-800 ${children ? 'hidden sm:inline' : ''}`}>¿Ya tienes tienda? Entra</Link>

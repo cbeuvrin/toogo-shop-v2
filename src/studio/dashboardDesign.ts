@@ -5,7 +5,8 @@ import type { DashboardAccent, DashboardDesign } from './types';
 // Diseño del panel elegido en el Estudio. Se guarda en visual_editor_data
 // (element_type libre, sin migración): dashboard / prefs.
 
-export const TOOGO_PURPLE = '#7C3AED';
+// Azul de Toogi: el color del panel por defecto (antes era morado, #7C3AED).
+export const TOOGO_BLUE = '#2671DE';
 
 export interface StoredDashboardDesign extends DashboardDesign {
   accentColor: string; // ya resuelto a hex
@@ -14,7 +15,16 @@ export interface StoredDashboardDesign extends DashboardDesign {
 export function accentHex(accent: DashboardAccent, brandColor: string): string {
   if (accent === 'negro') return '#111827';
   if (accent === 'marca') return brandColor;
-  return TOOGO_PURPLE;
+  return TOOGO_BLUE;
+}
+
+// Las preferencias guardadas antes del cambio traen el morado ya resuelto en
+// accentColor: "toogo" siempre es el azul actual.
+function normalize(d: StoredDashboardDesign): StoredDashboardDesign {
+  if (d.accent === 'toogo' || !d.accentColor) {
+    return { ...d, accentColor: TOOGO_BLUE };
+  }
+  return d;
 }
 
 export async function saveDashboardDesign(tenantId: string, d: DashboardDesign, brandColor: string) {
@@ -28,12 +38,12 @@ export async function saveDashboardDesign(tenantId: string, d: DashboardDesign, 
 
 /**
  * Diseño del panel de la tienda actual. Sin preferencia guardada el panel se
- * ve como siempre (clásico, morado) — salvo que venga del Estudio (?studio=1).
+ * ve como siempre (clásico, azul de Toogi) — salvo que venga del Estudio (?studio=1).
  */
 export function useDashboardDesign(tenantId: string | null | undefined) {
   const fromStudio = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('studio');
   const [design, setDesign] = useState<StoredDashboardDesign | null>(
-    fromStudio ? { layout: 'toogi-lado', accent: 'toogo', accentColor: TOOGO_PURPLE } : null,
+    fromStudio ? { layout: 'toogi-lado', accent: 'toogo', accentColor: TOOGO_BLUE } : null,
   );
 
   useEffect(() => {
@@ -47,14 +57,14 @@ export function useDashboardDesign(tenantId: string | null | undefined) {
       .eq('element_id', 'prefs')
       .maybeSingle()
       .then(({ data }) => {
-        if (alive && data?.data) setDesign(data.data as unknown as StoredDashboardDesign);
+        if (alive && data?.data) setDesign(normalize(data.data as unknown as StoredDashboardDesign));
       });
     return () => { alive = false; };
   }, [tenantId]);
 
   const update = async (patch: Partial<StoredDashboardDesign>) => {
     if (!tenantId) return;
-    const next = { ...(design ?? { layout: 'clasico', accent: 'toogo', accentColor: TOOGO_PURPLE }), ...patch } as StoredDashboardDesign;
+    const next = normalize({ ...(design ?? { layout: 'clasico', accent: 'toogo', accentColor: TOOGO_BLUE }), ...patch } as StoredDashboardDesign);
     setDesign(next);
     await supabase.from('visual_editor_data').upsert(
       { tenant_id: tenantId, element_type: 'dashboard', element_id: 'prefs', data: next as any },

@@ -110,7 +110,7 @@ export const MyTemplatesTab = ({ onTemplateChanged }: Props) => {
           <h3 className="text-base font-semibold text-gray-900">Mis plantillas</h3>
           <p className="text-sm text-gray-500">Plantillas que armaste desde cero con Toogi. Se abren en un editor a pantalla completa.</p>
         </div>
-        <Button onClick={() => navigate('/dashboard/plantillas/nueva')} className="gap-2 rounded-full bg-violet-600 hover:bg-violet-700">
+        <Button onClick={() => navigate('/dashboard/plantillas/nueva')} className="gap-2 rounded-full bg-primary hover:bg-primary/90">
           <Plus className="h-4 w-4" /> Crear plantilla
         </Button>
       </div>
@@ -123,7 +123,7 @@ export const MyTemplatesTab = ({ onTemplateChanged }: Props) => {
             <img src={TOOGI_IMG} alt="" className="h-16 w-16 object-contain" />
             <p className="font-medium text-gray-900">Aún no tienes plantillas propias</p>
             <p className="max-w-sm text-sm text-gray-500">Dile a Toogi cómo imaginas tu tienda y la arma contigo bloque por bloque: portada, categorías, productos, beneficios…</p>
-            <Button onClick={() => navigate('/dashboard/plantillas/nueva')} className="mt-2 gap-2 rounded-full bg-violet-600 hover:bg-violet-700">
+            <Button onClick={() => navigate('/dashboard/plantillas/nueva')} className="mt-2 gap-2 rounded-full bg-primary hover:bg-primary/90">
               <Plus className="h-4 w-4" /> Crear mi primera plantilla
             </Button>
           </CardContent>
@@ -156,7 +156,7 @@ export const MyTemplatesTab = ({ onTemplateChanged }: Props) => {
                     {active ? (
                       <span className="text-xs font-medium text-emerald-700">En uso en tu tienda</span>
                     ) : (
-                      <Button size="sm" className="bg-violet-600 hover:bg-violet-700" disabled={busy} onClick={() => use(row)}>Usar en mi tienda</Button>
+                      <Button size="sm" className="bg-primary hover:bg-primary/90" disabled={busy} onClick={() => use(row)}>Usar en mi tienda</Button>
                     )}
                     <Button size="sm" variant="ghost" className="gap-1.5 text-gray-600" disabled={busy} onClick={() => duplicate(row)} title="Duplicar"><Copy className="h-3.5 w-3.5" /></Button>
                     {confirmDelete === row.id ? (
@@ -207,7 +207,7 @@ export const CustomTemplatesLock = ({ onPlans }: { onPlans: () => void }) => (
   <Card>
     <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
       <img src={TOOGI_IMG} alt="" className="h-16 w-16 object-contain" />
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-violet-700"><Lock className="h-4 w-4" /></span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary"><Lock className="h-4 w-4" /></span>
       <p className="font-semibold text-gray-900">Crea tu propia plantilla desde cero</p>
       <p className="max-w-sm text-sm text-gray-500">Con cualquier plan de pago, Toogi arma contigo una plantilla a tu medida en un editor a pantalla completa: tú le dices cómo la imaginas y la ves cambiar en vivo.</p>
       <Button onClick={onPlans} className="mt-2 rounded-full bg-gray-900 hover:bg-black">Ver planes</Button>

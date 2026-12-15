@@ -603,11 +603,11 @@ export const DashboardWhatsAppBot = () => {
                 </div>
 
                 {/* Notifications Config */}
-                <div className="flex items-center justify-between p-4 bg-muted rounded-lg border border-purple-100">
+                <div className="flex items-center justify-between p-4 bg-muted rounded-lg border border-primary/10">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">Notificar nuevos pedidos:</span>
                     {whatsappUser.notify_on_new_order ? (
-                      <Badge variant="default" className="gap-1 bg-purple-600 hover:bg-purple-700">
+                      <Badge variant="default" className="gap-1 bg-primary hover:bg-primary/90">
                         <CheckCircle2 className="h-3 w-3" />
                         Activado
                       </Badge>
@@ -690,7 +690,7 @@ export const DashboardWhatsAppBot = () => {
             </div>
 
             <div className="space-y-3 p-4 bg-white rounded-lg border shadow-sm">
-              <h4 className="font-semibold flex items-center gap-2 text-sm text-purple-600">
+              <h4 className="font-semibold flex items-center gap-2 text-sm text-primary">
                 <span className="text-lg">🛍️</span> Gestión de Productos
               </h4>
               <ul className="space-y-2 text-sm">

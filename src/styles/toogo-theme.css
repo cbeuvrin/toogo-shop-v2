@@ -1,0 +1,60 @@
+/* ============================================================
+   Tema de Toogo: el de la portada (azul de Toogi, fondo crema, tarjetas
+   blancas con línea fina y letra Outfit) para las páginas de Toogo que no
+   son la portada: panel, Estudio (/crear), blog e inicio de sesión.
+
+   Se activa solo si en la página hay un elemento .tg-app. Las tiendas de los
+   clientes nunca lo tienen, así que ellas (y su checkout) siguen con el tema
+   de siempre (:root en index.css). Va en html con :has, y no solo en .tg-app,
+   para que los diálogos, menús y avisos que React monta al final del body
+   también lo tomen. Sin @layer a propósito: así gana a :root.
+   ============================================================ */
+
+html:has(.tg-app) {
+    --background: 48 17% 94%;      /* #F3F2EE crema */
+    --foreground: 0 0% 7%;         /* #111 */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 216 74% 51%;        /* #2671DE azul de Toogi */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 51 13% 90%;       /* #E8E7E1 */
+    --secondary-foreground: 0 0% 7%;
+    --muted: 51 13% 90%;
+    --muted-foreground: 0 0% 35%;  /* #5A5A5A */
+    --accent: 48 14% 91%;
+    --accent-foreground: 0 0% 7%;
+    --border: 51 10% 87%;          /* #E1E0DA */
+    --input: 51 10% 87%;
+    --ring: 216 74% 51%;
+    --radius: 1rem;
+    --tg-font: 'Outfit', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html:has(.tg-app) body,
+html:has(.tg-app) .font-sans { font-family: var(--tg-font); }
+
+/* La tienda que el Editor Visual dibuja dentro del panel (sin iframe) se ve
+   con el tema de la tienda, no con el del panel: mismos valores que :root. */
+html:has(.tg-app) .tg-store {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 272 57% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+    font-family: 'Lato', sans-serif;
+}
+html:has(.tg-app) .tg-store .font-sans { font-family: 'Lato', sans-serif; }

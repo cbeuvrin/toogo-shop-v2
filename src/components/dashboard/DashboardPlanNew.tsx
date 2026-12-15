@@ -356,7 +356,7 @@ export const DashboardPlanNew = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Crown className="w-4 h-4 text-purple-500" />
+                <Crown className="w-4 h-4 text-primary" />
                 <div>
                   <p className="text-sm font-medium">Productos</p>
                   <p className="text-sm text-muted-foreground">

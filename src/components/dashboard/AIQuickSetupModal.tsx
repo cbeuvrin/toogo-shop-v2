@@ -175,7 +175,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
       <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-purple-600" />
+            <Sparkles className="w-5 h-5 text-primary" />
             Pídele a Toogi que arme tu tienda
           </DialogTitle>
         </DialogHeader>
@@ -200,13 +200,13 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingLogo}
-                  className="text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-purple-400 hover:shadow-md transition-all flex flex-col gap-2 disabled:opacity-50"
+                  className="text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-primary/50 hover:shadow-md transition-all flex flex-col gap-2 disabled:opacity-50"
                 >
                   <div className="flex items-center gap-2">
                     {uploadingLogo ? (
-                      <Loader2 className="w-5 h-5 text-purple-600 animate-spin" />
+                      <Loader2 className="w-5 h-5 text-primary animate-spin" />
                     ) : (
-                      <Upload className="w-5 h-5 text-purple-600" />
+                      <Upload className="w-5 h-5 text-primary" />
                     )}
                     <span className="font-semibold text-sm">Sí, tengo logo</span>
                   </div>
@@ -217,13 +217,13 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
 
                 <button
                   onClick={() => setStage('input')}
-                  className="text-left p-4 rounded-2xl border-2 border-purple-300 bg-purple-50 hover:border-purple-500 hover:shadow-md transition-all flex flex-col gap-2"
+                  className="text-left p-4 rounded-2xl border-2 border-primary/30 bg-primary/5 hover:border-primary hover:shadow-md transition-all flex flex-col gap-2"
                 >
                   <div className="flex items-center gap-2">
-                    <ImageIcon className="w-5 h-5 text-purple-700" />
-                    <span className="font-semibold text-sm text-purple-900">No, que Toogi lo genere</span>
+                    <ImageIcon className="w-5 h-5 text-primary" />
+                    <span className="font-semibold text-sm text-primary">No, que Toogi lo genere</span>
                   </div>
-                  <p className="text-xs text-purple-800">
+                  <p className="text-xs text-primary">
                     Toogi crea un logo con IA basado en tu negocio
                   </p>
                 </button>
@@ -253,7 +253,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
               <Button variant="outline" onClick={handleClose}>Cancelar</Button>
               <Button
                 onClick={() => setStage('input')}
-                className="bg-purple-600 hover:bg-purple-700"
+                className="bg-primary hover:bg-primary/90"
                 disabled={uploadingLogo}
               >
                 Continuar <ArrowRight className="w-4 h-4 ml-1" />
@@ -279,7 +279,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
             />
             <p className="text-xs text-gray-400 text-right">{description.length} / 500</p>
 
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-xs text-purple-900">
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-primary">
               <strong>💡 Tip:</strong> mientras más específico seas con el rubro, materiales o estilo,
               mejor quedará la sugerencia. Después podrás editar todo desde el editor visual.
             </div>
@@ -289,7 +289,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
               <Button
                 onClick={handleSubmit}
                 disabled={description.trim().length < 10}
-                className="bg-purple-600 hover:bg-purple-700 gap-2"
+                className="bg-primary hover:bg-primary/90 gap-2"
               >
                 <Sparkles className="w-4 h-4" /> Generar mi tienda
               </Button>
@@ -301,7 +301,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
         {stage === 'loading' && (
           <div className="py-8 space-y-6">
             <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-12 h-12 text-purple-600 animate-spin" />
+              <Loader2 className="w-12 h-12 text-primary animate-spin" />
               <p className="font-semibold text-gray-900">Toogi está trabajando...</p>
             </div>
             <div className="space-y-2">
@@ -366,7 +366,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
               </div>
               <div>
                 <span className="text-gray-500">Plantilla:</span>{' '}
-                <span className="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
+                <span className="inline-block px-2 py-0.5 bg-primary/10 text-primary rounded-full text-xs font-medium">
                   {result.template_id}
                 </span>
               </div>

@@ -20,6 +20,8 @@ import {
 } from '@/lib/customTemplates';
 import { Bokeh, CHAT_FONT, Composer, ToogiAvatar, ToogiBubble, UserBubble, wallStyle } from './ChatUI';
 import { PreviewCanvas, type Device } from './PreviewCanvas';
+import { TOOGO_BLUE } from './dashboardDesign';
+import { ToogoFont } from '@/components/ToogoFont';
 import type { CustomPreviewPayload, StoreSnapshot } from './mockStore';
 
 // /dashboard/plantillas/nueva y /dashboard/plantillas/:id — el diseñador de
@@ -165,7 +167,7 @@ const TemplateDesignerPage = () => {
   const payload = useMemo<CustomPreviewPayload | null>(() => (store ? { kind: 'custom', spec, store } : null), [spec, store]);
   // La pared del chat toma el color de la plantilla; con un primario casi negro
   // (la receta base) quedaría gris, así que ahí se usa el morado de Toogo.
-  const brand = luminanceOf(spec.theme.primary) < 0.08 ? '#7C3AED' : spec.theme.primary;
+  const brand = luminanceOf(spec.theme.primary) < 0.08 ? TOOGO_BLUE : spec.theme.primary;
 
   const applySpec = (next: TemplateSpec) => {
     setUndoStack((u) => [...u.slice(-9), spec]);
@@ -243,7 +245,7 @@ const TemplateDesignerPage = () => {
     return (
       <Centered>
         <p className="text-sm text-gray-600">No encontramos tu tienda.</p>
-        <Link to="/dashboard" className="text-sm font-medium text-violet-700 hover:underline">Volver al panel</Link>
+        <Link to="/dashboard" className="text-sm font-medium text-primary hover:underline">Volver al panel</Link>
       </Centered>
     );
   }
@@ -251,7 +253,7 @@ const TemplateDesignerPage = () => {
     return (
       <Centered>
         <ToogiAvatar className="h-16 w-16" />
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-700"><Lock className="h-5 w-5" /></span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Lock className="h-5 w-5" /></span>
         <h1 className="text-xl font-semibold text-gray-900">Mis plantillas es para planes de pago</h1>
         <p className="max-w-sm text-sm text-gray-600">Con cualquier plan de pago puedes crear tu propia plantilla desde cero platicando con Toogi.</p>
         <div className="flex gap-3">
@@ -269,10 +271,11 @@ const TemplateDesignerPage = () => {
     : templateId ? 'Guardada' : 'Aún sin guardar';
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-gray-100" style={CHAT_FONT}>
+    <div className="tg-app flex h-[100dvh] flex-col bg-background" style={CHAT_FONT}>
       <Helmet><title>{name} · Mis plantillas · Toogo</title></Helmet>
+      <ToogoFont />
 
-      <header className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-white/80 px-3 backdrop-blur md:px-4">
+      <header className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-black/5 bg-white/85 px-3 backdrop-blur md:px-4">
         <Link to="/dashboard?tab=editor-visual" className="flex shrink-0 items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
           <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Volver al panel</span>
         </Link>
@@ -282,7 +285,7 @@ const TemplateDesignerPage = () => {
             value={name}
             onChange={(e) => { setName(e.target.value.slice(0, 60)); setDirty(true); }}
             aria-label="Nombre de la plantilla"
-            className="w-full max-w-[260px] truncate rounded-md bg-transparent px-2 py-1 text-center text-sm font-semibold text-gray-900 outline-none ring-violet-300 hover:bg-gray-100 focus:bg-white focus:ring-2"
+            className="w-full max-w-[260px] truncate rounded-md bg-transparent px-2 py-1 text-center text-sm font-semibold text-gray-900 outline-none ring-primary/30 hover:bg-gray-100 focus:bg-white focus:ring-2"
           />
           <span className={`hidden shrink-0 text-xs md:inline ${saveState === 'error' ? 'text-red-600' : 'text-gray-500'}`}>{status}</span>
         </div>
@@ -299,7 +302,7 @@ const TemplateDesignerPage = () => {
             <button
               onClick={() => setConfirmUse(true)}
               disabled={!templateId || busy || saveState === 'saving'}
-              className="rounded-full bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-40"
+              className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-40"
               title={templateId ? 'Tu tienda pasa a usar esta plantilla' : 'Pídele un cambio a Toogi para guardarla'}
             >
               Usar en mi tienda
@@ -309,10 +312,10 @@ const TemplateDesignerPage = () => {
       </header>
 
       {confirmUse && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-b bg-violet-50 px-4 py-2.5 text-sm text-violet-900">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-b bg-primary/5 px-4 py-2.5 text-sm text-primary">
           <span>¿Tu tienda cambia a «{name}»? Puedes volver a cualquier plantilla de la galería cuando quieras.</span>
-          <button onClick={useInStore} className="rounded-full bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">Sí, usarla</button>
-          <button onClick={() => setConfirmUse(false)} className="rounded-full px-3 py-1.5 text-xs font-medium text-violet-800 hover:bg-violet-100">Cancelar</button>
+          <button onClick={useInStore} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90">Sí, usarla</button>
+          <button onClick={() => setConfirmUse(false)} className="rounded-full px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10">Cancelar</button>
         </div>
       )}
 
@@ -359,7 +362,7 @@ const TemplateDesignerPage = () => {
       </div>
 
       {mobilePreview && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-gray-100 lg:hidden">
+        <div className="fixed inset-0 z-40 flex flex-col bg-background lg:hidden">
           <button onClick={() => setMobilePreview(false)} className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow" aria-label="Cerrar">
             <X className="h-5 w-5" />
           </button>
@@ -371,7 +374,8 @@ const TemplateDesignerPage = () => {
 };
 
 const Centered = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 px-6 text-center" style={CHAT_FONT}>
+  <div className="tg-app flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center" style={CHAT_FONT}>
+    <ToogoFont />
     {children}
   </div>
 );

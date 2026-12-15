@@ -57,7 +57,7 @@ const statusColors: Record<OrderStatus, string> = {
   'paid': 'bg-green-100 text-green-800',
   'cancelled': 'bg-red-100 text-red-800',
   'shipped': 'bg-blue-100 text-blue-800',
-  'delivered': 'bg-purple-100 text-purple-800'
+  'delivered': 'bg-primary/10 text-primary'
 };
 
 const statusLabels: Record<OrderStatus, string> = {
