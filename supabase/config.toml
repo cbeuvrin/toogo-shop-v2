@@ -152,3 +152,8 @@ verify_jwt = false
 
 [functions.template-designer]
 verify_jwt = true
+
+[functions.studio-toogi]
+verify_jwt = true
+# Toogi contesta dudas en el Estudio (/crear). Lo usan visitantes sin cuenta con la llave anon;
+# la función limita origen, largo de mensajes y peticiones por IP.

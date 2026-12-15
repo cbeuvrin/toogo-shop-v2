@@ -14,6 +14,7 @@ import { ColorWidget, DesignsWidget, LogoWidget, NameWidget, PanelWidget, Paymen
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
 import { StudioStart } from './StudioStart';
+import { askStudioToogi, isQuestion, MAX_QUESTIONS_PER_SESSION, type ToogiAnswer } from './studioToogi';
 import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StyleId } from './types';
 
 // /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
@@ -69,7 +70,8 @@ function loadSaved(): Saved | null {
     // Si se quedó a medio crear, se regresa al paso de cuenta (la creación no se reanuda sola).
     if (s.step === 'creando' || s.step === 'listo') s.step = 'cuenta';
     // Lo que estaba "escribiéndose" al cerrar ya se muestra completo.
-    s.messages = (s.messages ?? []).map((m) => ({ ...m, typing: false, gate: false }));
+    // (Una respuesta de Toogi que no alcanzó a llegar se descarta.)
+    s.messages = (s.messages ?? []).filter((m) => m.text).map((m) => ({ ...m, typing: false, gate: false }));
     return s;
   } catch {
     return null;
@@ -102,6 +104,24 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   listo: (b) => `¡${b.storeName} ya existe! Te llevo a tu panel; ahí sigo contigo y ahí mismo activas que me escribas por WhatsApp.`,
 };
 
+// Palabra completa (con acentos): «mp» no debe encontrarse dentro de «trampa»
+// ni «dos» dentro de «todos». Lo que no se entienda lo contesta Toogi.
+const word = (alts: string) => new RegExp(`(?<![\\p{L}\\d])(?:${alts})(?![\\p{L}\\d])`, 'iu');
+const RX = {
+  logoIa: word('no tengo|ninguno|ia|cr[eé]a(lo|me)( uno)?|dis[eé][ñn]a(lo|me)( uno)?|hazme uno'),
+  logoNo: /^\s*(no|nop|nel|a[uú]n no)(?![\p{L}\d])/iu, // «no» al inicio; «lo tengo pero no aquí» no cuenta
+  cobrosAmbos: word('los dos|las dos|ambos|ambas'),
+  cobrosWhats: word('whats(app)?|wasap|guasap'),
+  cobrosMp: word('tarjeta|mercado ?pago|mp'),
+  disenoUno: word('1|primer[oa]?|uno|la primera'),
+  disenoDos: word('2|segund[oa]|dos|la segunda'),
+  disenoTres: word('3|tercer[oa]?|tres|la tercera'),
+  disenoOk: word('me gusta|me quedo( con (este|ese))?|este|listo|perfecto'),
+  panelLado: word('a un lado|al lado|fijo|derecha|a mi lado'),
+  panelClasico: word('cl[aá]sico|flotante'),
+  panelOk: word('listo|as[ií]|va|vale|ok'),
+};
+
 const PAYMENT_LABEL: Record<PaymentsChoice, string> = {
   mercadopago: 'Con tarjeta (Mercado Pago)',
   whatsapp: 'Pedidos por WhatsApp',
@@ -123,6 +143,9 @@ const StudioPage = () => {
   const [createError, setCreateError] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ tenantId: string; url: string } | null>(null);
   const [mobilePreview, setMobilePreview] = useState(false);
+  // Toogi está contestando una duda (función studio-toogi)
+  const [asking, setAsking] = useState(false);
+  const questionsAsked = useRef(0);
   const tweakSeed = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
   const typingTimers = useRef<number[]>([]);
@@ -184,10 +207,10 @@ const StudioPage = () => {
   };
 
   // ── Respuestas ────────────────────────────────────────────────────────────
-  const answerIdea = (idea: string) => {
+  const answerIdea = (idea: string, echo = true) => {
     const b = { ...brief, idea };
     setBrief(b);
-    say('user', idea);
+    if (echo) say('user', idea);
     goTo('nombre', b);
   };
 
@@ -199,11 +222,11 @@ const StudioPage = () => {
     goTo('estilo', b);
   };
 
-  const answerStyle = (style: StyleId) => {
+  const answerStyle = (style: StyleId, echo = true) => {
     const b = { ...brief, style };
     setBrief(b);
     refreshProposals(b);
-    say('user', styleById(style).label);
+    if (echo) say('user', styleById(style).label);
     setView('tienda');
     goTo('color', b);
   };
@@ -241,19 +264,19 @@ const StudioPage = () => {
     goTo('cobros', b);
   };
 
-  const answerLogo = (choice: 'ia' | 'solo-nombre') => {
+  const answerLogo = (choice: 'ia' | 'solo-nombre', echo = true) => {
     const b: StudioBrief = { ...brief, logoChoice: choice, logoDataUrl: null, logoColors: [] };
     setBrief(b);
     refreshProposals(b);
-    say('user', choice === 'ia' ? 'Créalo con IA' : 'Por ahora, solo el nombre');
+    if (echo) say('user', choice === 'ia' ? 'Créalo con IA' : 'Por ahora, solo el nombre');
     goTo('cobros', b);
   };
 
-  const answerPayments = (payments: PaymentsChoice) => {
+  const answerPayments = (payments: PaymentsChoice, echo = true) => {
     const b = { ...brief, payments };
     setBrief(b);
     refreshProposals(b);
-    say('user', PAYMENT_LABEL[payments]);
+    if (echo) say('user', PAYMENT_LABEL[payments]);
     goTo('diseno', b);
   };
 
@@ -263,13 +286,18 @@ const StudioPage = () => {
   };
 
   // `said` = el texto que escribió el vendedor (si vino del chat); si vino de un botón se usa su etiqueta.
-  const tweak = (t: Tweak, said?: string) => {
+  // `quiet`: vino de una duda que Toogi ya contestó; solo se avisa si cambió la plantilla.
+  const tweak = (t: Tweak, said?: string, quiet = false) => {
     if (!current) return;
     tweakSeed.current += 1;
     const next = applyTweak(current, t, tweakSeed.current);
     setProposals((prev) => prev.map((p, i) => (i === selected ? next : p)));
     setView('tienda');
     const changedTpl = next.templateId !== current.templateId;
+    if (quiet) {
+      if (changedTpl) say('toogi', `Ahora con la plantilla ${templateLabel(next.templateId)}.`);
+      return;
+    }
     say('user', said ?? TWEAK_LABEL[t]);
     say(
       'toogi',
@@ -340,9 +368,79 @@ const StudioPage = () => {
     }
   };
 
-  // Texto libre: cada paso entiende lo suyo; lo demás se resuelve con los botones.
+  // ── Dudas: Toogi contesta y regresa al paso (función studio-toogi) ────────
+  const doneSteps = (at: Step) => STEPPER.filter((st) => ORDER.indexOf(st.id) < ORDER.indexOf(at)).map((st) => st.id);
+
+  // Lo que Toogi propone solo se aplica si tiene sentido en el paso donde se preguntó.
+  const applyToogiAction = ({ action, value }: ToogiAnswer, step: Step) => {
+    if (action === 'idea' && step === 'idea' && value.trim()) {
+      // La idea es el primer paso: se arranca de cero con ella (como desde la portada).
+      const b = { ...EMPTY_BRIEF, idea: value.trim() };
+      setBrief(b);
+      return goTo('nombre', b);
+    }
+    if (action === 'goto') {
+      const target = STEPPER.find((st) => st.id === value)?.id;
+      if (target && ORDER.indexOf(target) < ORDER.indexOf(step)) {
+        if (target === 'diseno' || target === 'panel') setView(target === 'panel' ? 'panel' : 'tienda');
+        return goTo(target);
+      }
+      return;
+    }
+    if (action === 'estilo' && step === 'estilo') {
+      const st = STYLES.find((x) => x.id === value);
+      if (st) answerStyle(st.id, false);
+      return;
+    }
+    if (action === 'cobros' && step === 'cobros' && (value === 'mercadopago' || value === 'whatsapp' || value === 'ambos')) {
+      return answerPayments(value, false);
+    }
+    if (action === 'logo' && step === 'logo' && (value === 'ia' || value === 'solo-nombre')) return answerLogo(value, false);
+    if (action === 'tweak' && step === 'diseno' && value in TWEAK_LABEL) return tweak(value as Tweak, undefined, true);
+    if (action === 'panel' && step === 'panel' && (value === 'toogi-lado' || value === 'clasico')) {
+      setDashboard({ ...dashboard, layout: value });
+      setView('panel');
+    }
+  };
+
+  // `fresh`: viene de la portada, recién reiniciado (el estado de esta vuelta aún trae lo guardado).
+  const askToogi = async (text: string, fresh = false) => {
+    const at: Step = fresh ? 'idea' : step;
+    const atBrief = fresh ? EMPTY_BRIEF : brief;
+    say('user', text);
+    if (questionsAsked.current >= MAX_QUESTIONS_PER_SESSION) {
+      say('toogi', 'Ya platicamos un buen rato. Terminemos tu tienda con las opciones de arriba y en tu panel te sigo ayudando con calma.');
+      return;
+    }
+    questionsAsked.current += 1;
+    // Burbuja de Toogi "escribiendo" hasta que llega la respuesta (detrás de lo que ya iba escribiendo)
+    const id = Date.now() + Math.random();
+    const history = fresh ? [] : messages.filter((m) => m.text && !m.typing).map((m) => ({ from: m.from, text: m.text }));
+    setMessages((prev) => [...prev, { id, from: 'toogi', text: '', typing: true }]);
+    setAsking(true);
+    let answer: ToogiAnswer;
+    try {
+      answer = await askStudioToogi({ message: text, step: at, done: doneSteps(at), brief: atBrief, history });
+    } catch {
+      answer = {
+        reply: at === 'idea'
+          ? 'Ahorita no pude revisar eso. Cuéntame qué vendes y empezamos a armar tu tienda.'
+          : 'Ahorita no pude revisar eso. Sigue con las opciones de arriba y en tu panel te ayudo con calma.',
+        action: 'none',
+        value: '',
+      };
+    }
+    setAsking(false);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, text: answer.reply, typing: false } : m)));
+    typingUntil.current = Math.max(typingUntil.current, Date.now());
+    applyToogiAction(answer, at);
+  };
+
+  // Texto libre: una duda la contesta Toogi; si no, cada paso entiende lo suyo
+  // y lo que no entienda también se lo pasa a Toogi (ya no hay "elige una opción").
   const onFreeText = (text: string) => {
     const t = text.toLowerCase();
+    if (isQuestion(text)) return askToogi(text);
     if (step === 'idea') return answerIdea(text);
     if (step === 'nombre') {
       say('user', text);
@@ -366,37 +464,36 @@ const StudioPage = () => {
       }
     }
     if (step === 'logo') {
-      if (/(no|ia|crea|diseña)/.test(t)) return answerLogo('ia');
+      if (RX.logoNo.test(t) || RX.logoIa.test(t)) return answerLogo('ia');
     }
     if (step === 'cobros') {
-      if (/(los dos|ambos|las dos|todo)/.test(t)) return answerPayments('ambos');
-      if (/whats/.test(t)) return answerPayments('whatsapp');
-      if (/(tarjeta|mercado|mp)/.test(t)) return answerPayments('mercadopago');
+      if (RX.cobrosAmbos.test(t) || (RX.cobrosWhats.test(t) && RX.cobrosMp.test(t))) return answerPayments('ambos');
+      if (RX.cobrosWhats.test(t)) return answerPayments('whatsapp');
+      if (RX.cobrosMp.test(t)) return answerPayments('mercadopago');
     }
     if (step === 'diseno') {
       const tw: Tweak | null = /oscur|negro/.test(t) ? 'mas-oscuro' : /clar|blanco/.test(t) ? 'mas-claro'
         : /plantilla|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
         : /color/.test(t) ? 'otro-color' : null;
       if (tw) return tweak(tw, text);
-      say('user', text);
-      const n = /(1|primer|uno)/.test(t) ? 0 : /(2|segund|dos)/.test(t) ? 1 : /(3|tercer|tres)/.test(t) ? 2 : -1;
-      if (n >= 0) { setSelected(n); setView('tienda'); return; }
-      if (/(me gusta|me quedo|este|listo|perfecto)/.test(t)) return confirmDesign();
-      say('toogi', 'Aquí puedo cambiar colores, plantilla o letra. Los detalles finos los ajustamos juntos en tu panel con el Editor Visual IA.');
-      return;
+      const n = RX.disenoUno.test(t) ? 0 : RX.disenoDos.test(t) ? 1 : RX.disenoTres.test(t) ? 2 : -1;
+      if (n >= 0) { say('user', text); setSelected(n); setView('tienda'); return; }
+      if (RX.disenoOk.test(t)) { say('user', text); return confirmDesign(); }
     }
     if (step === 'panel') {
-      if (/(lado|fijo|derecha)/.test(t)) { setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
-      if (/(clásic|clasic|flotante)/.test(t)) { setDashboard({ ...dashboard, layout: 'clasico' }); return; }
-      if (/(listo|así|asi|va)/.test(t)) return confirmPanel();
+      if (RX.panelLado.test(t)) { say('user', text); setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
+      if (RX.panelClasico.test(t)) { say('user', text); setDashboard({ ...dashboard, layout: 'clasico' }); return; }
+      if (RX.panelOk.test(t)) return confirmPanel();
     }
-    say('user', text);
-    say('toogi', 'Elige una de las opciones de arriba y seguimos.');
+    return askToogi(text);
   };
+
+  // La caja grande del inicio: una idea arranca la entrevista; una duda la contesta Toogi.
+  const startFromText = (text: string) => (isQuestion(text) ? askToogi(text) : answerIdea(text));
 
   const send = () => {
     const text = input.trim();
-    if (!text) return;
+    if (!text || asking) return;
     setInput('');
     onFreeText(text);
   };
@@ -424,6 +521,10 @@ const StudioPage = () => {
     if (!idea) return;
     navigate('/crear', { replace: true, state: null });
     restart();
+    if (isQuestion(idea)) {
+      askToogi(idea, true);
+      return;
+    }
     const b = { ...EMPTY_BRIEF, idea };
     setBrief(b);
     say('user', idea);
@@ -442,12 +543,12 @@ const StudioPage = () => {
   const gated = messages.some((m) => m.typing && m.gate);
 
   // ── Pantalla inicial (como Lovable: una sola caja grande) ─────────────────
-  if (step === 'idea') {
+  if (step === 'idea' && messages.length === 0) {
     return (
       <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white" style={CHAT_FONT}>
         <Helmet><title>Crea tu tienda con Toogi · Toogo</title></Helmet>
         <StudioHeader transparent />
-        <StudioStart onIdea={answerIdea} />
+        <StudioStart onIdea={startFromText} />
       </div>
     );
   }
@@ -506,6 +607,7 @@ const StudioPage = () => {
   })();
 
   const placeholder: Partial<Record<Step, string>> = {
+    idea: 'Cuéntame qué vendes…',
     estilo: 'O escríbelo: «algo elegante»…',
     color: 'O escríbelo: «azul marino», «terracota»…',
     diseno: 'Pídeme cambios: «más oscuro»…',
@@ -560,7 +662,7 @@ const StudioPage = () => {
           <Bokeh />
 
           {/* Celular: avance del paso (en escritorio está en el header) */}
-          <div className="relative px-4 pt-3 lg:hidden">
+          <div className={`relative px-4 pt-3 lg:hidden ${step === 'idea' ? 'hidden' : ''}`}>
             <div className="flex items-center justify-between text-[11px] font-medium text-gray-700">
               <span>Paso {stepperPos + 1} de {STEPPER.length}</span>
               <span>{STEPPER[stepperPos].label}</span>
@@ -590,6 +692,7 @@ const StudioPage = () => {
                 value={input}
                 onChange={setInput}
                 onSend={send}
+                canSend={!asking && !!input.trim()}
                 brand={brandColor}
                 placeholder={placeholder[step] ?? 'Escríbele a Toogi…'}
               />

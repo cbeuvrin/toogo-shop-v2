@@ -5,17 +5,35 @@
 // si el sistema pide reducirlo.
 
 // Cada tarjeta: posición inicial en el montón (px desde el centro de la bolsa,
-// giro), destino en móvil (vw, px) y en escritorio (vw, px), giro final y
-// retardo de salida.
+// giro), destino en móvil (vw, px), en móvil de la portada (mh: sin las
+// sugerencias la caja es más corta y el título va en una línea, así que las
+// tarjetas se reparten junto a la bolsa y bajo la caja, nunca sobre el título)
+// y en escritorio (vw, px), giro final y retardo de salida.
 const CARDS = [
-  { src: '/assets/templates/burst/mediterraneo.jpg', pile: [-70, -34, -18], m: [-42, -30], d: [-37, -10], rot: -10, delay: 0 },
-  { src: '/assets/templates/burst/caribe.jpg', pile: [74, -28, 16], m: [42, -10], d: [37, 0], rot: 9, delay: 40 },
-  { src: '/assets/templates/burst/nature.jpg', pile: [-52, 22, -8], m: [-42, 140], d: [-31, 160], rot: 7, delay: 90 },
-  { src: '/assets/templates/burst/atlantico.jpg', pile: [60, 26, 10], m: [42, 130], d: [32, 170], rot: -7, delay: 130 },
-  { src: '/assets/templates/burst/adriatico.jpg', pile: [-86, 8, -27], m: [-42, 370], d: [-38, 350], rot: -5, delay: 170 },
-  { src: '/assets/templates/burst/indico.jpg', pile: [90, 4, 25], m: [42, 390], d: [39, 360], rot: 6, delay: 210 },
-  { src: '/assets/templates/burst/pacifico.jpg', pile: [-28, -56, -4], m: [-42, 530], d: [-27, 540], rot: 9, delay: 250 },
-  { src: '/assets/templates/bauhaus.svg', pile: [34, -60, 6], m: [42, 555], d: [27, 550], rot: -9, delay: 290 },
+  { src: '/assets/templates/burst/mediterraneo.jpg', pile: [-70, -34, -18], m: [-42, -30], mh: [-42, -36], d: [-37, -10], rot: -10, delay: 0 },
+  { src: '/assets/templates/burst/caribe.jpg', pile: [74, -28, 16], m: [42, -10], mh: [42, -20], d: [37, 0], rot: 9, delay: 40 },
+  { src: '/assets/templates/burst/nature.jpg', pile: [-52, 22, -8], m: [-42, 140], mh: [-42, 54], d: [-31, 160], rot: 7, delay: 90 },
+  { src: '/assets/templates/burst/atlantico.jpg', pile: [60, 26, 10], m: [42, 130], mh: [42, 60], d: [32, 170], rot: -7, delay: 130 },
+  { src: '/assets/templates/burst/adriatico.jpg', pile: [-86, 8, -27], m: [-42, 370], mh: [-42, 330], d: [-38, 350], rot: -5, delay: 170 },
+  { src: '/assets/templates/burst/indico.jpg', pile: [90, 4, 25], m: [42, 390], mh: [42, 345], d: [39, 360], rot: 6, delay: 210 },
+  { src: '/assets/templates/burst/pacifico.jpg', pile: [-28, -56, -4], m: [-42, 530], mh: [-42, 430], d: [-27, 540], rot: 9, delay: 250 },
+  { src: '/assets/templates/bauhaus.svg', pile: [34, -60, 6], m: [42, 555], mh: [42, 445], d: [27, 550], rot: -9, delay: 290 },
+];
+
+// Modo quieto (hero de la landing): sin temblor ni estallido. Las tarjetas
+// quedan en abanico detrás de Toogi, asomando por los lados y por arriba, con
+// el vaivén suave. Mismo orden que CARDS: [x, y, giro] en px desde el centro
+// de la bolsa en escritorio; en móvil se multiplican por --fk. Las de afuera
+// van primero para que las de adentro les queden encima.
+const FAN: [number, number, number][] = [
+  [-210, 22, -17],
+  [210, 26, 16],
+  [-155, -30, -10],
+  [155, -26, 11],
+  [-92, -62, -5],
+  [92, -58, 6],
+  [-30, -80, -2],
+  [32, -84, 3],
 ];
 
 const FLY_MS = 950; // duración del vuelo; el flotar empieza al aterrizar
@@ -78,6 +96,9 @@ const CSS = `
   50%{transform:translate(4px,-12px) rotate(1deg)}
   75%{transform:translate(7px,-3px) rotate(-1deg)}
 }
+.burst-layer.still{--fk:.55}
+.burst-layer.still .burst-card{width:70px;animation:none;transform:translate(calc(-50% + var(--fx) * var(--fk)),calc(-50% + var(--fy) * var(--fk))) rotate(var(--rot))}
+@media (min-width:768px){.burst-layer.still{--fk:1}.burst-layer.still .burst-card{width:128px}}
 @media (prefers-reduced-motion:reduce){
   .burst-mascot,.burst-ring,.burst-float{animation:none}
   .burst-card{animation:none;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--rot))}
@@ -100,11 +121,11 @@ export function burstResumeStyle(): React.CSSProperties | undefined {
   return { '--t0': `-${Math.round(elapsed)}ms` } as React.CSSProperties;
 }
 
-export const TemplateBurst = () => (
-  <div aria-hidden className="burst-layer pointer-events-none absolute inset-0 z-0 overflow-visible">
+export const TemplateBurst = ({ home = false, still = false }: { home?: boolean; still?: boolean }) => (
+  <div aria-hidden className={`burst-layer pointer-events-none absolute inset-0 z-0 overflow-visible ${still ? 'still' : ''}`}>
     <style>{CSS}</style>
-    <span className="burst-ring" />
-    <span className="burst-ring b" />
+    {!still && <span className="burst-ring" />}
+    {!still && <span className="burst-ring b" />}
     {CARDS.map((c, i) => (
       <span
         key={c.src}
@@ -114,14 +135,17 @@ export const TemplateBurst = () => (
             '--sx': `${c.pile[0]}px`,
             '--sy': `${c.pile[1]}px`,
             '--srot': `${c.pile[2]}deg`,
-            '--tx-m': `${c.m[0]}vw`,
-            '--ty-m': `${c.m[1]}px`,
+            '--tx-m': `${(home ? c.mh : c.m)[0]}vw`,
+            '--ty-m': `${(home ? c.mh : c.m)[1]}px`,
             '--tx-d': `${c.d[0]}vw`,
             '--ty-d': `${c.d[1]}px`,
-            '--rot': `${c.rot}deg`,
+            '--rot': `${still ? FAN[i][2] : c.rot}deg`,
+            '--fx': `${FAN[i][0]}px`,
+            '--fy': `${FAN[i][1]}px`,
             '--d': `${BOOM_MS + c.delay}ms`,
             '--fdur': `${5.5 + (i % 4) * 0.7}s`,
-            '--fdelay': `${BOOM_MS + c.delay + FLY_MS}ms`,
+            // Quietas: el vaivén ya va a medio ciclo desde el inicio, cada una en otro punto
+            '--fdelay': still ? `-${(i * 0.9).toFixed(1)}s` : `${BOOM_MS + c.delay + FLY_MS}ms`,
           } as React.CSSProperties
         }
       >
