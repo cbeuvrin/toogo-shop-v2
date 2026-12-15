@@ -1,10 +1,8 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-// Lazy: el modal arrastra Supabase, PlanSelector y la base de países; el chat,
-// todo su árbol de UI. Ninguno hace falta para pintar la landing — se cargan
-// al abrir el onboarding y en el primer respiro del navegador respectivamente.
-const OnboardingModal = lazy(() => import("@/components/OnboardingModal").then(m => ({ default: m.OnboardingModal })));
+// Lazy: el chat arrastra todo su árbol de UI y no hace falta para pintar la
+// landing; se carga en el primer respiro del navegador.
 const ChatBotContainer = lazy(() => import("@/components/ChatBotContainer").then(m => ({ default: m.ChatBotContainer })));
 import { SEOHead } from "@/components/SEOHead";
 import { Helmet } from "react-helmet-async";
@@ -49,12 +47,9 @@ const PRE = typeof window !== 'undefined' && (window as any).__prerendered === t
 const IN = PRE ? ' in' : '';
 
 const LandingNueva = () => {
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [onboardingFlowType, setOnboardingFlowType] = useState<"subdomain" | "domain" | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
   const [chatReady, setChatReady] = useState(false);
-  const [onboardingLoaded, setOnboardingLoaded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -65,6 +60,7 @@ const LandingNueva = () => {
   const [videoStarted, setVideoStarted] = useState(false);
   const [posts, setPosts] = useState<{ slug: string; title: string }[]>([]);
   const { trackPageView, trackLead } = usePlatformFacebookPixel();
+  const navigate = useNavigate();
 
   useEffect(() => { trackPageView('/', 'TOOGO - Landing'); }, []);
 
@@ -79,21 +75,21 @@ const LandingNueva = () => {
     return () => clearTimeout(t);
   }, []);
 
-  // "?crear=1" (CTA del blog): abre el onboarding directo al llegar
+  // "?crear=1" (CTA del blog): lleva directo al Estudio al llegar
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('crear')) {
-      openOnboarding('blog_cta');
-      window.history.replaceState({}, '', '/');
+      trackLead('onboarding_started', { source: 'blog_cta' });
+      navigate('/crear', { replace: true });
     }
   }, []);
 
-  const openOnboarding = (source: string, flow: "subdomain" | "domain" = "subdomain") => {
-    setOnboardingLoaded(true);
+  // Todos los botones de "crear tienda" llevan al Estudio (/crear): ahí Toogi
+  // hace las preguntas y crea la tienda. El modal de registro ya no se abre aquí.
+  const startStudio = (source: string) => {
     trackLead('onboarding_started', { source });
-    setOnboardingFlowType(flow);
-    setShowOnboarding(true);
     setMobileOpen(false);
+    navigate('/crear');
   };
 
   // CTA flotante en móvil: aparece cuando el hero sale de pantalla
@@ -245,7 +241,7 @@ const LandingNueva = () => {
             </ul>
             <div className="nav-auth">
               <Link to="/auth" className="btn btn-ghost">Iniciar sesión</Link>
-              <button className="btn btn-primary" onClick={() => openOnboarding('nav_button')}>Crear mi tienda</button>
+              <button className="btn btn-primary" onClick={() => startStudio('nav_button')}>Crear mi tienda</button>
             </div>
             <button className="nav-burger" aria-label="Abrir menú" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
               <span></span><span></span><span></span>
@@ -272,7 +268,7 @@ const LandingNueva = () => {
                 <h1 className={`hero-title reveal hero-r1${IN}`}>Tu tienda en línea gratis, manejada desde <span className="wa-nowrap"><span className="wa-word">WhatsApp</span><img src={`${A}/icons/whatsapp-green.svg`} alt="WhatsApp" className="wa-hero-icon" /></span></h1>
                 <p className={`hero-sub reveal hero-r2${IN}`}>Crea tu tienda gratis y contrólala con un mensaje de WhatsApp.</p>
                 <div className={`hero-ctas reveal hero-r3${IN}`}>
-                  <button type="button" className="btn btn-primary btn-lg" onClick={() => openOnboarding('hero_cta')}>Crear tienda gratis</button>
+                  <button type="button" className="btn btn-primary btn-lg" onClick={() => startStudio('hero_cta')}>Crear tienda gratis</button>
                 </div>
                 <p className={`hero-trust reveal hero-r3${IN}`}>Tu tienda queda lista en menos de 5 minutos · Sin tarjeta · Cancela cuando quieras</p>
               </div>
@@ -406,7 +402,7 @@ const LandingNueva = () => {
                   <p className="tpl-sub">Un estilo para cada marca, y seguimos sumando nuevos estilos.</p>
                 </div>
                 <div className="tpl-header-right">
-                  <button className="btn btn-primary btn-lg" onClick={() => openOnboarding('templates_carousel')}>Crea tu tienda y pruébalos</button>
+                  <button className="btn btn-primary btn-lg" onClick={() => startStudio('templates_carousel')}>Crea tu tienda y pruébalos</button>
                 </div>
               </div>
               <div className="carousel-wrap">
@@ -458,7 +454,7 @@ const LandingNueva = () => {
                   <li>Genera imágenes y banners con IA</li>
                   <li>Pregunta cuánto vendiste hoy</li>
                 </ul>
-                <button className="btn btn-wa btn-lg" onClick={() => openOnboarding('whatsapp_section')}>Crear mi tienda</button>
+                <button className="btn btn-wa btn-lg" onClick={() => startStudio('whatsapp_section')}>Crear mi tienda</button>
               </div>
             </div>
           </section>
@@ -486,7 +482,7 @@ const LandingNueva = () => {
                     <li>Panel de pedidos y clientes</li>
                     <li>0% de comisión por venta</li>
                   </ul>
-                  <button className="btn btn-outline" onClick={() => openOnboarding('pricing_free', 'subdomain')}>Empezar gratis</button>
+                  <button className="btn btn-outline" onClick={() => startStudio('pricing_free')}>Empezar gratis</button>
                 </article>
                 <article className="price-card price-featured reveal">
                   <p className="badge">Más popular</p>
@@ -502,7 +498,7 @@ const LandingNueva = () => {
                     <li>Google Analytics y Meta Pixel</li>
                     <li>Soporte prioritario</li>
                   </ul>
-                  <button className="btn btn-primary" onClick={() => openOnboarding('pricing_basic', 'domain')}>Empezar con Basic</button>
+                  <button className="btn btn-primary" onClick={() => startStudio('pricing_basic')}>Empezar con Basic</button>
                 </article>
               </div>
               <p className="pricing-foot reveal">¿Dudas? Empieza gratis y cambia de plan cuando quieras. Sin permanencia.</p>
@@ -536,7 +532,7 @@ const LandingNueva = () => {
           {/* CTA FINAL */}
           <section className="final-cta">
             <div className="cta-content reveal">
-              <button className="btn btn-primary btn-lg" onClick={() => openOnboarding('final_cta')}>Crear tienda gratis →</button>
+              <button className="btn btn-primary btn-lg" onClick={() => startStudio('final_cta')}>Crear tienda gratis →</button>
               {/* En móvil el microcopy se parte en dos líneas (micro-sep/micro-b) */}
               <p className="cta-microcopy"><span>Gratis para siempre · Sin tarjeta</span><span className="micro-sep"> · </span><span className="micro-b">Cancela cuando quieras</span></p>
             </div>
@@ -576,8 +572,8 @@ const LandingNueva = () => {
 
         {/* CTA FLOTANTE (móvil) — se oculta con el onboarding abierto: su z-index
             (60) queda por encima del modal (z-50) y se veía flotando sobre el form */}
-        {showFloatingCta && !showOnboarding && (
-          <button className="floating-cta" onClick={() => openOnboarding('floating_cta')}>Crear tienda gratis</button>
+        {showFloatingCta && (
+          <button className="floating-cta" onClick={() => startStudio('floating_cta')}>Crear tienda gratis</button>
         )}
 
       </div>
@@ -585,15 +581,6 @@ const LandingNueva = () => {
       {chatReady && (
         <Suspense fallback={null}>
           <ChatBotContainer />
-        </Suspense>
-      )}
-      {onboardingLoaded && (
-        <Suspense fallback={null}>
-          <OnboardingModal
-            open={showOnboarding}
-            onOpenChange={(open) => { setShowOnboarding(open); if (!open) setOnboardingFlowType(undefined); }}
-            initialFlowType={onboardingFlowType}
-          />
         </Suspense>
       )}
     </>
