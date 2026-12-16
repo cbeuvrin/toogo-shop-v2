@@ -339,6 +339,7 @@ const Catalogo = () => {
             imageUrl: it.data?.imageUrl,
             sort: it.data?.sort ?? 0,
             position: it.data?.position,
+            demo: !!it.data?.demoUrl && it.data.demoUrl === it.data?.imageUrl,
           }))
           .sort((a: any, b: any) => a.sort - b.sort);
         if (rpcBanners.length > 0) {

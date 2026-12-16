@@ -223,6 +223,9 @@ export const useToogoStore = () => {
               positionTablet: item.data?.positionTablet,
               positionMobile: item.data?.positionMobile,
               sort: item.data?.sort,
+              // Foto de ejemplo hecha por la IA al crear la tienda: sigue siéndolo
+              // mientras sea la misma imagen (si el dueño la cambia, ya no).
+              demo: !!item.data?.demoUrl && item.data.demoUrl === (item.data?.imageUrl || item.data?.image),
             }));
           // Place each banner at its real slot index (`sort`) so templates that
           // read fixed slots (e.g. banners[3] = banner editorial) keep working even

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, ImagePlus, Loader2, MoreVertical, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { compressImage } from '@/utils/compressImage';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
 import {
@@ -68,6 +69,19 @@ const WELCOME =
 const WHATSAPP_OPENED =
   'Te abrí la configuración. Registra tu número de WhatsApp, verifícalo con el código que te llega y escríbeme al número de Toogi que aparece ahí.';
 
+// Fotos de ejemplo que la IA puso en la plantilla al crear la tienda (Nature:
+// las de «Nuestra Historia»). Llevan «Foto de ejemplo» encima; Toogi pregunta
+// si se quedan. Siguen siendo de ejemplo mientras la imagen sea la misma.
+type BannerRow = { id: string; data: { [k: string]: Json | undefined; imageUrl?: string; demoUrl?: string } };
+const isDemoPhoto = (r: BannerRow) => !!r.data?.demoUrl && r.data.demoUrl === r.data.imageUrl;
+const DEMO_Q_START = 'Una cosa más: en tu página';
+const demoQuestion = (n: number) =>
+  n === 1
+    ? `${DEMO_Q_START}, en «Nuestra Historia», te puse una foto de ejemplo hecha con IA. Por ahora dice «Foto de ejemplo» encima. ¿La dejamos así o prefieres subir la tuya?`
+    : `${DEMO_Q_START}, en «Nuestra Historia», te puse ${n} fotos de ejemplo hechas con IA. Por ahora dicen «Foto de ejemplo» encima. ¿Las dejamos así o prefieres subir las tuyas?`;
+const DEMO_KEEP = /^\s*(s[ií]\b|d[eé]ja(las|la|rlas|rla)|que se queden|se quedan|as[ií] (est[aá]n |est[aá] )?bien|est[aá]n bien|me gustan|qu[eé]date con)/i;
+const DEMO_MINE = /(sub(o|ir|irlas|irla)|cambi(o|ar|arlas|arla)|las m[ií]as|la m[ií]a|mis fotos|mi foto)/i;
+
 type Suggestion = { label: string; text?: string; photo?: boolean; whatsapp?: boolean };
 const SUGGESTIONS: Suggestion[] = [
   { label: 'Subir un producto con foto', photo: true, text: 'Publica este producto. Escribe tú la descripción.' },
@@ -105,6 +119,59 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   const [undoId, setUndoId] = useState<string | null>(getPendingSnapshot());
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  // Fotos de ejemplo que siguen en la tienda (para la pregunta de Toogi).
+  const [demoPhotos, setDemoPhotos] = useState(0);
+
+  const loadDemoPhotos = async (): Promise<BannerRow[]> => {
+    const { data } = await supabase.from('visual_editor_data').select('id, data').eq('tenant_id', tenantId).eq('element_type', 'banner');
+    return ((data ?? []) as BannerRow[]).filter(isDemoPhoto);
+  };
+
+  // Si la tienda aún tiene fotos de ejemplo, Toogi pregunta una vez si se quedan.
+  useEffect(() => {
+    let off = false;
+    void loadDemoPhotos().then((rows) => {
+      if (off) return;
+      setDemoPhotos(rows.length);
+      if (rows.length) {
+        setMessages((m) => (m.some((x) => x.content.startsWith(DEMO_Q_START)) ? m : [...m, { role: 'assistant', content: demoQuestion(rows.length) }]));
+      }
+    });
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId]);
+
+  const keepDemoPhotos = async (said = 'Dejarlas') => {
+    setMessages((m) => [...m, { role: 'user', content: said }]);
+    setBusy(true);
+    const rows = await loadDemoPhotos();
+    const results = await Promise.all(
+      rows.map((r) => {
+        const { demoUrl: _demo, ...rest } = r.data;
+        return supabase.from('visual_editor_data').update({ data: rest }).eq('id', r.id);
+      }),
+    );
+    const failed = results.some((r) => r.error);
+    setBusy(false);
+    setDemoPhotos(failed ? rows.length : 0);
+    setMessages((m) => [...m, {
+      role: 'assistant',
+      content: failed
+        ? 'No pude guardarlo. ¿Lo intentas otra vez en un momento?'
+        : rows.length === 1 ? 'Listo, se queda. Ya no dice «Foto de ejemplo».' : 'Listo, se quedan. Ya no dicen «Foto de ejemplo».',
+    }]);
+    window.dispatchEvent(new CustomEvent('toogo:design-updated'));
+  };
+
+  const uploadOwnPhotos = (said = 'Subir las mías') => {
+    setMessages((m) => [...m, { role: 'user', content: said }, {
+      role: 'assistant',
+      content: 'Te abro el Editor Visual: toca cada foto de «Nuestra Historia» y sube la tuya. En cuanto la cambias, el aviso desaparece.',
+    }]);
+    setMobileOpen(false);
+    if (onOpenPanel) onOpenPanel('editor-visual');
+    else window.location.assign('/dashboard?tab=editor-visual');
+  };
 
   useEffect(() => {
     const onSnapshot = (e: Event) => {
@@ -161,6 +228,11 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     const text = (raw ?? input).trim() || (pendingImage ? 'Publica este producto. Escribe tú la descripción.' : '');
     if (!text || busy) return;
     const image = pendingImage?.url;
+    const lastToogi = [...messages].reverse().find((m) => m.role === 'assistant');
+    if (!image && demoPhotos > 0 && lastToogi?.content.startsWith(DEMO_Q_START)) {
+      if (DEMO_KEEP.test(text)) { setInput(''); return keepDemoPhotos(text); }
+      if (DEMO_MINE.test(text)) { setInput(''); return uploadOwnPhotos(text); }
+    }
     setInput('');
     setPendingImage(null);
     const history = messages
@@ -233,6 +305,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   // quedan donde estaban (no brincan al final).
   const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && (m.content === WELCOME || m.content === WELCOME_NEW) ? i : at), -1);
   const undoAnchored = !!undoId && messages.some((m) => m.undo === undoId);
+  const demoAt = demoPhotos > 0 ? messages.reduce((at, m, i) => (m.role === 'assistant' && m.content.startsWith(DEMO_Q_START) ? i : at), -1) : -1;
 
   const pickSuggestion = (s: Suggestion) => {
     if (s.whatsapp) {
@@ -298,6 +371,20 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                 </ToogiBubble>
               )}
               {m.undo && m.undo === undoId && <UndoButton onClick={() => void undo()} disabled={busy} />}
+              {i === demoAt && (
+                <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
+                  {([['Dejarlas', () => void keepDemoPhotos()], ['Subir las mías', () => uploadOwnPhotos()]] as const).map(([label, run]) => (
+                    <button
+                      key={label}
+                      onClick={run}
+                      disabled={busy}
+                      className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white disabled:opacity-60"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {i === welcomeAt && (
                 <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
                   {SUGGESTIONS.map((s) => (

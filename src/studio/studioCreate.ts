@@ -60,6 +60,11 @@ function describeForAI(brief: StudioBrief): string {
   return `${brief.idea.trim()}. El nombre de la tienda es "${brief.storeName}" (úsalo tal cual). Estilo visual: ${style.label.toLowerCase()} (${style.hint.toLowerCase()}).${color} ${pagos}`;
 }
 
+// Plantillas que muestran un aviso de «sube tu foto» si les faltan imágenes:
+// la IA les hace fotos de ejemplo (con el aviso encima) y Toogi pregunta en el
+// panel si se quedan. Nature: las 3 de «Nuestra Historia» (espacios 1 a 3).
+const STORY_PHOTOS: Record<string, number> = { nature: 3 };
+
 export interface CreateResult {
   tenantId: string;
   host: string;
@@ -103,7 +108,7 @@ export async function createStoreFromStudio(
   let bannerMade = false;
   try {
     const { data, error } = await supabase.functions.invoke('ai-quick-setup', {
-      body: { tenantId, description: describeForAI(brief), uploadedLogoUrl: logoUrl ?? undefined },
+      body: { tenantId, description: describeForAI(brief), uploadedLogoUrl: logoUrl ?? undefined, storyPhotos: STORY_PHOTOS[proposal.templateId] ?? 0 },
     });
     if (error) throw new Error(await fnError(error));
     if (data?.error) throw new Error(data.error);

@@ -208,7 +208,7 @@ async function generateAndUploadImage(
       // El logo se queda en PNG.
       const { bytes, mimeType, ext } = bucket === 'logos'
         ? { bytes: rawBytes, mimeType: rawMimeType, ext: rawMimeType.includes('jpeg') ? 'jpg' : 'png' }
-        : await optimizeGeneratedImage(rawBytes, rawMimeType, filePrefix.startsWith('product_') ? 1200 : 1920);
+        : await optimizeGeneratedImage(rawBytes, rawMimeType, /^(product|story)_/.test(filePrefix) ? 1200 : 1920);
       const fileName = `ai-generated/${tenantId}/${filePrefix}_${Date.now()}.${ext}`;
 
       const { error: uploadErr } = await supabase.storage
@@ -243,7 +243,12 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos } = await req.json();
+    // Fotos extra de la plantilla (p. ej. las 3 de «Nuestra Historia» en Nature).
+    // Van en los espacios de banner 1..n y quedan marcadas como de ejemplo
+    // (demoUrl): la tienda les pone «Foto de ejemplo» encima hasta que el dueño
+    // las cambie o le diga a Toogi que se queden.
+    const storyCount = Math.max(0, Math.min(3, Math.floor(Number(storyPhotos) || 0)));
 
     if (!tenantId || !description) {
       throw new Error('tenantId y description son requeridos');
@@ -467,6 +472,32 @@ Iluminación profesional, composición elegante, alta resolución.`;
       status: 'active',
     }));
 
+    // Fotos de la plantilla (ambiente del negocio), en paralelo con las de producto.
+    const STORY_SHOTS = [
+      'el proceso detrás del producto: manos trabajando, preparando o empacando, en un taller o espacio de trabajo cálido',
+      'una persona usando o disfrutando el producto en un momento cotidiano y natural, encuadre vertical',
+      'un detalle muy cercano del producto o de su materia prima, con textura y luz natural',
+    ];
+    let storyPhotosGenerated = 0;
+    const storyPhotosPromise = Promise.all(
+      STORY_SHOTS.slice(0, storyCount).map(async (shot, i) => {
+        const prompt = `Fotografía de estilo de vida para la sección «Nuestra Historia» de la tienda online "${aiResult.store_name}".
+Negocio: ${businessHint}
+Escena: ${shot}.
+Estilo: fotografía editorial natural y auténtica, tonos cálidos que combinen con ${aiResult.primary_color} y ${aiResult.secondary_color}, sin texto, sin logos, sin marcas comerciales, alta resolución.`;
+        const url = await generateAndUploadImage(supabase, googleApiKey, prompt, 'banners', tenantId, `story_${i + 1}`, imageGenErrors);
+        if (!url) return;
+        const { error } = await supabase.from('visual_editor_data').upsert({
+          tenant_id: tenantId,
+          element_type: 'banner',
+          element_id: `banner_slot_${i + 1}`,
+          data: { imageUrl: url, sort: i + 1, position: 'center center', demoUrl: url },
+        }, { onConflict: 'tenant_id,element_type,element_id' });
+        if (error) console.error('[AI Setup] Story photo save error:', error);
+        else storyPhotosGenerated += 1;
+      }),
+    );
+
     let productImagesGenerated = 0;
     if (productsToInsert.length > 0) {
       const { data: insertedProds, error: prodErr } = await supabase
@@ -485,10 +516,11 @@ Iluminación profesional, composición elegante, alta resolución.`;
         if (linkErr) console.error('[AI Setup] Product-category link error:', linkErr);
       }
 
-      // Generar imágenes demo para los primeros 3 productos (en paralelo)
-      // Costo: ~$0.02 USD por imagen × 3 = ~$0.06 extra
+      // Foto demo para cada producto (son 3-5), en paralelo con las fotos de la
+      // plantilla. Antes solo los primeros 3 tenían foto y el resto se veía vacío.
+      // Costo: ~$0.02 USD por imagen.
       if (insertedProds && insertedProds.length > 0) {
-        const productsToImage = insertedProds.slice(0, 3);
+        const productsToImage = insertedProds.slice(0, 5);
         console.log(`[AI Setup] Generando fotos demo para ${productsToImage.length} productos...`);
 
         const productImagePromises = productsToImage.map((prod, idx) => {
@@ -500,7 +532,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
           return generateAndUploadImage(supabase, googleApiKey, productPrompt, 'banners', tenantId, `product_${idx}`, imageGenErrors);
         });
 
-        const productImageUrls = await Promise.all(productImagePromises);
+        const [productImageUrls] = await Promise.all([Promise.all(productImagePromises), storyPhotosPromise]);
 
         // Insertar las imágenes en product_images
         const productImageRecords = productImageUrls
@@ -518,6 +550,9 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         }
       }
     }
+
+    // Si no hubo productos, las fotos de la plantilla igual se esperan aquí.
+    await storyPhotosPromise;
 
     // 6. Guardar anuncio en visual_editor_data si existe
     if (aiResult.announcement) {
@@ -557,6 +592,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         logo_uploaded: !!uploadedLogoUrl,
         banner_generated: !!bannerUrl,
         product_images_generated: productImagesGenerated,
+        story_photos_generated: storyPhotosGenerated,
         image_gen_errors: imageGenErrors.slice(0, 10), // capturar primeros 10 errores
       },
     });
@@ -570,6 +606,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         logo_url: logoUrl,
         banner_url: bannerUrl,
         product_images_count: productImagesGenerated,
+        story_photos_count: storyPhotosGenerated,
         logo_was_uploaded: !!uploadedLogoUrl,
         image_gen_errors: imageGenErrors.length > 0 ? imageGenErrors : undefined,
         message: '¡Tu tienda está lista! Toogi generó tu plantilla, colores, logo, banner, categorías y productos con fotos.',

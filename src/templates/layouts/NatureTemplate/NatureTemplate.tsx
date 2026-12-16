@@ -365,6 +365,12 @@ export const NatureTemplate = (props: any) => {
                                         style={url ? { backgroundImage: `url('${url}')`, backgroundSize: 'cover', backgroundPosition: img?.position || 'center' } : undefined}
                                     >
                                         {!url && <span className="text-[#9aa392] text-xs font-medium px-4 text-center">Sube la foto {i + 2} en Imágenes de la Plantilla</span>}
+                                        {/* Foto de ejemplo que hizo la IA: el aviso va encima hasta que el dueño la cambie o decida dejarla */}
+                                        {url && img?.demo && (
+                                            <span className="absolute left-2 right-2 top-2 mx-auto w-fit max-w-full rounded-full bg-white/90 px-3 py-1 text-center text-[10px] font-medium leading-tight text-[#4f6354] shadow-sm md:text-[11px]">
+                                                Foto de ejemplo · sube la tuya en Imágenes de la Plantilla
+                                            </span>
+                                        )}
                                     </div>
                                 );
                             })}
