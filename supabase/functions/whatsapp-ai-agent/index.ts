@@ -112,6 +112,23 @@ Cómo te comportas en el panel:
 // chat con herramientas definidas. Si en peticiones complejas se equivoca, se
 // puede volver a 'claude-sonnet-4-6'.
 const ANTHROPIC_MODEL = 'claude-haiku-4-5-20251001';
+// La última pregunta «¿…?» que Toogi dejó en su mensaje anterior, si la hay y no
+// es de cortesía («¿te ayudo con algo más?»). Se le recuerda en este turno para
+// que, si el vendedor contesta con otra cosa, la retome al final (la regla sola
+// en el prompt no bastaba: el modelo contestaba lo nuevo y la olvidaba).
+const COURTESY_Q = /algo m[aá]s|otra cosa|te (ayudo|puedo ayudar)|en qu[eé] (m[aá]s )?te ayudo|necesitas algo/i;
+function pendingQuestionOf(text: string): string {
+  // Las dos últimas que no sean de cortesía («¿En qué posición? ¿Arriba o abajo?» va junta).
+  const qs = (String(text || '').match(/¿[^¿?]{3,220}\?/g) || []).map((q) => q.trim()).filter((q) => !COURTESY_Q.test(q));
+  return qs.slice(-2).join(' ');
+}
+const pendingNote = (q: string) => `
+
+🔁 **TU PREGUNTA PENDIENTE (la dejaste en tu mensaje anterior):** «${q}»
+- Si su mensaje de ahora la contesta, usa la respuesta y sigue.
+- Si su mensaje de ahora es otra cosa (otra duda u otro pedido), primero atiende eso y al final vuelve a hacerle esa pregunta en una frase corta. Ej: "Por cierto, ¿qué son los yayos? Así termino de agregarlos."
+- Si deja claro que ya no quiere lo anterior, ignora esta nota y no insistas.`;
+
 async function callClaude(apiKey: string, systemPrompt: string, messages: any[], tools?: any[] | null) {
   const resp = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -240,6 +257,12 @@ serve(async (req) => {
     // Obtener historial de conversación (últimos 10 mensajes)
     let historyContext = '';
     let lastImageUrlFromHistory = '';
+    // Último mensaje de Toogi: en el panel viene en `history`; en WhatsApp, de la base.
+    let lastAssistantText = '';
+    if (Array.isArray(history)) {
+      const last = [...history].reverse().find((m: any) => m && m.role === 'assistant' && typeof m.content === 'string');
+      lastAssistantText = last?.content || '';
+    }
 
     if (conversationId) {
       const { data: conversationHistory } = await supabase
@@ -248,6 +271,8 @@ serve(async (req) => {
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: false })
         .limit(10);
+
+      if (!lastAssistantText) lastAssistantText = conversationHistory?.find((m: any) => m.direction === 'outbound')?.content || '';
 
       // Extraer la última imagen del historial de esta conversación
       const messagesWithImages = conversationHistory?.filter(msg => msg.image_url);
@@ -490,7 +515,7 @@ SENTIMENT: neutral"
 
 ${historyContext ? `\n**Contexto de conversación reciente:**\n${historyContext}\n` : ''}
 ${lastImageUrlFromHistory ? `\n🖼️ **ÚLTIMA IMAGEN DEL HISTORIAL (úsala para asignar a productos):**\n${lastImageUrlFromHistory}\n` : ''}
-${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${inPanel ? PANEL_CONTEXT : ''}`;
+${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
 
 
     // Definir tools disponibles (formato OpenAI para después convertir)
