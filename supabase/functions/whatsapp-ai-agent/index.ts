@@ -1587,6 +1587,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
           .slice(-12)
           .map((m: any) => ({ role: m.role, content: m.content }))
       : [];
+    const pendingQ = pendingQuestionOf(lastAssistantText);
     const convo: any[] = [...clientHistory, { role: 'user', content: message }];
     let generatedImageUrl: string | null = null;
     let responseText = '';
@@ -1701,6 +1702,23 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
     // Sin PANEL explícito: si Toogi cambió algo, se abre donde se ve ese cambio.
     if (inPanel && !openPanel) {
       openPanel = ranTools.map((t) => panelForTool(t.name, t.args)).filter(Boolean).pop() ?? null;
+    }
+
+    // Pregunta pendiente: si Toogi la dejó en su mensaje anterior y ahora contestó
+    // otra cosa sin retomarla, se la recordamos al final (el modelo la olvidaba
+    // aunque el prompt se lo pide). No se agrega si ya volvió a preguntar algo,
+    // si hizo un cambio (la respuesta sirvió), o si el vendedor la contestó con un
+    // sí/no o dijo que ya no quiere eso.
+    const didSomething = ranTools.some((t) => panelForTool(t.name, t.args) || t.name === 'generate_image' || t.name === 'edit_image');
+    const DISMISS = /olv[ií]d|d[eé]jalo|ya no|no importa|cancel|mejor no|no quiero|no (te )?(lo )?voy a explicar|no (te )?explico|da igual|sin descripci[oó]n/i;
+    const SHORT_ANSWER = /^\s*(s[ií]|no|ok|va|dale|claro|sale|correcto|exacto|arriba|abajo|ninguno|ninguna|todos|todas)\b/i;
+    if (
+      pendingQ && responseText && !didSomething && !pendingQuestionOf(responseText) &&
+      !DISMISS.test(message) && !(SHORT_ANSWER.test(message) && message.length < 30)
+    ) {
+      const q = pendingQ.replace(/^¿(\p{Lu})(?!\p{Lu})/u, (_m: string, c: string) => '¿' + c.toLowerCase());
+      responseText = `${responseText}\n\nPor cierto, ${q}`;
+      console.log('🔁 Se retomó la pregunta pendiente');
     }
 
     console.log('🎉 Returning response. Image:', !!generatedImageUrl, 'Panel:', openPanel);
