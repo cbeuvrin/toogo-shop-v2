@@ -89,11 +89,11 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   nombre: (b) => {
     const k = detectBusiness(b.idea);
     return k.id === 'general'
-      ? '¡Me gusta! Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?'
-      : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?`;
+      ? '¡Me gusta! Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?'
+      : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?`;
   },
   estilo: (b) => `«${b.storeName}» suena muy bien. Tu dirección será ${b.subdomain}.toogo.store.\n\n¿Qué estilo va con tu marca?`,
-  color: (b) => `${styleById(b.style).label}, buena elección. Mira cómo se va viendo.\n\n¿Qué color manda en tu marca? Tócalo y lo ves en vivo.`,
+  color: (b) => `${styleById(b.style).label}, buena elección.\n\n¿Qué color manda en tu marca?`,
   logo: (b) => `${b.palette ? `${b.paletteName ?? 'Ese color'} le queda muy bien.` : 'Va, te preparo 3 combinaciones.'}\n\n¿Ya tienes logo?`,
   cobros: (b) =>
     (b.logoChoice === 'subido'
@@ -110,8 +110,11 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   listo: (b) => `¡${b.storeName} ya existe! Te llevo a tu panel; ahí sigo contigo y ahí mismo activas que me escribas por WhatsApp.`,
 };
 
+// Lo que dice el lienzo de la derecha mientras aún no toca ver diseños.
+const EMPTY_HINT = 'Te hago unas preguntas rápidas y aquí te muestro 3 diseños.';
+
 // La pregunta del nombre cuando Toogi ya reaccionó a la idea (sin otro «¡Me gusta!»).
-const NOMBRE_AFTER_TOOGI = 'Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?';
+const NOMBRE_AFTER_TOOGI = 'Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?';
 
 // Palabra completa (con acentos): «mp» no debe encontrarse dentro de «trampa»
 // ni «dos» dentro de «todos». Lo que no se entienda lo contesta Toogi.
@@ -222,10 +225,12 @@ const StudioPage = () => {
     );
   };
 
-  // La propuesta que se ve a la derecha: desde que eligió estilo hay vista previa.
+  // La propuesta elegida. A la derecha solo se ve desde el paso de diseño (o si ya llegó a él y
+  // regresó a cambiar algo): antes la plática sigue sin plantilla. El color que toque sí pinta la pared del chat.
   const current: DesignProposal | null = proposals[selected] ?? null;
-  const payload = current ? { proposal: current, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
-  const brandColor = current?.colors.primary ?? TOOGI_BLUE;
+  const revealed = ORDER.indexOf(step) >= ORDER.indexOf('diseno') || brief.payments != null;
+  const payload = revealed && current ? { proposal: current, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
+  const brandColor = revealed ? current?.colors.primary ?? TOOGI_BLUE : brief.palette?.primary ?? TOOGI_BLUE;
   const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
 
   const refreshProposals = (b: StudioBrief, keepSelected = false) => {
@@ -258,7 +263,7 @@ const StudioPage = () => {
     goTo('color', b);
   };
 
-  // Color: al tocar se ve en vivo; «Me gusta» o «sorpréndeme» avanzan.
+  // Color: al tocar se marca (y pinta la pared del chat); «Me gusta» o «sorpréndeme» avanzan.
   const pickColor = (palette: Palette, name: string) => {
     const b: StudioBrief = { ...brief, palette, paletteName: name };
     setBrief(b);
@@ -526,7 +531,7 @@ const StudioPage = () => {
         freeze();
         pickColor(hit.palette, hit.name);
         say('user', text);
-        say('toogi', `${hit.name}, así se ve. Si te gusta, dale «Me gusta este color».`);
+        say('toogi', `${hit.name}, buena opción. Si te gusta, dale «Me gusta este color».`);
         return;
       }
     }
@@ -776,6 +781,7 @@ const StudioPage = () => {
         <section className="hidden min-w-0 flex-1 lg:block">
           <PreviewCanvas
             payload={payload}
+            emptyHint={EMPTY_HINT}
             host={host}
             view={view}
             onViewChange={setView}
@@ -794,6 +800,7 @@ const StudioPage = () => {
           </button>
           <PreviewCanvas
             payload={payload}
+            emptyHint={EMPTY_HINT}
             host={host}
             view={view}
             onViewChange={setView}

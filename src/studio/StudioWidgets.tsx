@@ -136,7 +136,7 @@ export const ColorWidget = ({
 }: {
   style: StyleId | null;
   value: Palette | null;
-  /** Se ve en vivo al tocar un color. */
+  /** Al tocar un color se marca (y pinta la pared del chat). */
   onPick: (palette: Palette, name: string) => void;
   onDone: () => void;
   onSkip: () => void;
@@ -191,7 +191,7 @@ export const ColorWidget = ({
             aria-label="Color propio"
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-gray-400">Toca uno y míralo en vivo · con + eliges el tuyo exacto</p>
+        <p className="mt-1.5 text-[11px] text-gray-400">Con + eliges el tuyo exacto</p>
       </div>
       <Button className={PRIMARY_BTN} disabled={!value} onClick={onDone}>
         Me gusta este color

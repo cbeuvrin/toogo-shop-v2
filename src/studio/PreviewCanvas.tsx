@@ -21,6 +21,8 @@ interface Props {
   hideDevice?: boolean;
   /** Sin el selector Tienda / Tu panel (diseñador de plantillas). */
   hideViews?: boolean;
+  /** Texto bajo «Tu tienda aparece aquí» mientras no hay vista previa. */
+  emptyHint?: string;
 }
 
 const SIZES: Record<Device, { w: number; h: number }> = {
@@ -28,7 +30,7 @@ const SIZES: Record<Device, { w: number; h: number }> = {
   celular: { w: 390, h: 844 },
 };
 
-export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false, hideViews = false }: Props) => {
+export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false, hideViews = false, emptyHint }: Props) => {
   const frame = useRef<HTMLIFrameElement>(null);
 
   const push = useCallback(() => {
@@ -82,7 +84,7 @@ export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDev
       </div>
 
       <div className="relative min-h-0 flex-1 px-4 pb-4">
-        {!payload && <EmptyCanvas />}
+        {!payload && <EmptyCanvas hint={emptyHint} />}
 
         <div className={`h-full ${payload && view === 'tienda' ? '' : 'hidden'}`}>
           <ScaledBox width={size.w} height={size.h}>
@@ -120,7 +122,7 @@ export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDev
   );
 };
 
-const EmptyCanvas = () => (
+const EmptyCanvas = ({ hint }: { hint?: string }) => (
   <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl border-2 border-dashed border-gray-200 bg-white/50 p-8 text-center">
     <div className="grid w-full max-w-xl grid-cols-5 gap-2 opacity-60">
       {TEMPLATES.map((t, i) => (
@@ -135,7 +137,7 @@ const EmptyCanvas = () => (
     </div>
     <div>
       <p className="text-lg font-semibold text-gray-800">Tu tienda aparece aquí</p>
-      <p className="text-sm text-gray-500">Mientras platicamos, la voy armando en vivo.</p>
+      {hint && <p className="text-sm text-gray-500">{hint}</p>}
     </div>
   </div>
 );
