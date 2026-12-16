@@ -50,6 +50,15 @@ export const SmartHomePage = () => {
     return <Suspense fallback={<LoadingScreen />}><LandingNext /></Suspense>;
   }
 
+  // Dominio de una tienda (subdominio o dominio propio): la tienda se carga
+  // sola por su dirección (get_public_store_data con p_host) y resuelve si
+  // existe. Antes se esperaba aquí a useTenantByDomain, un viaje de red más
+  // con la pantalla de Toogi, sin usar su resultado.
+  const isPreviewHost = hostname.includes('lovableproject.com') || hostname.includes('lovable.app') || hostname.includes('localhost') || hostname.includes('vercel.app');
+  if (!isPreviewHost) {
+    return <Suspense fallback={<LoadingScreen />}><Tienda /></Suspense>;
+  }
+
   // Show loading state (with fallback)
   if (isLoading && !fallbackToIndex) {
     console.log('⏳ [SmartHomePage] Mostrando loading state (Custom Animation)');

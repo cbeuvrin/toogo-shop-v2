@@ -18,6 +18,7 @@ import { heroFontFamily } from "@/lib/heroFonts";
 import { useDeviceType, pickFontSize, pickEnabled, pickImage, pickPosition } from "@/hooks/useDeviceType";
 import { useState } from "react";
 import { useFavicon } from "@/hooks/useFavicon";
+import { StoreLoader } from "@/components/ui/LoadingScreen";
 
 // Template Switcher Component — 10 templates available
 export const TemplateRenderer = (props: any) => {
@@ -108,16 +109,7 @@ const Tienda = () => {
   const [modalProduct, setModalProduct] = useState<any | null>(null);
   const handleProductClick = (product: any) => setModalProduct(product);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando tienda...</p>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <StoreLoader />;
 
   // Same Logic for "Store Not Found" as before
   if (!store.tenant?.id && !storeData?.ok) {

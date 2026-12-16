@@ -146,7 +146,9 @@ export const useToogoStore = () => {
         // value when the table fetch fails due to RLS on anonymous visitors.
         // @ts-ignore
         let templateId: string | undefined = data.settings?.template_id;
-        if (data?.tenant?.id) {
+        // La RPC ya trae template_id: solo si falta se pide aparte (era otro
+        // viaje de red en fila antes de poder pintar la tienda).
+        if (!templateId && data?.tenant?.id) {
           const { data: settingsData } = await supabase
             .from('tenant_settings')
             .select('template_id')

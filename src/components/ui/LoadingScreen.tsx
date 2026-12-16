@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from 'react';
+import { isStorefront } from '@/lib/storefront';
 
-export const LoadingScreen = () => {
+// Lo que ve el cliente de una tienda mientras carga: un círculo neutro, sin la
+// marca TOOGO. Es el mismo que pinta index.html (.tg-store), para que las
+// etapas de carga se vean como una sola.
+export const StoreLoader = () => (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white" role="status" aria-label="Cargando">
+        <div className="h-12 w-12 animate-spin rounded-full border-2 border-transparent border-b-gray-900" />
+    </div>
+);
+
+export const LoadingScreen = () => (isStorefront() ? <StoreLoader /> : <ToogoLoadingScreen />);
+
+const ToogoLoadingScreen = () => {
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
