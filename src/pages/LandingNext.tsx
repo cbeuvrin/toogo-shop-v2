@@ -499,7 +499,14 @@ const LandingNext = () => {
                   <div className="lx-float f1"><img src={`${TPL}/mediterraneo.webp`} alt="" loading="eager" /></div>
                   <div className="lx-float f2"><img src={`${TPL}/pacifico.webp`} alt="" loading="eager" /></div>
                   <div className="lx-float f3"><img src={`${TPL}/nature.webp`} alt="" loading="eager" /></div>
-                  <img className="lx-toogi" src="/assets/toogo-mascot.png" alt="" />
+                  {/* Toogi le cuenta al visitante de qué va la sección */}
+                  <div className="lx-toogi">
+                    <div className="lx-say">
+                      <h2>Administra tu tienda desde WhatsApp</h2>
+                      <p>Escríbeme «sube el enchufe a $349» y yo lo cambio.</p>
+                    </div>
+                    <img src="/assets/toogo-mascot.png" alt="" />
+                  </div>
                   <div className="lx-phone" aria-label="Una tienda hecha con Toogo, vista en el teléfono">
                     <div className="lx-screen"><img src="/assets/lx/store-phone.webp" alt="" /></div>
                   </div>

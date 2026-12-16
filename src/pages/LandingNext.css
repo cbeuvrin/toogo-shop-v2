@@ -441,14 +441,60 @@ html:has(.lx) { scroll-behavior: smooth; }
 .lx .lx-float.f1 { left: 8%; top: 12%; transform: rotate(-12deg) translateY(calc(var(--k) * -50px)); }
 .lx .lx-float.f2 { left: 2%; top: 46%; width: 176px; transform: rotate(8deg) translateY(calc(var(--k) * -90px)); }
 .lx .lx-float.f3 { left: 19%; top: 70%; width: 136px; transform: rotate(-5deg) translateY(calc(var(--k) * -30px)); }
+/* Toogi con su burbuja: es el título de la sección. En escritorio va en la
+   columna derecha (burbuja arriba, Toogi abajo); en celular y tableta vertical
+   se acomoda arriba del teléfono, Toogi a la izquierda y la burbuja a su lado. */
 .lx .lx-toogi {
     position: absolute;
-    right: 6%;
-    top: 14%;
-    width: 230px;
-    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
-    transform: rotate(6deg) translateY(calc(var(--k) * -60px));
+    right: 3%;
+    top: 9%;
+    width: clamp(240px, 24vw, 340px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    transform: translateY(calc(var(--k) * -30px));
     will-change: transform;
+}
+.lx .lx-toogi img {
+    width: min(200px, 22vh);
+    margin-right: 6%;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
+    transform: rotate(6deg);
+}
+.lx .lx-say {
+    position: relative;
+    margin: 0 0 22px;
+    padding: 18px 22px 20px;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 22px;
+    filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.26));
+}
+/* Pico de la burbuja, apuntando a Toogi */
+.lx .lx-say::after {
+    content: "";
+    position: absolute;
+    right: 96px;
+    bottom: -17px;
+    width: 26px;
+    height: 18px;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 0, 72% 100%);
+}
+.lx .lx-say h2 {
+    margin: 0;
+    font-size: clamp(18px, 1.75vw, 25px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+.lx .lx-say p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    text-wrap: pretty;
 }
 .lx .lx-note {
     --at: 0.3;
@@ -484,7 +530,7 @@ html:has(.lx) { scroll-behavior: smooth; }
 .lx .lx-note-ico.wa img { width: 22px; height: 22px; }
 .lx .lx-note-ico.ai { background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 13px; }
 .lx .lx-note.n1 { --at: 0.22; left: 50%; top: 24%; transform: translateX(calc(-50% - 16vw)) translateY(calc((1 - var(--u)) * 26px)); }
-.lx .lx-note.n2 { --at: 0.5; left: 50%; top: 50%; transform: translateX(calc(-50% + 15vw)) translateY(calc((1 - var(--u)) * 26px)); }
+.lx .lx-note.n2 { --at: 0.5; left: 50%; top: 50%; transform: translateX(calc(-50% + 8vw)) translateY(calc((1 - var(--u)) * 26px)); }
 .lx .lx-note.n3 { --at: 0.78; left: 50%; top: 76%; transform: translateX(calc(-50% + 12vw)) translateY(calc((1 - var(--u)) * 26px)); }
 
 /* ---- Manifiesto (oscuro) ---- */
@@ -959,9 +1005,25 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-burger { display: flex; }
     .lx .lx-float.f1 { left: 3%; }
     .lx .lx-float.f2 { left: -2%; }
-    .lx .lx-toogi { right: 1%; width: 190px; }
+    .lx .lx-toogi { right: 1%; }
     .lx .lx-stack-stick { grid-template-columns: 0.5fr 400px 1fr; gap: 24px; }
     .lx .lx-cards { width: 400px; }
+}
+/* Tableta vertical: Toogi y su burbuja arriba, el teléfono baja un poco */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+    .lx .lx-toogi { left: 50%; right: auto; top: 4%; width: min(560px, 84%); flex-direction: row-reverse; align-items: center; gap: 14px; transform: translateX(-50%) translateY(calc(var(--k) * -16px)); }
+    .lx .lx-toogi img { flex: none; width: 128px; margin: 0; transform: rotate(-4deg); }
+    .lx .lx-say { flex: 1; min-width: 0; margin: 0; }
+    .lx .lx-say::after { right: auto; left: -14px; top: 50%; bottom: auto; width: 16px; height: 24px; transform: translateY(-50%); clip-path: polygon(100% 0, 100% 100%, 0 60%); }
+    .lx .lx-say h2 { font-size: 24px; }
+    .lx .lx-say p { font-size: 15px; }
+    .lx .lx-phone { top: 25%; }
+    .lx .lx-note.n1 { top: 38%; }
+    .lx .lx-note.n2 { top: 60%; }
+    .lx .lx-note.n3 { top: 84%; }
+    .lx .lx-float.f1 { left: 4%; top: 27%; }
+    .lx .lx-float.f2 { left: 3%; top: 52%; }
+    .lx .lx-float.f3 { left: 18%; top: 76%; }
 }
 @media (max-width: 767px) {
     .lx { --gutter: 20px; }
@@ -978,15 +1040,21 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-zoom-stick { height: 100vh; height: 100svh; display: flex; align-items: center; padding: 80px 16px 16px; }
     .lx .lx-panel { --z: 0 !important; position: relative; inset: auto; width: 100%; height: min(540px, 100%); clip-path: none; border-radius: 20px; background-size: 40px 40px; }
     .lx .lx-panel-in { left: 0; width: 100%; height: 100%; transform: none; }
-    .lx .lx-phone { width: min(200px, 34vh); width: min(200px, 34svh); top: 9%; transform: translateX(-50%) !important; border-radius: 34px; padding: 8px; }
-    .lx .lx-phone::before { top: 13px; width: 64px; height: 18px; }
-    .lx .lx-screen { border-radius: 26px; }
-    .lx .lx-float { width: 96px; }
-    .lx .lx-float.f1 { left: 4%; top: 6%; }
-    .lx .lx-float.f2 { left: -6%; top: 38%; width: 110px; }
+    /* Arriba, Toogi con su burbuja; debajo, el teléfono. Todo dentro del panel */
+    .lx .lx-toogi { left: 14px; right: 14px; top: 14px; width: auto; flex-direction: row-reverse; align-items: center; gap: 8px; transform: none; }
+    .lx .lx-toogi img { flex: none; width: 64px; margin: 0; transform: rotate(-4deg); filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.3)); }
+    .lx .lx-say { flex: 1; min-width: 0; margin: 0; padding: 12px 14px 13px; border-radius: 16px; }
+    .lx .lx-say::after { right: auto; left: -12px; top: 50%; bottom: auto; width: 14px; height: 20px; transform: translateY(-50%); clip-path: polygon(100% 0, 100% 100%, 0 60%); }
+    .lx .lx-say h2 { font-size: clamp(14.5px, 4.2vw, 17px); }
+    .lx .lx-say p { margin-top: 4px; font-size: 12.5px; }
+    .lx .lx-phone { width: min(170px, 27vh); width: min(170px, 27svh); top: 128px; transform: translateX(-50%) !important; border-radius: 30px; padding: 7px; }
+    .lx .lx-phone::before { top: 12px; width: 56px; height: 16px; }
+    .lx .lx-screen { border-radius: 23px; }
+    .lx .lx-float { width: 92px; }
+    .lx .lx-float.f1 { left: 14px; top: 29%; transform: rotate(-12deg) translateY(calc(var(--k) * -18px)); }
+    .lx .lx-float.f2 { left: auto; right: 14px; top: 60%; width: 96px; transform: rotate(8deg) translateY(calc(var(--k) * -18px)); }
     .lx .lx-float.f3 { display: none; }
-    .lx .lx-toogi { width: 120px; right: -4%; top: 8%; }
-    .lx .lx-note { font-size: 12px; padding: 10px 12px 10px 10px; }
+    .lx .lx-note { font-size: 12px; padding: 10px 12px 10px 10px; max-width: calc(100% - 20px); white-space: normal; }
     .lx .lx-note-ico { width: 32px; height: 32px; border-radius: 10px; }
     .lx .lx-note.n1, .lx .lx-note.n2, .lx .lx-note.n3 { transform: translateY(calc((1 - var(--u)) * 22px)); }
     .lx .lx-note.n1 { left: auto; right: 10px; top: 46%; }
@@ -1063,6 +1131,25 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
     .lx .lx-footer-brand { grid-column: 1 / -1; }
     .lx .lx-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Teléfono o tableta acostados (pantalla baja): Toogi y su burbuja a la
+   izquierda, el teléfono al centro y los avisos a la derecha */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+    .lx .lx-toogi { left: 3%; right: auto; top: 50%; width: min(300px, 34%); flex-direction: row-reverse; align-items: center; gap: 8px; transform: translateY(-50%); }
+    .lx .lx-toogi img { flex: none; width: 56px; margin: 0; transform: rotate(-4deg); filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.3)); }
+    .lx .lx-say { flex: 1; min-width: 0; margin: 0; padding: 12px 14px 13px; border-radius: 16px; }
+    .lx .lx-say::after { right: auto; left: -12px; top: 50%; bottom: auto; width: 14px; height: 20px; transform: translateY(-50%); clip-path: polygon(100% 0, 100% 100%, 0 60%); }
+    .lx .lx-say h2 { font-size: 15px; }
+    .lx .lx-say p { margin-top: 4px; font-size: 12px; }
+    .lx .lx-float { display: none; }
+    .lx .lx-note.n1, .lx .lx-note.n2, .lx .lx-note.n3 { left: auto; right: 3%; transform: translateY(calc((1 - var(--u)) * 22px)); }
+    .lx .lx-note.n1 { top: 10%; }
+    .lx .lx-note.n2 { top: 40%; }
+    .lx .lx-note.n3 { top: 70%; }
+}
+@media (max-width: 767px) and (max-height: 500px) and (orientation: landscape) {
+    .lx .lx-phone { top: 14px; width: calc((100vh - 140px) * 0.486); width: calc((100svh - 140px) * 0.486); }
 }
 
 /* Sin movimiento: todo en su estado final, sin pistas */
