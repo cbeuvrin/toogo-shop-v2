@@ -432,6 +432,16 @@ Deno.serve(async (req) => {
         const imageType = getImageType(imageUrl);
         const storeUrl = `https://${hostname}`;
 
+        // Ícono de la tienda para Google y para quien guarde el enlace: en planes
+        // de pago, su logo (como en la pestaña del navegador, ver useFavicon).
+        // Sin esta línea Google tomaba /favicon.ico, que es el de TOOGO en
+        // todas las tiendas. Las del plan Gratis se quedan con el de TOOGO.
+        const logoUrl = typeof settings.logo_url === 'string' ? settings.logo_url.trim() : '';
+        const iconLinks = tenant.plan !== 'free' && /^https:\/\//.test(logoUrl)
+            ? `<link rel="icon" href="${escapeHtml(logoUrl)}" type="${getImageType(logoUrl.split('?')[0])}">
+  <link rel="apple-touch-icon" href="${escapeHtml(logoUrl)}">`
+            : '';
+
         // Generate HTML
         const html = `<!DOCTYPE html>
 <html lang="es">
@@ -462,6 +472,7 @@ Deno.serve(async (req) => {
   
   <!-- Canonical URL -->
   <link rel="canonical" href="${storeUrl}">
+  ${iconLinks}
 </head>
 <body>
   <h1>${title}</h1>
