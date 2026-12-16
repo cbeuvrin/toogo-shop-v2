@@ -34,6 +34,12 @@ function productImage(p: DesignProposal, index: number): string {
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Plantillas que meten el banner en su propia caja (panel, cuadro o forma) y no
+// detrás del título: ahí la imagen se recorta al centro, así que el dibujo va
+// centrado. En las demás el título va encima a la izquierda y el dibujo, a la
+// derecha.
+const CENTERED_BANNER = new Set(['bauhaus', 'fashion', 'fashion_hero', 'trendy_fashion', 'cyber']);
+
 // Banner de muestra: un degradado suave (claro u oscuro según la paleta) para
 // que el título del hero, que va encima en casi todas las plantillas, se lea.
 // Atlántico no pone texto encima del banner, así que ahí el título va dentro.
@@ -50,13 +56,23 @@ function bannerImage(p: DesignProposal, variant: number): string {
     ? `${lines.map((l, i) => `<text x="120" y="${300 + i * 125}" font-size="112" font-weight="700" font-family="Georgia, 'Times New Roman', serif" fill="${titleColor}">${l}</text>`).join('')}
   <text x="124" y="${300 + lines.length * 125 - 30}" font-size="38" font-family="Helvetica, Arial, sans-serif" fill="${subColor}">${escapeXml(p.heroMessage)}</text>`
     : '';
+  const light = (o: number) => `fill="#FFFFFF" fill-opacity="${dark ? o / 3.5 : o}"`;
+  const shade = `fill="#000000" fill-opacity="${dark ? 0.18 : 0.04}"`;
+  // Centrado: lo importante cabe aunque la caja sea angosta (se ve más o menos
+  // de x=500 a x=1100). A la derecha: deja libre la mitad izquierda para el título.
+  const art = CENTERED_BANNER.has(p.templateId)
+    ? `<circle cx="800" cy="400" r="300" ${light(0.22)}/>
+  <circle cx="1020" cy="170" r="110" ${light(0.16)}/>
+  <circle cx="560" cy="720" r="190" ${shade}/>
+  <text x="800" y="420" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>`
+    : `<circle cx="1250" cy="380" r="330" ${light(0.22)}/>
+  <circle cx="1350" cy="120" r="140" ${light(0.16)}/>
+  <circle cx="180" cy="760" r="260" ${shade}/>
+  <text x="1250" y="400" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>`;
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
   <rect width="1600" height="800" fill="url(#g)"/>
-  <circle cx="1250" cy="380" r="330" fill="#FFFFFF" fill-opacity="${dark ? 0.06 : 0.22}"/>
-  <circle cx="1350" cy="120" r="140" fill="#FFFFFF" fill-opacity="${dark ? 0.05 : 0.16}"/>
-  <circle cx="180" cy="760" r="260" fill="#000000" fill-opacity="${dark ? 0.18 : 0.04}"/>
-  <text x="1250" y="400" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>${title}
+  ${art}${title}
 </svg>`);
 }
 
