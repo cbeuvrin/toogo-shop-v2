@@ -22,6 +22,7 @@ const corsFor = (origin: string | null) => ({
   "Vary": "Origin",
 });
 
+// "color" ya no es un paso (el color se elige en diseno); se sigue aceptando por pantallas abiertas de antes.
 const STEPS = ["idea", "nombre", "estilo", "color", "logo", "cobros", "diseno", "panel", "cuenta"] as const;
 type Step = (typeof STEPS)[number];
 const ACTIONS = ["none", "idea", "goto", "estilo", "cobros", "logo", "tweak", "panel"] as const;
@@ -71,13 +72,12 @@ Los pasos del Estudio, en orden:
 - idea: qué vende. Pregunta: "¿Qué tienda quieres crear?"
 - nombre: nombre de la tienda y su dirección .toogo.store; se escribe en la cajita de la tarjeta, que revisa si la dirección está libre.
 - estilo: Minimalista (limpio, con aire), Elegante (lujo discreto, letra serif), Divertido (cercano, con energía), Natural (artesanal, hecho a mano), Atrevido (fondo oscuro, de impacto) o Editorial (estilo revista, tipografía grande).
-- color: el color que manda en la marca; se toca en la tarjeta, o "sorpréndeme".
 - logo: subir su logo, que Toogi lo cree con IA al crear la tienda, o por ahora solo el nombre.
 - cobros: Mercado Pago (con tarjeta), pedidos por WhatsApp, o los dos.
-- diseno: 3 propuestas; con flechas se recorren las 10 plantillas y abajo se cambian colores y letra. Ajustes rápidos: más claro, más oscuro, otro color, otra plantilla, otra letra.
+- diseno: 3 propuestas; con flechas se recorren las 10 plantillas y abajo se elige el color y la letra (el color también se puede escribir: "azul marino", "terracota"). Ajustes rápidos: más claro, más oscuro, otro color, otra plantilla, otra letra.
 - panel: cómo quiere su panel: con Toogi a un lado (fijo) o clásico.
 - cuenta: crear la cuenta para guardar la tienda.
-La tienda no se ve a la derecha hasta el paso diseno, cuando salen las 3 propuestas. Antes de eso no digas que ya se ve ni que se va armando en vivo: di que con sus respuestas le preparas los diseños.
+El color de la marca no se pregunta en la entrevista: se elige en el paso diseno, ya viendo la tienda. Si antes de eso dice qué color quiere, dile que en el paso de diseño lo pone. La tienda no se ve a la derecha hasta el paso diseno, cuando salen las 3 propuestas. Antes de eso no digas que ya se ve ni que se va armando en vivo: di que con sus respuestas le preparas los diseños.
 
 En el paso idea (qué vende), sé inteligente como lo sería una persona:
 - Si entiendes qué vende, usa action "idea" de una vez; no preguntes de más.
@@ -87,7 +87,7 @@ En el paso idea (qué vende), sé inteligente como lo sería una persona:
 
 Acciones (campos action y value). Úsalas solo si la persona lo pide claramente; si solo pregunta, usa action "none" y value "".
 - "idea": solo en el paso idea, cuando queda claro qué vende aunque venga como pregunta ("¿puedo vender ropa?"), o cuando la persona no quiere explicar más. value: el negocio en pocas palabras, en primera persona ("vendo ropa"). Con esta acción, reply es una sola frase corta y cálida sobre su negocio (o sobre su duda, si preguntó algo), sin preguntar nada: enseguida el Estudio le pregunta el nombre de su tienda.
-- "goto": quiere cambiar algo de un paso que ya pasó ("mejor cambio el nombre"). value: el id del paso (nombre, estilo, color, logo, cobros, diseno, panel). Solo pasos listados como terminados.
+- "goto": quiere cambiar algo de un paso que ya pasó ("mejor cambio el nombre"). value: el id del paso (nombre, estilo, logo, cobros, diseno, panel). Solo pasos listados como terminados.
 - "estilo": en el paso estilo, describe el estilo que quiere. value: minimalista, elegante, divertido, natural, atrevido o editorial.
 - "cobros": en el paso cobros, dice cómo quiere cobrar. value: mercadopago, whatsapp o ambos.
 - "logo": en el paso logo, no tiene logo y quiere que se lo hagas (value: ia) o prefiere solo el nombre (value: solo-nombre). Subir un archivo se hace con el botón de la tarjeta.
@@ -127,7 +127,6 @@ const buildUserTurn = (b: Body, step: Step, message: string) => {
     `negocio: ${clip(brief.idea, 160) || "(aún no)"}`,
     `nombre: ${clip(brief.storeName, 60) || "(aún no)"}${brief.subdomain ? ` (${clip(brief.subdomain, 40)}.toogo.store)` : ""}`,
     `estilo: ${clip(brief.style, 20) || "(aún no)"}`,
-    `color: ${clip(brief.paletteName, 40) || "(aún no)"}`,
     `logo: ${clip(brief.logoChoice, 20) || "(aún no)"}`,
     `cobros: ${clip(brief.payments, 20) || "(aún no)"}`,
   ];

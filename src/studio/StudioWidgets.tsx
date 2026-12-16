@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TEMPLATES } from '@/lib/templatesCatalog';
 import { HERO_FONT_OPTIONS } from '@/lib/heroFonts';
-import { ALL_TEMPLATES, FONTS, PALETTES, STYLES, TEMPLATE_HINTS, isDarkPalette, paletteFromColor, paletteIdFor, suggestNames, templateLabel, toSubdomain, type Palette, type PaletteOption } from './designEngine';
+import { ALL_TEMPLATES, FONTS, PALETTES, STYLES, TEMPLATE_HINTS, isDarkPalette, paletteIdFor, suggestNames, templateLabel, toSubdomain, type Palette } from './designEngine';
 import { RESERVED_SUBDOMAINS } from './studioCreate';
 import { subdomainAvailable } from './studioAccount';
 import { DashboardMock } from './DashboardMock';
@@ -125,83 +125,6 @@ export const StyleWidget = ({ suggested, current, onPick }: { suggested: StyleId
     ))}
   </div>
 );
-
-// ── Color de la marca ─────────────────────────────────────────────────────────
-export const ColorWidget = ({
-  style,
-  value,
-  onPick,
-  onDone,
-  onSkip,
-}: {
-  style: StyleId | null;
-  value: Palette | null;
-  /** Al tocar un color se marca (y pinta la pared del chat). */
-  onPick: (palette: Palette, name: string) => void;
-  onDone: () => void;
-  onSkip: () => void;
-}) => {
-  const colorRef = useRef<HTMLInputElement>(null);
-  const light = PALETTES.filter((o) => !isDarkPalette(o.palette));
-  const ofStyle = light.filter((o) => o.id.startsWith(`${style}-`));
-  const rest = light.filter((o) => !o.id.startsWith(`${style}-`));
-  const isOn = (pal: Palette) => !!value && value.primary.toUpperCase() === pal.primary.toUpperCase();
-  const custom = !!value && !light.some((o) => isOn(o.palette));
-  const swatch = (o: PaletteOption, big = false) => (
-    <button
-      key={o.id}
-      title={o.name}
-      aria-label={o.name}
-      onClick={() => onPick(o.palette, o.name)}
-      className={`relative rounded-full ring-2 ring-offset-1 transition hover:scale-110 ${big ? 'h-9 w-9' : 'h-8 w-8'} ${isOn(o.palette) ? 'ring-gray-900' : 'ring-transparent'}`}
-      style={{ background: `linear-gradient(135deg, ${o.palette.primary} 50%, ${o.palette.secondary} 50%)`, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)' }}
-    >
-      {isOn(o.palette) && <Check className="absolute inset-0 m-auto h-4 w-4 text-white drop-shadow" strokeWidth={3} />}
-    </button>
-  );
-  return (
-    <div className="space-y-3">
-      {ofStyle.length > 0 && (
-        <div>
-          <p className="mb-1.5 text-xs font-medium text-gray-500">Van con tu estilo</p>
-          <div className="flex flex-wrap gap-2">{ofStyle.map((o) => swatch(o, true))}</div>
-        </div>
-      )}
-      <div>
-        <p className="mb-1.5 text-xs font-medium text-gray-500">Más colores</p>
-        <div className="flex flex-wrap gap-2">
-          {rest.map((o) => swatch(o))}
-          <button
-            onClick={() => colorRef.current?.click()}
-            title="Mi color"
-            aria-label="Elegir mi color"
-            className={`flex h-8 w-8 items-center justify-center rounded-full border border-dashed transition hover:border-gray-900 ${
-              custom ? 'border-gray-900 text-white' : 'border-gray-400 text-gray-600'
-            }`}
-            style={custom ? { backgroundColor: value!.primary } : undefined}
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <input
-            ref={colorRef}
-            type="color"
-            className="sr-only"
-            value={(value?.primary ?? '#7c3aed').toLowerCase()}
-            onChange={(e) => onPick(paletteFromColor(e.target.value), 'Tu color')}
-            aria-label="Color propio"
-          />
-        </div>
-        <p className="mt-1.5 text-[11px] text-gray-400">Con + eliges el tuyo exacto</p>
-      </div>
-      <Button className={PRIMARY_BTN} disabled={!value} onClick={onDone}>
-        Me gusta este color
-      </Button>
-      <button className="w-full text-center text-xs text-gray-500 underline" onClick={onSkip}>
-        Mejor sorpréndeme con 3 combinaciones
-      </button>
-    </div>
-  );
-};
 
 // ── Logo ──────────────────────────────────────────────────────────────────────
 export const LogoWidget = ({ onPick, onFile }: { onPick: (c: LogoChoice) => void; onFile: (f: File) => void }) => {

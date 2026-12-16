@@ -5,12 +5,12 @@ import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
-import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Palette, type Tweak } from './designEngine';
+import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Tweak } from './designEngine';
 import { extractLogoColors } from './logoColors';
 import { accentHex } from './dashboardDesign';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
-import { ColorWidget, DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
+import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
 import { StudioStart } from './StudioStart';
@@ -22,7 +22,7 @@ import { ToogoFont } from '@/components/ToogoFont';
 // Izquierda: la conversación con preguntas y respuestas rápidas.
 // Derecha: la tienda REAL (las plantillas de producción) armándose en vivo.
 
-type Step = 'idea' | 'nombre' | 'estilo' | 'color' | 'logo' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
+type Step = 'idea' | 'nombre' | 'estilo' | 'logo' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
 interface Msg {
   id: number;
   /** 'options': la tarjeta de un paso que quedó atrás en la plática (resumen sin botones). */
@@ -43,14 +43,13 @@ const TOOGI_BLUE = '#2671DE';
 const STEPPER: { id: Step; label: string }[] = [
   { id: 'nombre', label: 'Nombre' },
   { id: 'estilo', label: 'Estilo' },
-  { id: 'color', label: 'Color' },
   { id: 'logo', label: 'Logo' },
   { id: 'cobros', label: 'Cobros' },
   { id: 'diseno', label: 'Diseño' },
   { id: 'panel', label: 'Panel' },
   { id: 'cuenta', label: 'Crear' },
 ];
-const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'color', 'logo', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
+const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
@@ -75,9 +74,14 @@ function loadSaved(): Saved | null {
     const s = JSON.parse(raw) as Saved;
     // Si se quedó a medio crear, se regresa al paso de cuenta (la creación no se reanuda sola).
     if (s.step === 'creando' || s.step === 'listo') s.step = 'cuenta';
+    // El color ya no se pregunta en la entrevista (se elige en el paso de diseño):
+    // quien se quedó en ese paso sigue con el logo.
+    const legacyColor = (s.step as string) === 'color';
+    if (legacyColor) s.step = 'logo';
     // Lo que estaba "escribiéndose" al cerrar ya se muestra completo.
     // (Una respuesta de Toogi que no alcanzó a llegar se descarta.)
     s.messages = (s.messages ?? []).filter((m) => m.text || m.from === 'options').map((m) => ({ ...m, typing: false, gate: false }));
+    if (legacyColor) s.messages.push({ id: Date.now(), from: 'toogi', text: '¿Ya tienes logo?' });
     return s;
   } catch {
     return null;
@@ -93,8 +97,7 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
       : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?`;
   },
   estilo: (b) => `«${b.storeName}» suena muy bien. Tu dirección será ${b.subdomain}.toogo.store.\n\n¿Qué estilo va con tu marca?`,
-  color: (b) => `${styleById(b.style).label}, buena elección.\n\n¿Qué color manda en tu marca?`,
-  logo: (b) => `${b.palette ? `${b.paletteName ?? 'Ese color'} le queda muy bien.` : 'Va, te preparo 3 combinaciones.'}\n\n¿Ya tienes logo?`,
+  logo: (b) => `${styleById(b.style).label}, buena elección.\n\n¿Ya tienes logo?`,
   cobros: (b) =>
     (b.logoChoice === 'subido'
       ? '¡Qué bonito logo! Tomé sus colores para una de las propuestas.'
@@ -102,7 +105,7 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
         ? 'Perfecto: al crear tu tienda te diseño uno con IA.'
         : 'Va, por ahora tu nombre será tu logo.') + '\n\n¿Cómo quieres cobrar?',
   diseno: (b) =>
-    `Listo. Te preparé 3 diseños para ${b.storeName}. Con las flechas recorres las 10 plantillas, y abajo cambias colores y letra. También puedes pedírmelo aquí: «más oscuro», «otro color»…\n\nY sin presión: el diseño lo cambias cuando quieras, desde tu panel o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño de plantilla, a la medida de tu marca.`,
+    `Listo. Te preparé 3 diseños para ${b.storeName}. Con las flechas recorres las 10 plantillas, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nY sin presión: el diseño lo cambias cuando quieras, desde tu panel o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño de plantilla, a la medida de tu marca.`,
   panel: () =>
     '¡Excelente elección! Ahora tu panel: ahí vas a subir productos, ver tus pedidos y platicar conmigo.\n\nY no solo desde el panel: también vas a poder hablarme por WhatsApp. Me mandas la foto de un producto o una nota de voz y yo lo publico, o me preguntas cómo van tus pedidos. Eso lo activas después del registro, desde tu panel.\n\n¿Cómo quieres tu panel?',
   cuenta: (b) => `Todo listo para crear ${b.storeName}. Solo falta tu cuenta para guardarla.`,
@@ -260,21 +263,6 @@ const StudioPage = () => {
     refreshProposals(b);
     if (echo) say('user', styleById(style).label);
     setView('tienda');
-    goTo('color', b);
-  };
-
-  // Color: al tocar se marca (y pinta la pared del chat); «Me gusta» o «sorpréndeme» avanzan.
-  const pickColor = (palette: Palette, name: string) => {
-    const b: StudioBrief = { ...brief, palette, paletteName: name };
-    setBrief(b);
-    refreshProposals(b, true);
-    setView('tienda');
-  };
-  const answerColor = (keep: boolean) => {
-    const b: StudioBrief = keep ? brief : { ...brief, palette: null, paletteName: null };
-    setBrief(b);
-    refreshProposals(b, true);
-    say('user', keep ? b.paletteName ?? 'Este color' : 'Sorpréndeme');
     goTo('logo', b);
   };
 
@@ -362,7 +350,6 @@ const StudioPage = () => {
     switch (step) {
       case 'nombre': return { title: 'Nombre de tu tienda', items: [] };
       case 'estilo': return { title: 'Estilo', items: STYLES.map((s) => s.label) };
-      case 'color': return { title: 'Color', items: ['Me gusta este color', 'Sorpréndeme'] };
       case 'logo': return { title: 'Logo', items: ['Sí, lo subo', 'No, créalo con IA', 'Por ahora, solo el nombre'] };
       case 'cobros': return { title: 'Cobros', items: Object.values(PAYMENT_LABEL) };
       case 'diseno': return current ? { title: 'Diseños', items: bases.map((b) => b.name) } : null;
@@ -524,17 +511,6 @@ const StudioPage = () => {
           : /(oscur|negro|neon|neón|atrev)/.test(t) ? STYLES[4] : /(revista|editor)/.test(t) ? STYLES[5] : null);
       if (match) return answerStyle(match.id);
     }
-    if (step === 'color') {
-      if (/(sorpr|no s[ée]|t[úu] elige|da igual|cualquiera)/.test(t)) return answerColor(false);
-      const hit = colorFromText(t);
-      if (hit) {
-        freeze();
-        pickColor(hit.palette, hit.name);
-        say('user', text);
-        say('toogi', `${hit.name}, buena opción. Si te gusta, dale «Me gusta este color».`);
-        return;
-      }
-    }
     if (step === 'logo') {
       if (RX.logoNo.test(t) || RX.logoIa.test(t)) return answerLogo('ia');
     }
@@ -544,6 +520,16 @@ const StudioPage = () => {
       if (RX.cobrosMp.test(t)) return answerPayments('mercadopago');
     }
     if (step === 'diseno') {
+      // Un color dicho con palabras («azul marino», «terracota») se pone como si lo tocara
+      // en la tarjeta; «más oscuro», «fondo negro» y similares siguen siendo ajustes.
+      const hit = /(m[aá]s|menos) (claro|oscuro)|fondo|negro|blanco/.test(t) ? null : colorFromText(t);
+      if (hit && current) {
+        freeze();
+        say('user', text);
+        patchCurrent((p) => withPalette(p, hit.palette));
+        say('toogi', `Listo, en ${hit.name.toLowerCase()}. ¿Así?`);
+        return;
+      }
       const tw: Tweak | null = /oscur|negro/.test(t) ? 'mas-oscuro' : /clar|blanco/.test(t) ? 'mas-claro'
         : /plantilla|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
         : /color/.test(t) ? 'otro-color' : null;
@@ -634,8 +620,6 @@ const StudioPage = () => {
         return <NameWidget idea={brief.idea} initial={brief.storeName} onDone={answerName} />;
       case 'estilo':
         return <StyleWidget suggested={suggestStyle(brief.idea)} current={brief.style} onPick={answerStyle} />;
-      case 'color':
-        return <ColorWidget style={brief.style} value={brief.palette} onPick={pickColor} onDone={() => answerColor(true)} onSkip={() => answerColor(false)} />;
       case 'logo':
         return <LogoWidget onPick={(c) => (c === 'subido' ? null : answerLogo(c))} onFile={answerLogoFile} />;
       case 'cobros':
@@ -683,7 +667,6 @@ const StudioPage = () => {
   const placeholder: Partial<Record<Step, string>> = {
     idea: 'Cuéntame qué vendes…',
     estilo: 'O escríbelo: «algo elegante»…',
-    color: 'O escríbelo: «azul marino», «terracota»…',
     diseno: 'Pídeme cambios: «más oscuro»…',
     panel: 'O dime: «con Toogi a mi lado»',
   };
