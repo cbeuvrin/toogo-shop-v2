@@ -110,6 +110,9 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   listo: (b) => `¡${b.storeName} ya existe! Te llevo a tu panel; ahí sigo contigo y ahí mismo activas que me escribas por WhatsApp.`,
 };
 
+// La pregunta del nombre cuando Toogi ya reaccionó a la idea (sin otro «¡Me gusta!»).
+const NOMBRE_AFTER_TOOGI = 'Te hago unas preguntas rápidas y la voy armando en vivo.\n\nPrimero: ¿cómo se llama tu tienda?';
+
 // Palabra completa (con acentos): «mp» no debe encontrarse dentro de «trampa»
 // ni «dos» dentro de «todos». Lo que no se entienda lo contesta Toogi.
 const word = (alts: string) => new RegExp(`(?<![\\p{L}\\d])(?:${alts})(?![\\p{L}\\d])`, 'iu');
@@ -196,9 +199,10 @@ const StudioPage = () => {
     );
   };
 
-  const goTo = (next: Step, b: StudioBrief = brief) => {
+  // `text`: en vez de la pregunta de siempre (p. ej. cuando Toogi ya reaccionó a la idea).
+  const goTo = (next: Step, b: StudioBrief = brief, text?: string) => {
     setStep(next);
-    say('toogi', QUESTIONS[next](b), true);
+    say('toogi', text ?? QUESTIONS[next](b), true);
   };
 
   // La plática va siempre en orden, como cualquier chat. Si el vendedor escribe
@@ -412,9 +416,10 @@ const StudioPage = () => {
   const applyToogiAction = ({ action, value }: ToogiAnswer, step: Step) => {
     if (action === 'idea' && step === 'idea' && value.trim()) {
       // La idea es el primer paso: se arranca de cero con ella (como desde la portada).
+      // Toogi ya reaccionó al negocio en su respuesta: aquí solo sigue la entrevista.
       const b = { ...EMPTY_BRIEF, idea: value.trim() };
       setBrief(b);
-      return goTo('nombre', b);
+      return goTo('nombre', b, NOMBRE_AFTER_TOOGI);
     }
     if (action === 'goto') {
       const target = STEPPER.find((st) => st.id === value)?.id;
@@ -465,6 +470,16 @@ const StudioPage = () => {
     try {
       answer = await askStudioToogi({ message: text, step: at, done: doneSteps(at), brief: atBrief, history });
     } catch {
+      setAsking(false);
+      // Si solo era revisar una idea (no una duda) y Toogi no contestó, se sigue con
+      // ella tal cual, como antes: nadie se queda atorado en el primer paso.
+      if (at === 'idea' && !isQuestion(text)) {
+        setMessages((prev) => prev.filter((m) => m.id !== id));
+        const b = { ...EMPTY_BRIEF, idea: text };
+        setBrief(b);
+        goTo('nombre', b);
+        return;
+      }
       answer = {
         reply: at === 'idea'
           ? 'Ahorita no pude revisar eso. Cuéntame qué vendes y empezamos a armar tu tienda.'
@@ -479,12 +494,19 @@ const StudioPage = () => {
     applyToogiAction(answer, at);
   };
 
+  // ¿La idea necesita que Toogi la entienda primero? Si no trae ninguna palabra
+  // conocida («voy a vender yayos»), Toogi la revisa: si no sabe qué es, pregunta
+  // («Disculpa, ¿qué son los yayos?») en vez de seguir como si supiera; si la
+  // persona no quiere explicar, sigue con lo que dijo. Ya en plática (después de
+  // una duda o de esa pregunta), lo que escriba en este paso también lo ve Toogi.
+  const ideaNeedsToogi = (text: string) => isQuestion(text) || messages.length > 0 || detectBusiness(text).id === 'general';
+
   // Texto libre: una duda la contesta Toogi; si no, cada paso entiende lo suyo
   // y lo que no entienda también se lo pasa a Toogi (ya no hay "elige una opción").
   const onFreeText = (text: string) => {
     const t = text.toLowerCase();
     if (isQuestion(text)) return askToogi(text);
-    if (step === 'idea') return answerIdea(text);
+    if (step === 'idea') return ideaNeedsToogi(text) ? askToogi(text) : answerIdea(text);
     if (step === 'nombre') {
       freeze();
       say('user', text);
@@ -534,7 +556,7 @@ const StudioPage = () => {
   };
 
   // La caja grande del inicio: una idea arranca la entrevista; una duda la contesta Toogi.
-  const startFromText = (text: string) => (isQuestion(text) ? askToogi(text) : answerIdea(text));
+  const startFromText = (text: string) => (ideaNeedsToogi(text) ? askToogi(text) : answerIdea(text));
 
   const send = () => {
     const text = input.trim();
@@ -566,7 +588,8 @@ const StudioPage = () => {
     if (!idea) return;
     navigate('/crear', { replace: true, state: null });
     restart();
-    if (isQuestion(idea)) {
+    // Recién reiniciado: se revisa solo por la idea, no por la plática guardada.
+    if (isQuestion(idea) || detectBusiness(idea).id === 'general') {
       askToogi(idea, true);
       return;
     }

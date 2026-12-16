@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, ImagePlus, Loader2, MoreVertical, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/utils/compressImage';
@@ -27,6 +27,8 @@ interface DockMsg {
   role: 'user' | 'assistant';
   content: string;
   image?: string;
+  /** Respuesta con la que Toogi cambió el diseño: su "Deshacer" va pegado a ella. */
+  undo?: string;
 }
 
 interface Props {
@@ -45,6 +47,18 @@ interface Props {
 }
 
 export const DOCK_WIDTH = 380;
+
+const UndoButton = ({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) => (
+  <div className="pl-10 pt-1 lg:pl-[50px]">
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white disabled:opacity-60"
+    >
+      Deshacer el último cambio de diseño
+    </button>
+  </div>
+);
 const MAX_HISTORY = 12;
 
 const WELCOME_NEW =
@@ -180,6 +194,11 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
         if (!after || designStateKey(after) !== designStateKey(before)) {
           setUndoId(snapId);
           setPendingSnapshot(snapId);
+          // El botón de deshacer se queda junto a esta respuesta, no al final.
+          setMessages((m) => {
+            const at = m.length - 1;
+            return at >= 0 && m[at].role === 'assistant' ? m.map((x, i) => (i === at ? { ...x, undo: snapId } : x)) : m;
+          });
         } else {
           void discardDesignSnapshot(snapId);
         }
@@ -208,7 +227,12 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     }
   };
 
-  const showSuggestions = messages.length <= 2 && !busy;
+  // La plática va siempre en orden, como cualquier chat: las sugerencias van
+  // pegadas a la bienvenida y el "Deshacer" a la respuesta que cambió el diseño.
+  // Si el vendedor sigue escribiendo, lo nuevo sale debajo y esos botones se
+  // quedan donde estaban (no brincan al final).
+  const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && (m.content === WELCOME || m.content === WELCOME_NEW) ? i : at), -1);
+  const undoAnchored = !!undoId && messages.some((m) => m.undo === undoId);
 
   const pickSuggestion = (s: Suggestion) => {
     if (s.whatsapp) {
@@ -260,43 +284,39 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
       <div className="relative min-h-0 flex-1">
         <Bokeh />
         <div className="absolute inset-0 space-y-3 overflow-y-auto p-4">
-          {messages.map((m, i) =>
-            m.role === 'user' ? (
-              <UserBubble key={i} dense>
-                {m.image && <img src={m.image} alt="" className="mb-2 max-h-40 rounded-xl" />}
-                {m.content}
-              </UserBubble>
-            ) : (
-              <ToogiBubble key={i} dense first={i === 0 || messages[i - 1].role !== 'assistant'}>
-                {m.content}
-                {m.image && <img src={m.image} alt="" className="mt-2 max-h-48 rounded-xl" />}
-              </ToogiBubble>
-            ),
-          )}
+          {messages.map((m, i) => (
+            <Fragment key={i}>
+              {m.role === 'user' ? (
+                <UserBubble dense>
+                  {m.image && <img src={m.image} alt="" className="mb-2 max-h-40 rounded-xl" />}
+                  {m.content}
+                </UserBubble>
+              ) : (
+                <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'}>
+                  {m.content}
+                  {m.image && <img src={m.image} alt="" className="mt-2 max-h-48 rounded-xl" />}
+                </ToogiBubble>
+              )}
+              {m.undo && m.undo === undoId && <UndoButton onClick={() => void undo()} disabled={busy} />}
+              {i === welcomeAt && (
+                <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s.label}
+                      onClick={() => pickSuggestion(s)}
+                      disabled={busy}
+                      className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white disabled:opacity-60"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Fragment>
+          ))}
+          {/* Un cambio de diseño que no vino de esta plática (p. ej. el asistente de temas) */}
+          {undoId && !undoAnchored && !busy && <UndoButton onClick={() => void undo()} />}
           {busy && <ToogiBubble dense typing typingLabel="Toogi está trabajando…" first={messages[messages.length - 1]?.role !== 'assistant'} />}
-          {undoId && !busy && (
-            <div className="pl-10 pt-1 lg:pl-[50px]">
-              <button
-                onClick={() => void undo()}
-                className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
-              >
-                Deshacer el último cambio de diseño
-              </button>
-            </div>
-          )}
-          {showSuggestions && (
-            <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s.label}
-                  onClick={() => pickSuggestion(s)}
-                  className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
           <div ref={endRef} />
         </div>
       </div>
