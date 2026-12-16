@@ -40,10 +40,49 @@ const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // derecha.
 const CENTERED_BANNER = new Set(['bauhaus', 'fashion', 'fashion_hero', 'trendy_fashion', 'cyber']);
 
+// Hero de las plantillas con el título encima de la imagen. En celular la caja
+// es angosta y el texto ocupa casi todo el ancho, así que el dibujo de la
+// derecha quedaba cortado o encima del texto. Para estas el banner principal
+// cambia según la forma de la caja: ancha (compu) se ve igual que siempre;
+// angosta (celular) usa `narrow`, pensado en un lienzo de 800×1000 pegado
+// arriba. `ratio` es la proporción ancho/alto por debajo de la cual la caja
+// cuenta como angosta.
+type NarrowHero = { ratio: string; art: (emoji: string, light: (o: number) => string, shade: string) => string };
+const NARROW_HERO: Record<string, NarrowHero> = {
+  // El texto va abajo: el dibujo sube y se centra en la parte libre.
+  nature: {
+    ratio: '3/2',
+    art: (e, light, shade) => `<circle cx="400" cy="200" r="190" ${light(0.22)}/>
+    <circle cx="620" cy="80" r="80" ${light(0.16)}/>
+    <circle cx="120" cy="860" r="220" ${shade}/>
+    <text x="400" y="215" font-size="230" text-anchor="middle" dominant-baseline="middle">${e}</text>`,
+  },
+  // El texto va centrado a lo alto: el dibujo, chico, en la esquina de arriba.
+  premium_brand: {
+    ratio: '3/2',
+    art: (e, light, shade) => `<circle cx="640" cy="112" r="88" ${light(0.22)}/>
+    <circle cx="120" cy="880" r="220" ${shade}/>
+    <text x="640" y="128" font-size="118" text-anchor="middle" dominant-baseline="middle">${e}</text>`,
+  },
+  // El texto llena la caja: solo el fondo suave, sin dibujo que estorbe.
+  simple_live: {
+    ratio: '3/2',
+    art: (_e, light, shade) => `<circle cx="640" cy="160" r="230" ${light(0.22)}/>
+    <circle cx="720" cy="40" r="90" ${light(0.16)}/>
+    <circle cx="100" cy="900" r="240" ${shade}/>`,
+  },
+  minimal: {
+    ratio: '2/1',
+    art: (_e, light, shade) => `<circle cx="640" cy="160" r="230" ${light(0.22)}/>
+    <circle cx="720" cy="40" r="90" ${light(0.16)}/>
+    <circle cx="100" cy="900" r="240" ${shade}/>`,
+  },
+};
+
 // Banner de muestra: un degradado suave (claro u oscuro según la paleta) para
 // que el título del hero, que va encima en casi todas las plantillas, se lea.
 // Atlántico no pone texto encima del banner, así que ahí el título va dentro.
-function bannerImage(p: DesignProposal, variant: number): string {
+function bannerImage(p: DesignProposal, variant: number, isHero = false): string {
   const { primary, secondary, background } = p.colors;
   const dark = luminance(background) < 0.2;
   const from = dark ? mixColors(primary, background, 0.78) : mixColors(secondary, background, 0.45);
@@ -69,8 +108,27 @@ function bannerImage(p: DesignProposal, variant: number): string {
   <circle cx="1350" cy="120" r="140" ${light(0.16)}/>
   <circle cx="180" cy="760" r="260" ${shade}/>
   <text x="1250" y="400" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>`;
+  const gradient = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
+  const narrow = isHero ? NARROW_HERO[p.templateId] : undefined;
+  if (narrow) {
+    // Sin width/height/viewBox en la raíz: la imagen toma el tamaño de su caja y
+    // la regla @media de adentro ve la forma real de esa caja. Cada versión es un
+    // <svg> anidado con su propio lienzo, recortado como lo haría object-cover.
+    return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">
+  <style>.n{display:none}@media (max-aspect-ratio: ${narrow.ratio}){.w{display:none}.n{display:inline}}</style>
+  ${gradient}
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <svg class="w" width="100%" height="100%" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="800" fill="url(#g)"/>
+  ${art}
+  </svg>
+  <svg class="n" width="100%" height="100%" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMin slice">
+  ${narrow.art(p.emoji, light, shade)}
+  </svg>
+</svg>`);
+  }
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
+  ${gradient}
   <rect width="1600" height="800" fill="url(#g)"/>
   ${art}${title}
 </svg>`);
@@ -133,8 +191,8 @@ export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl }: Pre
 
   const banners = [0, 1, 2, 3].map((i) => ({
     id: `banner-${i}`,
-    image: bannerImage(p, i % 2),
-    imageUrl: bannerImage(p, i % 2),
+    image: bannerImage(p, i % 2, i === 0),
+    imageUrl: bannerImage(p, i % 2, i === 0),
     title: i === 0 ? p.heroTitle.replace(/\n/g, ' ') : p.categories[i % p.categories.length],
     sort: i,
   }));
