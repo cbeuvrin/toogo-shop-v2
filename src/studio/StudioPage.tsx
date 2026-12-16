@@ -25,8 +25,12 @@ import { ToogoFont } from '@/components/ToogoFont';
 type Step = 'idea' | 'nombre' | 'estilo' | 'color' | 'logo' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
 interface Msg {
   id: number;
-  from: 'toogi' | 'user';
+  /** 'options': la tarjeta de un paso que quedó atrás en la plática (resumen sin botones). */
+  from: 'toogi' | 'user' | 'options';
+  /** En 'options', el título de la tarjeta. */
   text: string;
+  /** En 'options', las opciones que mostraba. */
+  options?: string[];
   /** Toogi "escribiendo": se ven puntitos hasta que llega el texto. */
   typing?: boolean;
   /** Mientras se escribe este mensaje no se muestra la tarjeta del paso. */
@@ -73,7 +77,7 @@ function loadSaved(): Saved | null {
     if (s.step === 'creando' || s.step === 'listo') s.step = 'cuenta';
     // Lo que estaba "escribiéndose" al cerrar ya se muestra completo.
     // (Una respuesta de Toogi que no alcanzó a llegar se descarta.)
-    s.messages = (s.messages ?? []).filter((m) => m.text).map((m) => ({ ...m, typing: false, gate: false }));
+    s.messages = (s.messages ?? []).filter((m) => m.text || m.from === 'options').map((m) => ({ ...m, typing: false, gate: false }));
     return s;
   } catch {
     return null;
@@ -195,6 +199,23 @@ const StudioPage = () => {
   const goTo = (next: Step, b: StudioBrief = brief) => {
     setStep(next);
     say('toogi', QUESTIONS[next](b), true);
+  };
+
+  // La plática va siempre en orden, como cualquier chat. Si el vendedor escribe
+  // algo que no responde el paso (una duda, «más oscuro», «la 2»…), la tarjeta
+  // de opciones se queda donde estaba, como resumen sin botones, y lo nuevo sale
+  // debajo; la tarjeta completa vuelve a salir al final, después de la respuesta
+  // de Toogi (que cierra regresando al paso). Si lo que escribe sí responde el
+  // paso, no hace falta: su respuesta toma el lugar de la tarjeta, como siempre.
+  const freeze = () => {
+    if (messages.some((m) => m.typing && m.gate)) return; // la tarjeta aún no se veía
+    const summary = optionsSummary();
+    if (!summary) return;
+    setMessages((prev) =>
+      prev[prev.length - 1]?.from === 'options'
+        ? prev
+        : [...prev, { id: Date.now() + Math.random(), from: 'options', text: summary.title, options: summary.items }],
+    );
   };
 
   // La propuesta que se ve a la derecha: desde que eligió estilo hay vista previa.
@@ -327,6 +348,20 @@ const StudioPage = () => {
     setView('tienda');
   };
 
+  // Lo que queda escrito de la tarjeta del paso cuando la plática sigue debajo.
+  const optionsSummary = (): { title: string; items: string[] } | null => {
+    switch (step) {
+      case 'nombre': return { title: 'Nombre de tu tienda', items: [] };
+      case 'estilo': return { title: 'Estilo', items: STYLES.map((s) => s.label) };
+      case 'color': return { title: 'Color', items: ['Me gusta este color', 'Sorpréndeme'] };
+      case 'logo': return { title: 'Logo', items: ['Sí, lo subo', 'No, créalo con IA', 'Por ahora, solo el nombre'] };
+      case 'cobros': return { title: 'Cobros', items: Object.values(PAYMENT_LABEL) };
+      case 'diseno': return current ? { title: 'Diseños', items: bases.map((b) => b.name) } : null;
+      case 'panel': return current ? { title: 'Panel', items: ['Toogi a tu lado', 'Clásico'] } : null;
+      default: return null;
+    }
+  };
+
   const confirmDesign = () => {
     if (!current) return;
     say('user', `Me quedo con «${current.name}»`);
@@ -409,16 +444,22 @@ const StudioPage = () => {
   const askToogi = async (text: string, fresh = false) => {
     const at: Step = fresh ? 'idea' : step;
     const atBrief = fresh ? EMPTY_BRIEF : brief;
+    if (!fresh) freeze();
     say('user', text);
     if (questionsAsked.current >= MAX_QUESTIONS_PER_SESSION) {
-      say('toogi', 'Ya platicamos un buen rato. Terminemos tu tienda con las opciones de arriba y en tu panel te sigo ayudando con calma.');
+      say('toogi', 'Ya platicamos un buen rato. Terminemos tu tienda con las opciones de abajo y en tu panel te sigo ayudando con calma.');
       return;
     }
     questionsAsked.current += 1;
-    // Burbuja de Toogi "escribiendo" hasta que llega la respuesta (detrás de lo que ya iba escribiendo)
+    // Burbuja de Toogi "escribiendo" hasta que llega la respuesta (detrás de lo que ya iba escribiendo).
+    // `gate`: la tarjeta del paso vuelve a salir hasta que llegue la respuesta, debajo de ella.
     const id = Date.now() + Math.random();
-    const history = fresh ? [] : messages.filter((m) => m.text && !m.typing).map((m) => ({ from: m.from, text: m.text }));
-    setMessages((prev) => [...prev, { id, from: 'toogi', text: '', typing: true }]);
+    const history = fresh
+      ? []
+      : messages
+        .filter((m): m is Msg & { from: 'toogi' | 'user' } => m.from !== 'options' && !!m.text && !m.typing)
+        .map((m) => ({ from: m.from, text: m.text }));
+    setMessages((prev) => [...prev, { id, from: 'toogi', text: '', typing: true, gate: true }]);
     setAsking(true);
     let answer: ToogiAnswer;
     try {
@@ -427,7 +468,7 @@ const StudioPage = () => {
       answer = {
         reply: at === 'idea'
           ? 'Ahorita no pude revisar eso. Cuéntame qué vendes y empezamos a armar tu tienda.'
-          : 'Ahorita no pude revisar eso. Sigue con las opciones de arriba y en tu panel te ayudo con calma.',
+          : 'Ahorita no pude revisar eso. Sigue con las opciones de abajo y en tu panel te ayudo con calma.',
         action: 'none',
         value: '',
       };
@@ -445,8 +486,9 @@ const StudioPage = () => {
     if (isQuestion(text)) return askToogi(text);
     if (step === 'idea') return answerIdea(text);
     if (step === 'nombre') {
+      freeze();
       say('user', text);
-      say('toogi', 'Escríbelo en la cajita de arriba y revisa que la dirección esté libre.');
+      say('toogi', 'Escríbelo en la cajita de abajo y revisa que la dirección esté libre.');
       return;
     }
     if (step === 'estilo') {
@@ -459,6 +501,7 @@ const StudioPage = () => {
       if (/(sorpr|no s[ée]|t[úu] elige|da igual|cualquiera)/.test(t)) return answerColor(false);
       const hit = colorFromText(t);
       if (hit) {
+        freeze();
         pickColor(hit.palette, hit.name);
         say('user', text);
         say('toogi', `${hit.name}, así se ve. Si te gusta, dale «Me gusta este color».`);
@@ -477,14 +520,14 @@ const StudioPage = () => {
       const tw: Tweak | null = /oscur|negro/.test(t) ? 'mas-oscuro' : /clar|blanco/.test(t) ? 'mas-claro'
         : /plantilla|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
         : /color/.test(t) ? 'otro-color' : null;
-      if (tw) return tweak(tw, text);
+      if (tw) { freeze(); return tweak(tw, text); }
       const n = RX.disenoUno.test(t) ? 0 : RX.disenoDos.test(t) ? 1 : RX.disenoTres.test(t) ? 2 : -1;
-      if (n >= 0) { say('user', text); setSelected(n); setView('tienda'); return; }
+      if (n >= 0) { freeze(); say('user', text); setSelected(n); setView('tienda'); return; }
       if (RX.disenoOk.test(t)) { say('user', text); return confirmDesign(); }
     }
     if (step === 'panel') {
-      if (RX.panelLado.test(t)) { say('user', text); setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
-      if (RX.panelClasico.test(t)) { say('user', text); setDashboard({ ...dashboard, layout: 'clasico' }); return; }
+      if (RX.panelLado.test(t)) { freeze(); say('user', text); setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
+      if (RX.panelClasico.test(t)) { freeze(); say('user', text); setDashboard({ ...dashboard, layout: 'clasico' }); return; }
       if (RX.panelOk.test(t)) return confirmPanel();
     }
     return askToogi(text);
@@ -678,7 +721,9 @@ const StudioPage = () => {
 
           <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-5">
             {visibleMessages.map((m, i) =>
-              m.from === 'toogi' ? (
+              m.from === 'options' ? (
+                <PastOptions key={m.id} title={m.text} items={m.options ?? []} />
+              ) : m.from === 'toogi' ? (
                 <ToogiBubble key={m.id} first={i === 0 || visibleMessages[i - 1].from !== 'toogi'} typing={m.typing}>
                   {m.text}
                 </ToogiBubble>
@@ -741,6 +786,23 @@ const StudioPage = () => {
     </div>
   );
 };
+
+// Tarjeta de un paso que quedó arriba en la plática: se ve apagada y sin botones;
+// la que se usa es la de hasta abajo.
+const PastOptions = ({ title, items }: { title: string; items: string[] }) => (
+  <div aria-hidden className="ml-10 select-none rounded-[22px] bg-white/55 px-3.5 py-3 lg:ml-[50px]">
+    <p className="text-xs font-medium text-gray-400">{title}</p>
+    {items.length > 0 && (
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {items.map((label) => (
+          <span key={label} className="rounded-full border border-gray-200/80 px-2.5 py-1 text-xs text-gray-400">
+            {label}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+);
 
 const StudioHeader = ({ children, transparent = false }: { children?: React.ReactNode; transparent?: boolean }) => (
   <header className={`relative flex h-14 shrink-0 items-center justify-between gap-4 px-4 ${transparent ? '' : 'border-b border-black/5 bg-white/85 backdrop-blur'}`}>
