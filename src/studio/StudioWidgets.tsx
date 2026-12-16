@@ -219,11 +219,11 @@ export const DesignsWidget = ({
 
       <div>
         <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-medium text-gray-500">Plantilla</span>
+          <span className="font-medium text-gray-500">Diseño</span>
           <span className="text-gray-400">{tplIdx + 1} de {ALL_TEMPLATES.length}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <button onClick={() => go(-1)} aria-label="Plantilla anterior" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
+          <button onClick={() => go(-1)} aria-label="Diseño anterior" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronLeft className="h-4 w-4" />
           </button>
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-900 bg-gray-100 ring-2 ring-gray-900/10">
@@ -233,7 +233,7 @@ export const DesignsWidget = ({
               <p className="truncate text-[11px] opacity-90">{TEMPLATE_HINTS[current.templateId]}</p>
             </div>
           </div>
-          <button onClick={() => go(1)} aria-label="Siguiente plantilla" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
+          <button onClick={() => go(1)} aria-label="Siguiente diseño" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
@@ -320,7 +320,7 @@ export const DesignsWidget = ({
         Me quedo con este diseño
       </Button>
       <p className="text-center text-[11px] leading-snug text-gray-500">
-        Lo puedes cambiar cuando quieras desde tu panel. Con cualquier plan, puedes crear tu propia plantilla.
+        Estos mismos diseños los tienes en tu panel, para cambiarlo cuando quieras. Con cualquier plan, puedes crear el tuyo a la medida de tu marca.
       </p>
     </div>
   );

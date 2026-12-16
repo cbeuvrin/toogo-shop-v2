@@ -20,7 +20,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
         description: 'Crea tu tienda en línea gratis en 5 minutos y adminístrala desde WhatsApp: sube productos con una foto, recibe pedidos y consulta tus ventas por chat. Hecho para México.',
         h1: 'Crea tu tienda en línea gratis. Manéjala desde WhatsApp.',
         body: [
-            'TOOGO es la plataforma mexicana para crear tu tienda en línea gratis en 5 minutos, sin programar. Elige una plantilla, sube tus productos y empieza a vender.',
+            'TOOGO es la plataforma mexicana para crear tu tienda en línea gratis en 5 minutos, sin programar. Le cuentas a Toogi qué vendes, él diseña tu tienda y empiezas a vender.',
             'Lo que hace diferente a TOOGO: administras toda tu tienda desde WhatsApp. Subes un producto mandando una foto y un precio, recibes y gestionas tus pedidos, cambias el diseño de tu tienda y consultas tus ventas del día — todo por chat, sin abrir la computadora.',
             'Tus clientes también pueden pedirte por WhatsApp, y cobras en línea con Mercado Pago: tarjeta de crédito, débito o saldo de Mercado Pago. Conecta tu dominio propio y vende en toda la República.',
         ],
@@ -29,7 +29,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
             ['¿Cuánto cuesta crear una tienda en TOOGO?', 'Nada: el plan gratuito es real y no pide tarjeta. Creas tu tienda, subes productos y vendes sin pagar mensualidad.'],
             ['¿Cómo administro mi tienda desde WhatsApp?', 'Mandas una foto con el precio y el producto se publica; recibes pedidos, cambias el diseño y consultas tus ventas por chat.'],
             ['¿Cómo cobro en línea?', 'Conectas tu propia cuenta de Mercado Pago con un clic y tus clientes pagan con tarjeta de crédito, débito o saldo de Mercado Pago; el dinero llega directo a tu cuenta. También puedes recibir pedidos por WhatsApp y acordar el pago con tu cliente.'],
-            ['¿Necesito saber programar?', 'No. Eliges una plantilla, subes tus productos y tu tienda queda lista en unos 5 minutos.'],
+            ['¿Necesito saber programar?', 'No. Le cuentas a Toogi qué vendes, él diseña tu tienda y queda lista en unos 5 minutos.'],
         ],
     },
     // /precios existia en el nav y en offers.url del schema pero nunca fue una ruta:
@@ -51,7 +51,7 @@ const MKT_PAGES: Record<string, { title: string; description: string; h1: string
                 features: [
                     'Tienda con subdominio .toogo.store',
                     'Hasta 20 productos',
-                    'Todos los diseños premium',
+                    'Diseño de tu tienda con IA',
                     'Carrito y checkout listos',
                     'Bot de WhatsApp para editar tu tienda',
                     'Cobra con Mercado Pago o por WhatsApp',
@@ -234,7 +234,7 @@ const marketingHtml = (rawPath: string, posts: BlogLink[] = []): string | null =
             ...crumbLd,
             { '@type': 'Organization', '@id': `${MKT_SITE}/#organization`, name: 'TOOGO', alternateName: ['TOOGO Store', 'TOOGO México'], url: `${MKT_SITE}/`, logo: { '@type': 'ImageObject', url: MKT_OG }, description: 'Plataforma mexicana para crear una tienda en línea gratis en 5 minutos y administrarla desde WhatsApp, sin programar.', legalName: 'Keting Media, S.A. de C.V.', email: 'soporte@toogo.store', disambiguatingDescription: 'TOOGO (toogo.store) es una plataforma mexicana de comercio electrónico operada por Keting Media, S.A. de C.V. No tiene relación con Toogo/TOOGONET, software francés para agencias de viajes, ni con Toogo Rides, ni con Too Good To Go.', areaServed: { '@type': 'Country', name: 'México' }, sameAs: ['https://www.facebook.com/Toogo.Online/', 'https://www.youtube.com/@toogostore'] },
             { '@type': 'WebSite', '@id': `${MKT_SITE}/#website`, url: `${MKT_SITE}/`, name: 'TOOGO', inLanguage: 'es-MX', publisher: { '@id': `${MKT_SITE}/#organization` } },
-            { '@type': 'SoftwareApplication', '@id': `${MKT_SITE}/#software`, name: 'TOOGO', applicationCategory: 'BusinessApplication', applicationSubCategory: 'E-commerce Platform', operatingSystem: 'Web, iOS, Android', url: `${MKT_SITE}/`, inLanguage: 'es-MX', description: 'Crea tu tienda en línea gratis en 5 minutos y adminístrala desde WhatsApp. Sin programar.', featureList: ['Administra tu tienda desde WhatsApp', 'Sube productos mandando una foto por WhatsApp', 'Recibe y gestiona pedidos por chat', 'Consulta tus ventas preguntando por WhatsApp', 'Cambia el diseño de tu tienda sin computadora', 'Cobros con tarjeta vía Mercado Pago y pedidos por WhatsApp', 'Dominio propio y plantillas listas'], offers: OFFERS_LD, publisher: { '@id': `${MKT_SITE}/#organization` } },
+            { '@type': 'SoftwareApplication', '@id': `${MKT_SITE}/#software`, name: 'TOOGO', applicationCategory: 'BusinessApplication', applicationSubCategory: 'E-commerce Platform', operatingSystem: 'Web, iOS, Android', url: `${MKT_SITE}/`, inLanguage: 'es-MX', description: 'Crea tu tienda en línea gratis en 5 minutos y adminístrala desde WhatsApp. Sin programar.', featureList: ['Administra tu tienda desde WhatsApp', 'Sube productos mandando una foto por WhatsApp', 'Recibe y gestiona pedidos por chat', 'Consulta tus ventas preguntando por WhatsApp', 'Cambia el diseño de tu tienda sin computadora', 'Cobros con tarjeta vía Mercado Pago y pedidos por WhatsApp', 'Diseño de tu tienda con IA y dominio propio'], offers: OFFERS_LD, publisher: { '@id': `${MKT_SITE}/#organization` } },
         ],
     });
     return `<!DOCTYPE html>

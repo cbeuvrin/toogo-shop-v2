@@ -6,7 +6,7 @@ TOOGO es operado por Keting Media, S.A. de C.V. (México). Idioma del sitio: esp
 
 ## Páginas principales
 
-- [Inicio](https://www.toogo.store/): qué es TOOGO, cómo funciona la administración por WhatsApp, plantillas y precios.
+- [Inicio](https://www.toogo.store/): qué es TOOGO, cómo funciona la administración por WhatsApp, el diseño con IA y precios.
 - [Blog](https://www.toogo.store/blog): guías para crear una tienda en línea y vender por internet en México.
 - [Guía completa para crear tu tienda en línea](https://www.toogo.store/blog/guia-completa-para-crear-tu-tienda-en-linea-con-toogo): paso a paso con precios y preguntas frecuentes.
 - [Cómo configurar los pagos](https://www.toogo.store/ayuda/configurar-pagos): conectar Mercado Pago y recibir pedidos por WhatsApp.

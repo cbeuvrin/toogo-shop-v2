@@ -149,7 +149,7 @@ const CARDS = [
   {
     k: "c1", title: "Tienda", rest: -3,
     lead: "Se ve profesional desde el primer día, sin saber de diseño.",
-    points: ["10 diseños incluidos, también en Gratis", "Carrito y pago listos para vender", "Tu dirección: tutienda.toogo.store"],
+    points: ["Toogi diseña tu tienda con IA, también en Gratis", "Carrito y pago listos para vender", "Tu dirección: tutienda.toogo.store"],
   },
   {
     k: "c2", title: "Cobros", rest: 2.5,
@@ -200,7 +200,7 @@ const PLANS = [
     items: [
       "Tienda con subdominio .toogo.store",
       "Hasta 20 productos",
-      "Todos los diseños premium",
+      "Diseño de tu tienda con IA",
       "Carrito y checkout listos",
       "Bot de WhatsApp para editar tu tienda",
       "Cobra con Mercado Pago o por WhatsApp",
@@ -231,7 +231,7 @@ const FAQS: [string, string][] = [
   ["¿Cuánto cuesta crear una tienda en TOOGO?", "Nada: el plan gratuito es real y no pide tarjeta. Creas tu tienda, subes productos y vendes sin pagar mensualidad."],
   ["¿Cómo administro mi tienda desde WhatsApp?", "Mandas una foto con el precio y el producto se publica; recibes pedidos, cambias el diseño y consultas tus ventas por chat."],
   ["¿Cómo cobro en línea?", "Conectas tu propia cuenta de Mercado Pago con un clic y tus clientes pagan con tarjeta de crédito, débito o saldo de Mercado Pago; el dinero llega directo a tu cuenta. También puedes recibir pedidos por WhatsApp y acordar el pago con tu cliente."],
-  ["¿Necesito saber programar?", "No. Eliges una plantilla, subes tus productos y tu tienda queda lista en unos 5 minutos."],
+  ["¿Necesito saber programar?", "No. Le cuentas a Toogi qué vendes, él diseña tu tienda y queda lista en unos 5 minutos."],
   ["¿Puedo usar mi propio dominio?", "Sí. Empiezas gratis con un subdominio (mitienda.toogo.store) y cuando quieras conectas tu dominio o compras uno nuevo directo en TOOGO."],
   ["¿Cómo funciona el soporte?", "Chat y correo, más guías paso a paso para resolver todo sin depender de terceros."],
 ];

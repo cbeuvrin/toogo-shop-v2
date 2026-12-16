@@ -93,8 +93,8 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   nombre: (b) => {
     const k = detectBusiness(b.idea);
     return k.id === 'general'
-      ? '¡Me gusta! Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?'
-      : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?`;
+      ? '¡Me gusta! Te hago unas preguntas rápidas y con eso te preparo tus diseños.\n\nPrimero: ¿cómo se llama tu tienda?'
+      : `¡Qué buena idea! Una tienda de ${k.label}. Te hago unas preguntas rápidas y con eso te preparo tus diseños.\n\nPrimero: ¿cómo se llama tu tienda?`;
   },
   estilo: (b) => `«${b.storeName}» suena muy bien. Tu dirección será ${b.subdomain}.toogo.store.\n\n¿Qué estilo va con tu marca?`,
   logo: (b) => `${styleById(b.style).label}, buena elección.\n\n¿Ya tienes logo?`,
@@ -105,7 +105,7 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
         ? 'Perfecto: al crear tu tienda te diseño uno con IA.'
         : 'Va, por ahora tu nombre será tu logo.') + '\n\n¿Cómo quieres cobrar?',
   diseno: (b) =>
-    `Listo. Te preparé 3 diseños para ${b.storeName}. Con las flechas recorres las 10 plantillas, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nY sin presión: el diseño lo cambias cuando quieras, desde tu panel o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño de plantilla, a la medida de tu marca.`,
+    `Listo. Te dejo 10 diseños a elegir para ${b.storeName}: con las flechas los recorres, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nEsos mismos diseños los tienes en tu panel: lo cambias cuando quieras, desde ahí o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño a la medida de tu marca.`,
   panel: () =>
     '¡Excelente elección! Ahora tu panel: ahí vas a subir productos, ver tus pedidos y platicar conmigo.\n\nY no solo desde el panel: también vas a poder hablarme por WhatsApp. Me mandas la foto de un producto o una nota de voz y yo lo publico, o me preguntas cómo van tus pedidos. Eso lo activas después del registro, desde tu panel.\n\n¿Cómo quieres tu panel?',
   cuenta: (b) => `Todo listo para crear ${b.storeName}. Solo falta tu cuenta para guardarla.`,
@@ -114,10 +114,10 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
 };
 
 // Lo que dice el lienzo de la derecha mientras aún no toca ver diseños.
-const EMPTY_HINT = 'Te hago unas preguntas rápidas y aquí te muestro 3 diseños.';
+const EMPTY_HINT = 'Te hago unas preguntas rápidas y aquí te muestro tus diseños.';
 
 // La pregunta del nombre cuando Toogi ya reaccionó a la idea (sin otro «¡Me gusta!»).
-const NOMBRE_AFTER_TOOGI = 'Te hago unas preguntas rápidas y con eso te preparo 3 diseños.\n\nPrimero: ¿cómo se llama tu tienda?';
+const NOMBRE_AFTER_TOOGI = 'Te hago unas preguntas rápidas y con eso te preparo tus diseños.\n\nPrimero: ¿cómo se llama tu tienda?';
 
 // Palabra completa (con acentos): «mp» no debe encontrarse dentro de «trampa»
 // ni «dos» dentro de «todos». Lo que no se entienda lo contesta Toogi.
@@ -302,11 +302,11 @@ const StudioPage = () => {
 
   const TWEAK_LABEL: Record<Tweak, string> = {
     'mas-claro': 'Más claro', 'mas-oscuro': 'Más oscuro', 'otro-color': 'Otro color',
-    'otra-plantilla': 'Otra plantilla', 'otra-letra': 'Otra letra',
+    'otra-plantilla': 'Otro diseño', 'otra-letra': 'Otra letra',
   };
 
   // `said` = el texto que escribió el vendedor (si vino del chat); si vino de un botón se usa su etiqueta.
-  // `quiet`: vino de una duda que Toogi ya contestó; solo se avisa si cambió la plantilla.
+  // `quiet`: vino de una duda que Toogi ya contestó; solo se avisa si cambió el diseño.
   const tweak = (t: Tweak, said?: string, quiet = false) => {
     if (!current) return;
     tweakSeed.current += 1;
@@ -315,18 +315,18 @@ const StudioPage = () => {
     setView('tienda');
     const changedTpl = next.templateId !== current.templateId;
     if (quiet) {
-      if (changedTpl) say('toogi', `Ahora con la plantilla ${templateLabel(next.templateId)}.`);
+      if (changedTpl) say('toogi', `Ahora con el diseño ${templateLabel(next.templateId)}.`);
       return;
     }
     say('user', said ?? TWEAK_LABEL[t]);
     say(
       'toogi',
       t === 'mas-oscuro' && changedTpl
-        ? `Listo. Para fondo oscuro usé la plantilla ${templateLabel('cyber')}: es la que mejor se ve así.`
+        ? `Listo. Para fondo oscuro usé el diseño ${templateLabel('cyber')}: es el que mejor se ve así.`
         : t === 'mas-claro' && changedTpl
-          ? `Listo. Lo pasé a fondo claro con la plantilla ${templateLabel(next.templateId)}.`
+          ? `Listo. Lo pasé a fondo claro con el diseño ${templateLabel(next.templateId)}.`
           : t === 'otra-plantilla'
-            ? `Ahora con la plantilla ${templateLabel(next.templateId)}.`
+            ? `Ahora con el diseño ${templateLabel(next.templateId)}.`
             : 'Hecho. ¿Así?',
     );
   };
@@ -531,7 +531,7 @@ const StudioPage = () => {
         return;
       }
       const tw: Tweak | null = /oscur|negro/.test(t) ? 'mas-oscuro' : /clar|blanco/.test(t) ? 'mas-claro'
-        : /plantilla|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
+        : /plantilla|otro dise[nñ]o|layout|acomodo/.test(t) ? 'otra-plantilla' : /letra|fuente|tipogra/.test(t) ? 'otra-letra'
         : /color/.test(t) ? 'otro-color' : null;
       if (tw) { freeze(); return tweak(tw, text); }
       const n = RX.disenoUno.test(t) ? 0 : RX.disenoDos.test(t) ? 1 : RX.disenoTres.test(t) ? 2 : -1;

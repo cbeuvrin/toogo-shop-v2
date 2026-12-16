@@ -21,7 +21,7 @@ Sus clientes también pueden pedirle por WhatsApp, y la tienda cobra en línea c
 ## Cómo se crea una tienda
 
 1. Registrarse en https://www.toogo.store (solo email).
-2. Elegir una plantilla de diseño (hay varias, con estilos distintos, y se puede cambiar después con un click o con ayuda de la IA del editor).
+2. Contarle a Toogi, el asistente con IA, qué vende y qué estilo le gusta: Toogi le diseña la tienda (colores, letra, banner y productos de ejemplo). El diseño se puede cambiar después desde el panel o pidiéndoselo a Toogi.
 3. Subir productos (desde el panel o mandando una foto por WhatsApp).
 4. Conectar Mercado Pago para cobrar con tarjeta, o activar los pedidos por WhatsApp (guía: https://www.toogo.store/ayuda/configurar-pagos).
 5. Compartir el link de la tienda o conectar un dominio propio.
