@@ -972,22 +972,23 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-nav-inner { height: 58px; padding: 0 6px 0 14px; }
     .lx .lx-nav-right .lx-ghost, .lx .lx-nav-right .lx-btn { display: none; }
     .lx .lx-burger { display: flex; }
-    /* Celular en reposo: sin pista ni zoom; el panel ya muestra la tienda y los avisos */
-    .lx .lx-zoom { height: auto; padding: 0 16px; }
-    .lx .lx-zoom-stick { position: static; height: auto; overflow: visible; }
-    .lx .lx-panel { --z: 0 !important; --k: 0.55 !important; position: relative; inset: auto; width: 100%; height: 540px; clip-path: none; border-radius: 20px; background-size: 40px 40px; }
+    /* Celular: el panel se queda fijo (sin zoom) mientras la tienda corre dentro
+       del teléfono y los avisos van apareciendo, igual que en escritorio */
+    .lx .lx-zoom { height: calc(100vh + 120vh); height: calc(100svh + 120svh); padding: 0; }
+    .lx .lx-zoom-stick { height: 100vh; height: 100svh; display: flex; align-items: center; padding: 80px 16px 16px; }
+    .lx .lx-panel { --z: 0 !important; position: relative; inset: auto; width: 100%; height: min(540px, 100%); clip-path: none; border-radius: 20px; background-size: 40px 40px; }
     .lx .lx-panel-in { left: 0; width: 100%; height: 100%; transform: none; }
-    .lx .lx-phone { width: 200px; top: 9%; transform: translateX(-50%) !important; border-radius: 34px; padding: 8px; }
+    .lx .lx-phone { width: min(200px, 34vh); width: min(200px, 34svh); top: 9%; transform: translateX(-50%) !important; border-radius: 34px; padding: 8px; }
     .lx .lx-phone::before { top: 13px; width: 64px; height: 18px; }
     .lx .lx-screen { border-radius: 26px; }
-    .lx .lx-screen img { transform: translateY(-30%) !important; }
     .lx .lx-float { width: 96px; }
     .lx .lx-float.f1 { left: 4%; top: 6%; }
     .lx .lx-float.f2 { left: -6%; top: 38%; width: 110px; }
     .lx .lx-float.f3 { display: none; }
     .lx .lx-toogi { width: 120px; right: -4%; top: 8%; }
-    .lx .lx-note { font-size: 12px; padding: 10px 12px 10px 10px; transform: none !important; opacity: 1 !important; }
+    .lx .lx-note { font-size: 12px; padding: 10px 12px 10px 10px; }
     .lx .lx-note-ico { width: 32px; height: 32px; border-radius: 10px; }
+    .lx .lx-note.n1, .lx .lx-note.n2, .lx .lx-note.n3 { transform: translateY(calc((1 - var(--u)) * 22px)); }
     .lx .lx-note.n1 { left: auto; right: 10px; top: 46%; }
     .lx .lx-note.n2 { left: 10px; top: 66%; }
     .lx .lx-note.n3 { left: auto; right: 10px; top: 84%; }
@@ -999,17 +1000,19 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-dark-foot { grid-template-columns: 1fr; gap: 24px; margin-top: 64px; }
     .lx .lx-dark-foot .col { justify-self: start; text-align: left; }
 
-    /* Tarjetas: lista vertical, sin pista */
-    .lx .lx-stack-run { height: auto; padding: 90px 0 40px; }
-    .lx .lx-stack-stick { position: static; height: auto; display: flex; flex-direction: column; align-items: stretch; padding-top: 0; }
+    /* Tarjetas: también se apilan con el scroll; el título va arriba del montón */
+    .lx .lx-stack-run { height: calc(100vh + 55vh * 4); height: calc(100svh + 55svh * 4); }
+    .lx .lx-stack-stick { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; padding: 78px var(--gutter) 20px; }
     .lx .lx-stack-stick .lx-eyebrow { order: 0; }
-    .lx .lx-stack-h2 { order: 1; text-align: left; justify-self: start; max-width: none; margin: 14px 0 28px; }
-    .lx .lx-cards { order: 2; }
-    .lx .lx-cards { width: auto; height: auto; display: grid; gap: 14px; }
-    .lx .lx-card { position: static; min-height: 0; padding: 24px; gap: 28px; transform: none !important; }
-    .lx .lx-card-ico { width: 54px; height: 54px; border-radius: 16px; }
-    .lx .lx-card h3 { font-size: 2rem; }
-    .lx .lx-card-lead { font-size: 1rem; }
+    .lx .lx-stack-h2 { order: 1; text-align: left; justify-self: start; max-width: none; margin: 10px 0 0; font-size: clamp(1.9rem, 8.6vw, 2.4rem); }
+    /* margen arriba = lo que suben las de abajo (8px por tarjeta) para no tapar el título */
+    .lx .lx-cards { order: 2; width: auto; height: min(440px, calc(100vh - 250px)); height: min(440px, calc(100svh - 250px)); margin-top: 52px; }
+    .lx .lx-card { min-height: 0; padding: 22px; overflow: hidden; }
+    .lx .lx-card-ico { width: 50px; height: 50px; border-radius: 15px; }
+    .lx .lx-card-ico svg { width: 26px; height: 26px; }
+    .lx .lx-card h3 { font-size: 2rem; margin-bottom: 10px; }
+    .lx .lx-card-lead { font-size: 1rem; margin-bottom: 14px; }
+    .lx .lx-card li { padding: 10px 0; font-size: 0.95rem; }
 
     .lx .lx-feat { padding: 70px 0 70px; }
     .lx .lx-feat-head .lx-eyebrow { position: static; }
@@ -1022,8 +1025,36 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-quote { padding: 10px 0 90px; }
     .lx .lx-quote-foot { flex-direction: column; align-items: flex-start; }
 
-    .lx .lx-marq-run { height: calc(100vh + 140vh); }
-    .lx .lx-marq-text { font-size: 17vw; }
+    /* Frase final: de lado no se lee en celular. Aquí va en renglones y cada
+       palabra se enciende con el scroll (--m lo escribe el motor); al final sale Toogi */
+    .lx .lx-marq-run { height: calc(100vh + 110vh); height: calc(100svh + 110svh); }
+    .lx .lx-marq-stick { height: 100vh; height: 100svh; padding: 0 var(--gutter); }
+    .lx .lx-marq-text {
+        --m: 0;
+        transform: none !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.22em;
+        white-space: normal;
+        font-size: 15.5vw;
+        line-height: 0.98;
+        padding-left: 0;
+    }
+    .lx .lx-marq-w {
+        --u: clamp(0, calc(var(--m) * 7.5 - var(--i)), 1);
+        display: inline-block;
+        opacity: calc(0.14 + 0.86 * var(--u));
+        transform: translateY(calc((1 - var(--u)) * 0.3em));
+        will-change: transform, opacity;
+    }
+    .lx .lx-marq-mark {
+        --u: clamp(0, calc((var(--m) - 0.8) * 7), 1);
+        width: 1.05em;
+        height: 1.05em;
+        border-radius: 0.24em;
+        margin: 0.14em 0 0;
+        transform: scale(var(--u)) rotate(calc((1 - var(--u)) * -18deg));
+    }
     .lx .lx-circle-run { height: calc(100vh + 60vh); }
 
     .lx .lx-final { padding: 40px 12px 16px; }
@@ -1035,6 +1066,12 @@ html:has(.lx) { scroll-behavior: smooth; }
 }
 
 /* Sin movimiento: todo en su estado final, sin pistas */
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+    .lx .lx-zoom-stick { padding: 0; }
+    .lx .lx-panel { height: 540px; }
+    .lx .lx-note { opacity: 1 !important; transform: none !important; }
+    .lx .lx-cards { margin-top: 0; }
+}
 @media (prefers-reduced-motion: reduce) and (min-width: 768px) {
     .lx .lx-panel { height: 78vh; }
 }
@@ -1055,6 +1092,7 @@ html:has(.lx) { scroll-behavior: smooth; }
     .lx .lx-feat-media { transform: none !important; }
     .lx .lx-marq-stick { height: auto; padding: 80px 0; overflow-x: auto; }
     .lx .lx-marq-text { transform: none !important; font-size: clamp(2.5rem, 8vw, 6rem); white-space: normal; padding: 0 var(--gutter); }
+    .lx .lx-marq-w, .lx .lx-marq-mark { opacity: 1 !important; transform: none !important; }
     .lx .lx-circle-run { display: none; }
     .lx .lx-quote blockquote p { animation: none; }
 }

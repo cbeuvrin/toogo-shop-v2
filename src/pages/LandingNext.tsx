@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { SEOHead } from "@/components/SEOHead";
@@ -186,6 +186,7 @@ const QUOTES = [
   { text: "En una tarde mi negocio estaba online. Así de fácil.", who: "Ana Pérez", biz: "Delicias Caseras" },
 ];
 
+const MARQ_WORDS = "Vender en línea debería sentirse simple".split(" ");
 const STATEMENT = "Diseño, pagos y un asistente con IA, todo manejado desde WhatsApp. Menos tiempo peleando con la tecnología, más tiempo vendiendo.";
 
 const Play = () => (
@@ -342,9 +343,12 @@ const LandingNext = () => {
     const keys = Object.keys(cur) as Key[];
     const cards = Array.from(stackRunRef.current?.querySelectorAll<HTMLElement>(".lx-card") ?? []);
     const words = Array.from(manifestoRef.current?.querySelectorAll<HTMLElement>(".lx-word") ?? []);
+    // En celular el título va arriba de las tarjetas: suben menos para no taparlo.
+    let liftStep = 14;
 
     const measure = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
+      liftStep = vw < 768 ? 8 : 14;
       const circle = circleRef.current;
       if (circle && circle.offsetWidth) circle.style.setProperty("--cmax", String(Math.hypot(vw, vh) / circle.offsetWidth + 0.1));
       const t = marqTextRef.current;
@@ -386,11 +390,15 @@ const LandingNext = () => {
         const u = i === 0 ? 1 : clamp01(cur.s * (N - 1) - (i - 1));
         const rest = CARDS[i]?.rest ?? 0;
         cards[i].style.transform = `translate3d(0, calc(${((1 - u) * 110).toFixed(2)}vh - ${lift.toFixed(1)}px), 0) rotate(${(rest + (1 - u) * 10).toFixed(2)}deg)`;
-        lift += u * 14;
+        lift += u * liftStep;
       }
       featMediaRef.current?.style.setProperty("--f", cur.f.toFixed(4));
       if (logosRowRef.current) logosRowRef.current.style.transform = `translate3d(calc(var(--lo) * -${cur.l.toFixed(4)}), 0, 0)`;
-      if (marqTextRef.current) marqTextRef.current.style.transform = `translate3d(calc(var(--mw) * -${cur.m.toFixed(4)}), 0, 0)`;
+      if (marqTextRef.current) {
+        // Escritorio: la frase corre de lado. Celular: el CSS usa --m para encender palabra por palabra.
+        marqTextRef.current.style.transform = `translate3d(calc(var(--mw) * -${cur.m.toFixed(4)}), 0, 0)`;
+        marqTextRef.current.style.setProperty("--m", cur.m.toFixed(4));
+      }
       circleRef.current?.style.setProperty("--c", cur.c.toFixed(4));
     };
     const tick = () => {
@@ -680,7 +688,13 @@ const LandingNext = () => {
           <section className="lx-marq-run" ref={marqRunRef} aria-label="Vender en línea debería sentirse simple">
             <div className="lx-marq-stick">
               <p className="lx-marq-text" ref={marqTextRef} aria-hidden="true">
-                Vender en línea debería sentirse simple
+                <span className="lx-marq-words">
+                  {MARQ_WORDS.map((w, i) => (
+                    <Fragment key={i}>
+                      <span className="lx-marq-w" style={{ "--i": i } as CSSProperties}>{w}</span>{i < MARQ_WORDS.length - 1 ? " " : ""}
+                    </Fragment>
+                  ))}
+                </span>
                 <span className="lx-marq-mark"><img src="/assets/toogo-mascot.png" alt="" /></span>
               </p>
             </div>
