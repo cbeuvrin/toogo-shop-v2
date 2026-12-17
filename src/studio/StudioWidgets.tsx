@@ -201,12 +201,12 @@ export const DesignsWidget = ({
     <div className="space-y-4">
       <div>
         <p className="mb-1.5 text-xs font-medium text-gray-500">Sugeridos para ti</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
           {bases.map((p, i) => (
             <button
               key={p.id}
               onClick={() => onSelect(i)}
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
                 selected === i ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-400'
               }`}
             >
@@ -226,18 +226,23 @@ export const DesignsWidget = ({
           <button onClick={() => go(-1)} aria-label="Diseño anterior" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-900 bg-gray-100 ring-2 ring-gray-900/10">
+          <div className="relative hidden min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-900 bg-gray-100 ring-2 ring-gray-900/10 lg:block">
             {tpl && <img key={tpl.id} src={tpl.thumbnail} alt="" className="aspect-[16/10] w-full object-cover object-top duration-300 animate-in fade-in" />}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2 pt-7 text-white">
               <p className="text-sm font-semibold leading-tight">{templateLabel(current.templateId)}</p>
               <p className="truncate text-[11px] opacity-90">{TEMPLATE_HINTS[current.templateId]}</p>
             </div>
           </div>
+          {/* Celular: la tienda real ya se ve arriba; aquí solo el nombre del diseño */}
+          <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-center lg:hidden">
+            <p className="text-sm font-semibold leading-tight text-gray-900">{templateLabel(current.templateId)}</p>
+            <p className="truncate text-[11px] text-gray-500">{TEMPLATE_HINTS[current.templateId]}</p>
+          </div>
           <button onClick={() => go(1)} aria-label="Siguiente diseño" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        <div className="mt-2 flex justify-center gap-1">
+        <div className="mt-2 hidden justify-center gap-1 lg:flex">
           {ALL_TEMPLATES.map((id, i) => (
             <button
               key={id}
@@ -252,7 +257,7 @@ export const DesignsWidget = ({
 
       <div>
         <p className="mb-1.5 text-xs font-medium text-gray-500">Colores</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-0">
           {PALETTES.map((o) => {
             const on = paletteId === o.id;
             return (
@@ -261,7 +266,7 @@ export const DesignsWidget = ({
                 title={o.name}
                 aria-label={o.name}
                 onClick={() => onPalette(o.palette)}
-                className={`relative h-7 w-7 rounded-full ring-2 ring-offset-1 transition hover:scale-110 ${on ? 'ring-gray-900' : 'ring-transparent'}`}
+                className={`relative h-7 w-7 shrink-0 rounded-full ring-2 ring-offset-1 transition hover:scale-110 ${on ? 'ring-gray-900' : 'ring-transparent'}`}
                 style={{ ...swatch(o.palette.primary, o.palette.secondary), boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)' }}
               >
                 {isDarkPalette(o.palette) && <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-gray-900 ring-1 ring-white" />}
@@ -273,7 +278,7 @@ export const DesignsWidget = ({
             onClick={() => colorRef.current?.click()}
             title="Mi color"
             aria-label="Elegir mi color"
-            className={`relative flex h-7 w-7 items-center justify-center rounded-full border border-dashed transition hover:border-gray-900 ${
+            className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed transition hover:border-gray-900 ${
               paletteId === null ? 'border-gray-900 text-white' : 'border-gray-400 text-gray-600'
             }`}
             style={paletteId === null ? { backgroundColor: current.colors.primary } : undefined}
@@ -290,13 +295,13 @@ export const DesignsWidget = ({
           />
         </div>
         <p className="mt-1.5 text-[11px] text-gray-400">
-          {paletteId ? PALETTES.find((o) => o.id === paletteId)?.name : 'Tu color'} · el punto negro es fondo oscuro · con + eliges el tuyo
+          {paletteId ? PALETTES.find((o) => o.id === paletteId)?.name : 'Tu color'}<span className="hidden lg:inline"> · el punto negro es fondo oscuro · con + eliges el tuyo</span>
         </p>
       </div>
 
       <div>
         <p className="mb-1.5 text-xs font-medium text-gray-500">Letra del título</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
           {FONTS.map((f) => {
             const css = HERO_FONT_OPTIONS.find((o) => o.value === f.token)?.css;
             const on = current.heroTitleFont === f.token;
@@ -304,7 +309,7 @@ export const DesignsWidget = ({
               <button
                 key={f.token}
                 onClick={() => onFont(f.token)}
-                className={`rounded-lg border px-2.5 py-1 text-left transition ${
+                className={`shrink-0 rounded-lg border px-2.5 py-1 text-left transition ${
                   on ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-400'
                 }`}
               >
@@ -319,7 +324,8 @@ export const DesignsWidget = ({
       <Button className={PRIMARY_BTN} onClick={onConfirm}>
         Me quedo con este diseño
       </Button>
-      <p className="text-center text-[11px] leading-snug text-gray-500">
+      {/* En el celular no cabe: Toogi ya lo dice en el chat */}
+      <p className="hidden text-center text-[11px] leading-snug text-gray-500 lg:block">
         Estos mismos diseños los tienes en tu panel, para cambiarlo cuando quieras. Con cualquier plan, puedes crear el tuyo a la medida de tu marca.
       </p>
     </div>

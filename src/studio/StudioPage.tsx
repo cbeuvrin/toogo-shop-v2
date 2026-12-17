@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, RotateCcw, X } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { PlanPromoModal } from '@/components/PlanPromoModal';
@@ -10,6 +10,7 @@ import { extractLogoColors } from './logoColors';
 import { accentHex } from './dashboardDesign';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
+import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
 import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
@@ -158,6 +159,7 @@ const StudioPage = () => {
   const [createError, setCreateError] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ tenantId: string; url: string } | null>(null);
   const [mobilePreview, setMobilePreview] = useState(false);
+  const isDesktop = useIsDesktop();
   // Toogi está contestando una duda (función studio-toogi)
   const [asking, setAsking] = useState(false);
   const questionsAsked = useRef(0);
@@ -699,14 +701,6 @@ const StudioPage = () => {
             );
           })}
         </nav>
-        {payload && (
-          <button
-            onClick={() => setMobilePreview(true)}
-            className="flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1.5 text-xs font-medium text-white lg:hidden"
-          >
-            <Eye className="h-3.5 w-3.5" /> Ver mi tienda
-          </button>
-        )}
         {!busy && (
           <button onClick={restart} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800" title="Empezar de nuevo">
             <RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Empezar de nuevo</span>
@@ -730,6 +724,11 @@ const StudioPage = () => {
             </div>
           </div>
 
+          {/* Celular, paso Diseño: la tienda en vivo arriba de los controles */}
+          {!isDesktop && step === 'diseno' && payload && (
+            <MobileLivePreview payload={payload} onExpand={() => { setView('tienda'); setMobilePreview(true); }} />
+          )}
+
           <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-5">
             {visibleMessages.map((m, i) =>
               m.from === 'options' ? (
@@ -746,6 +745,11 @@ const StudioPage = () => {
             <div ref={endRef} />
           </div>
 
+          {/* Celular, pasos después de Diseño: pestaña que sube la vista previa */}
+          {!isDesktop && payload && step !== 'diseno' && !busy && (
+            <MobilePreviewTab onOpen={() => setMobilePreview(true)} label={step === 'panel' && view === 'panel' ? 'Ver mi panel' : 'Ver mi tienda'} />
+          )}
+
           {!busy && step !== 'cuenta' && (
             <div className="relative px-3 pb-3 pt-1">
               <Composer
@@ -760,8 +764,9 @@ const StudioPage = () => {
           )}
         </section>
 
-        {/* Vista previa */}
-        <section className="hidden min-w-0 flex-1 lg:block">
+        {/* Vista previa (escritorio). En el celular no se monta: ahí va la de arriba o la pestaña. */}
+        {isDesktop && (
+        <section className="min-w-0 flex-1">
           <PreviewCanvas
             payload={payload}
             emptyHint={EMPTY_HINT}
@@ -773,14 +778,12 @@ const StudioPage = () => {
             dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
           />
         </section>
+        )}
       </div>
 
-      {/* Celular: la vista previa se abre encima (botón en el header) */}
-      {mobilePreview && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-background lg:hidden">
-          <button onClick={() => setMobilePreview(false)} className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow" aria-label="Cerrar">
-            <X className="h-5 w-5" />
-          </button>
+      {/* Celular: la vista previa completa sube desde abajo */}
+      {mobilePreview && !isDesktop && payload && (
+        <MobilePreviewSheet onClose={() => setMobilePreview(false)}>
           <PreviewCanvas
             payload={payload}
             emptyHint={EMPTY_HINT}
@@ -792,7 +795,7 @@ const StudioPage = () => {
             hideDevice
             dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
           />
-        </div>
+        </MobilePreviewSheet>
       )}
 
       <PlanPromoModal open={!!promo} tenantId={promo?.tenantId ?? null} onDone={() => { if (promo) window.location.href = promo.url; }} />

@@ -30,7 +30,9 @@ const SIZES: Record<Device, { w: number; h: number }> = {
   celular: { w: 390, h: 844 },
 };
 
-export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false, hideViews = false, emptyHint }: Props) => {
+// Conecta un iframe de /crear/preview con la propuesta actual: se la manda cada
+// vez que cambia y cuando el iframe avisa que montó (o se recargó).
+export const usePreviewFrame = (payload: AnyPreviewPayload | null) => {
   const frame = useRef<HTMLIFrameElement>(null);
 
   const push = useCallback(() => {
@@ -40,14 +42,19 @@ export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDev
 
   useEffect(push, [push]);
 
-  // El iframe avisa cuando monta (o se recarga): se le manda la propuesta actual.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.origin === window.location.origin && e.data?.type === PREVIEW_READY) push();
+      if (e.origin === window.location.origin && e.data?.type === PREVIEW_READY && e.source === frame.current?.contentWindow) push();
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [push]);
+
+  return { frame, push };
+};
+
+export const PreviewCanvas = ({ payload, host, view, onViewChange, device, onDeviceChange, dashboard, hideDevice = false, hideViews = false, emptyHint }: Props) => {
+  const { frame, push } = usePreviewFrame(payload);
 
   const size = SIZES[device];
   const tab = (active: boolean) =>
