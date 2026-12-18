@@ -17,6 +17,21 @@ export interface StudioBrief {
   palette: Palette | null;    // paleta elegida en el paso Color (null = sorpréndeme)
   paletteName: string | null;
   payments: PaymentsChoice | null;
+  /** Paso Productos: pegó su lista o quiere unos de ejemplo (null = aún no; también sesiones de antes del paso). */
+  productsChoice?: ProductsChoice | null;
+  /** Lo que pegó, tal cual (para volver a editarlo). */
+  productsText?: string;
+  /** Su lista ya revisada. */
+  products?: StudioProduct[];
+}
+
+export type ProductsChoice = 'lista' | 'ejemplos';
+
+/** Un producto de la lista del vendedor. price null = no trae precio (se guarda oculto). */
+export interface StudioProduct {
+  title: string;
+  price: number | null;
+  description: string;
 }
 
 export interface SampleProduct {

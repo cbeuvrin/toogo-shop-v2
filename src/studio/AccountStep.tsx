@@ -126,8 +126,10 @@ const STEP_LABELS: Record<CreateStepId, string> = {
   ia: 'Toogi está creando tu logo, banner y productos de ejemplo (tarda como 1 minuto)',
   panel: 'Preparando tu panel',
 };
+// Si pegó su lista en el paso Productos, se suben los suyos en vez de inventar.
+const IA_OWN_PRODUCTS = 'Toogi está subiendo tus productos y creando tu logo y banner (tarda como 1 minuto)';
 
-export const CreatingWidget = ({ progress }: { progress: Partial<Record<CreateStepId, CreateProgress>> }) => (
+export const CreatingWidget = ({ progress, ownProducts = false }: { progress: Partial<Record<CreateStepId, CreateProgress>>; ownProducts?: boolean }) => (
   <ul className="space-y-2.5">
     {(Object.keys(STEP_LABELS) as CreateStepId[]).map((id) => {
       const p = progress[id];
@@ -141,7 +143,7 @@ export const CreatingWidget = ({ progress }: { progress: Partial<Record<CreateSt
             {status === 'pendiente' && <span className="h-2 w-2 rounded-full bg-gray-300" />}
           </span>
           <span className={status === 'pendiente' ? 'text-gray-400' : 'text-gray-800'}>
-            {STEP_LABELS[id]}
+            {id === 'ia' && ownProducts ? IA_OWN_PRODUCTS : STEP_LABELS[id]}
             {p?.note && <span className="block text-xs text-amber-700">{p.note}</span>}
           </span>
         </li>

@@ -2,13 +2,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
 import { luminance, styleById } from './designEngine';
 import { saveDashboardDesign } from './dashboardDesign';
-import type { DashboardDesign, DesignProposal, StudioBrief } from './types';
+import type { DashboardDesign, DesignProposal, StudioBrief, StudioProduct } from './types';
 
 // Crea la tienda con lo que se decidió en el Estudio. Reusa las piezas que ya
 // existen en producción, en este orden:
 //   1. bootstrap-complete-tenant  → tienda, rol de dueño, ajustes base
 //   2. applyThemeProposal          → plantilla, colores, letra, barra de anuncio
 //   3. ai-quick-setup              → logo (si no subió), banner, categorías y productos con foto
+//                                     (los suyos si pegó su lista en el paso Productos; si no, de ejemplo)
 //   4. applyThemeProposal otra vez → ai-quick-setup elige su propia plantilla y
 //                                     colores; se vuelve a poner el diseño que el
 //                                     vendedor eligió y vio en la vista previa.
@@ -69,6 +70,29 @@ export interface CreateResult {
   tenantId: string;
   host: string;
   aiOk: boolean;
+  /** La tienda quedó con los productos de su lista (no con los de ejemplo). */
+  ownProducts: boolean;
+}
+
+// Si la IA no pudo armar el contenido, sus productos se suben igual (sin foto
+// ni descripción) para que su lista no se pierda. Solo si la tienda aún no
+// tiene productos: ai-quick-setup pudo haberlos guardado antes de fallar.
+async function insertOwnProducts(tenantId: string, products: StudioProduct[]): Promise<boolean> {
+  const { count } = await supabase.from('products').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId);
+  if ((count ?? 0) > 0) return true;
+  const { error } = await supabase.from('products').insert(
+    products.map((p) => ({
+      tenant_id: tenantId,
+      title: p.title,
+      description: p.description || null,
+      price_mxn: p.price ?? 0,
+      stock: 10,
+      // Sin precio no se publica: queda oculto hasta que se lo ponga en su panel.
+      status: p.price != null ? 'active' : 'inactive',
+    })),
+  );
+  if (error) console.error('[Estudio] productos propios:', error);
+  return !error;
 }
 
 export async function createStoreFromStudio(
@@ -78,6 +102,8 @@ export async function createStoreFromStudio(
   onProgress: (p: CreateProgress) => void,
 ): Promise<CreateResult> {
   const host = `${brief.subdomain}.toogo.store`;
+  const own = brief.productsChoice === 'lista' && brief.products?.length ? brief.products : null;
+  let ownProducts = false;
 
   // 1. Tienda
   onProgress({ step: 'tienda', status: 'trabajando' });
@@ -108,16 +134,34 @@ export async function createStoreFromStudio(
   let bannerMade = false;
   try {
     const { data, error } = await supabase.functions.invoke('ai-quick-setup', {
-      body: { tenantId, description: describeForAI(brief), uploadedLogoUrl: logoUrl ?? undefined, storyPhotos: STORY_PHOTOS[proposal.templateId] ?? 0 },
+      body: {
+        tenantId,
+        description: describeForAI(brief),
+        uploadedLogoUrl: logoUrl ?? undefined,
+        storyPhotos: STORY_PHOTOS[proposal.templateId] ?? 0,
+        products: own ?? undefined,
+      },
     });
     if (error) throw new Error(await fnError(error));
     if (data?.error) throw new Error(data.error);
     aiOk = true;
+    ownProducts = !!own;
     bannerMade = !!data?.banner_url;
     onProgress({ step: 'ia', status: 'listo' });
   } catch (e: any) {
     console.error('[Estudio] ai-quick-setup:', e);
-    onProgress({ step: 'ia', status: 'aviso', note: 'Toogi no pudo crear los productos de ejemplo. Pídeselos en tu panel.' });
+    if (own) {
+      ownProducts = await insertOwnProducts(tenantId, own);
+      onProgress({
+        step: 'ia',
+        status: 'aviso',
+        note: ownProducts
+          ? 'Subí tus productos, pero sin fotos ni banner. En tu panel le pides a Toogi lo que falte.'
+          : 'Toogi no pudo subir tus productos. Pídeselos en tu panel.',
+      });
+    } else {
+      onProgress({ step: 'ia', status: 'aviso', note: 'Toogi no pudo crear los productos de ejemplo. Pídeselos en tu panel.' });
+    }
   }
 
   // 4. Volver a poner el diseño elegido + 5. diseño del panel
@@ -135,18 +179,22 @@ export async function createStoreFromStudio(
   await saveDashboardDesign(tenantId, dashboard, proposal.colors.primary);
   onProgress({ step: 'panel', status: 'listo' });
 
-  return { tenantId, host, aiOk };
+  return { tenantId, host, aiOk, ownProducts };
 }
 
-/** URL para entrar al panel de la tienda nueva con la sesión ya iniciada. */
-export async function dashboardHandshakeUrl(host: string): Promise<string> {
+/**
+ * URL para entrar al panel de la tienda nueva con la sesión ya iniciada.
+ * ?studio=propios: subió su lista de productos (la bienvenida de Toogi lo dice).
+ */
+export async function dashboardHandshakeUrl(host: string, ownProducts = false): Promise<string> {
+  const redirect = `/dashboard?studio=${ownProducts ? 'propios' : '1'}`;
   const { data } = await supabase.auth.getSession();
   const s = data.session;
-  if (!s?.access_token || !s.refresh_token) return `https://${host}/dashboard?studio=1`;
+  if (!s?.access_token || !s.refresh_token) return `https://${host}${redirect}`;
   const params = new URLSearchParams({
     access_token: s.access_token,
     refresh_token: s.refresh_token,
-    redirect: '/dashboard?studio=1',
+    redirect,
   });
   return `https://${host}/auth/handshake#${params.toString()}`;
 }

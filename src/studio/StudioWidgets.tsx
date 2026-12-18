@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Crown, Leaf, Loader2, Minus, Newspaper, Plus, Smile, Zap, type LucideIcon } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Crown, Leaf, Loader2, Minus, Newspaper, Plus, Smile, X, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TEMPLATES } from '@/lib/templatesCatalog';
@@ -11,7 +11,8 @@ import { DashboardMock } from './DashboardMock';
 import { ScaledBox } from './ScaledBox';
 import { accentHex } from './dashboardDesign';
 import { PRIMARY_BTN } from './ChatUI';
-import type { DashboardDesign, DesignProposal, LogoChoice, PaymentsChoice, StyleId } from './types';
+import { MAX_LIST_TEXT, toPrice } from './productList';
+import type { DashboardDesign, DesignProposal, LogoChoice, PaymentsChoice, StudioProduct, StyleId } from './types';
 
 // Las "respuestas rápidas" que aparecen debajo de cada pregunta de Toogi.
 
@@ -151,6 +152,134 @@ export const LogoWidget = ({ onPick, onFile }: { onPick: (c: LogoChoice) => void
           e.target.value = '';
         }}
       />
+    </div>
+  );
+};
+
+// ── Productos: pega su lista (y la revisa) o le ponen unos de ejemplo ────────
+const LIST_PLACEHOLDER = 'Playera blanca, $250\nGorra negra, $180\nTaza de barro, $120';
+
+export const ProductsWidget = ({
+  draft,
+  initialText,
+  openList,
+  onOpenList,
+  onList,
+  onExamples,
+  onConfirm,
+  onEditList,
+}: {
+  /** Lo que Toogi leyó de la lista, para revisarlo (null = aún no pega nada). */
+  draft: StudioProduct[] | null;
+  initialText: string;
+  /** Mostrar ya la cajita para pegar (eligió «Sí, te pego la lista» o lo dijo en el chat). */
+  openList: boolean;
+  onOpenList: () => void;
+  onList: (text: string) => void;
+  onExamples: () => void;
+  onConfirm: (products: StudioProduct[]) => void;
+  onEditList: () => void;
+}) => {
+  const [text, setText] = useState(initialText);
+  if (draft) return <ProductsReview draft={draft} onConfirm={onConfirm} onEditList={onEditList} />;
+  if (!openList) {
+    return (
+      <div className="grid gap-2">
+        <button onClick={onOpenList} className={`flex items-center gap-3 ${CARD} ${CARD_OFF} p-3 text-left`}>
+          <span><span className="block text-sm font-semibold">Sí, te pego la lista</span><span className="text-xs text-gray-500">Con nombre y precio, como la tengas.</span></span>
+        </button>
+        <button onClick={onExamples} className={`flex items-center gap-3 ${CARD} ${CARD_OFF} p-3 text-left`}>
+          <span><span className="block text-sm font-semibold">Pon unos de ejemplo</span><span className="text-xs text-gray-500">Los cambias por los tuyos en tu panel.</span></span>
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={LIST_PLACEHOLDER}
+        maxLength={MAX_LIST_TEXT}
+        rows={6}
+        autoFocus
+        aria-label="Tu lista de productos"
+        className="block max-h-64 min-h-[132px] w-full resize-y rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-gray-400 focus:border-gray-400"
+      />
+      <p className="text-xs text-gray-500">Uno por renglón, o como lo tengas en tus notas, WhatsApp o Excel.</p>
+      <Button className={PRIMARY_BTN} disabled={!text.trim()} onClick={() => onList(text.trim())}>
+        Listo
+      </Button>
+      <button onClick={onExamples} className="block w-full text-center text-xs text-gray-500 hover:text-gray-800">
+        Mejor pon unos de ejemplo
+      </button>
+    </div>
+  );
+};
+
+// Lo que Toogi leyó, en renglones que se pueden corregir o quitar.
+const ProductsReview = ({
+  draft,
+  onConfirm,
+  onEditList,
+}: {
+  draft: StudioProduct[];
+  onConfirm: (products: StudioProduct[]) => void;
+  onEditList: () => void;
+}) => {
+  const [rows, setRows] = useState(() => draft.map((p) => ({ ...p, priceText: p.price != null ? String(p.price) : '' })));
+  const patch = (i: number, change: Partial<(typeof rows)[number]>) => setRows((prev) => prev.map((r, j) => (j === i ? { ...r, ...change } : r)));
+  const kept = rows.filter((r) => r.title.trim());
+  const missing = kept.filter((r) => toPrice(r.priceText) == null).length;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-gray-500">{kept.length === 1 ? '1 producto' : `${kept.length} productos`}</p>
+      <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
+        {rows.map((r, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <input
+              value={r.title}
+              onChange={(e) => patch(i, { title: e.target.value })}
+              maxLength={100}
+              aria-label={`Nombre del producto ${i + 1}`}
+              className="h-9 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2.5 text-sm outline-none focus:border-gray-400"
+            />
+            <label className="flex h-9 w-[84px] shrink-0 items-center gap-0.5 rounded-lg border border-gray-200 bg-white px-2 text-sm focus-within:border-gray-400">
+              <span className="text-gray-400">$</span>
+              <input
+                value={r.priceText}
+                onChange={(e) => patch(i, { priceText: e.target.value.replace(/[^\d.,]/g, '') })}
+                inputMode="decimal"
+                placeholder="Precio"
+                aria-label={`Precio de ${r.title || `el producto ${i + 1}`}`}
+                className="w-full min-w-0 bg-transparent outline-none placeholder:text-gray-400"
+              />
+            </label>
+            <button
+              onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
+              aria-label={`Quitar ${r.title || `el producto ${i + 1}`}`}
+              className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {missing > 0 && (
+        <p className="text-xs text-gray-500">
+          {missing === 1 ? 'El que quede sin precio se guarda oculto' : 'Los que queden sin precio se guardan ocultos'} hasta que se lo pongas en tu panel.
+        </p>
+      )}
+      <Button
+        className={PRIMARY_BTN}
+        disabled={!kept.length}
+        onClick={() => onConfirm(kept.map((r) => ({ title: r.title.trim(), price: toPrice(r.priceText), description: r.description })))}
+      >
+        Así están bien
+      </Button>
+      <button onClick={onEditList} className="block w-full text-center text-xs text-gray-500 hover:text-gray-800">
+        Pegar otra lista
+      </button>
     </div>
   );
 };

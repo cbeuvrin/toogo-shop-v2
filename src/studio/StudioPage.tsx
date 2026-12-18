@@ -11,19 +11,20 @@ import { accentHex } from './dashboardDesign';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
-import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, StyleWidget } from './StudioWidgets';
+import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
 import { StudioStart } from './StudioStart';
 import { askStudioToogi, isQuestion, MAX_QUESTIONS_PER_SESSION, type ToogiAnswer } from './studioToogi';
-import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StyleId } from './types';
+import { looksLikeList, MAX_PRODUCTS_FREE, previewProducts, readProductList } from './productList';
+import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StudioProduct, StyleId } from './types';
 import { ToogoFont } from '@/components/ToogoFont';
 
 // /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
 // Izquierda: la conversación con preguntas y respuestas rápidas.
 // Derecha: la tienda REAL (las plantillas de producción) armándose en vivo.
 
-type Step = 'idea' | 'nombre' | 'estilo' | 'logo' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
+type Step = 'idea' | 'nombre' | 'estilo' | 'logo' | 'productos' | 'cobros' | 'diseno' | 'panel' | 'cuenta' | 'creando' | 'listo';
 interface Msg {
   id: number;
   /** 'options': la tarjeta de un paso que quedó atrás en la plática (resumen sin botones). */
@@ -45,16 +46,18 @@ const STEPPER: { id: Step; label: string }[] = [
   { id: 'nombre', label: 'Nombre' },
   { id: 'estilo', label: 'Estilo' },
   { id: 'logo', label: 'Logo' },
+  { id: 'productos', label: 'Productos' },
   { id: 'cobros', label: 'Cobros' },
   { id: 'diseno', label: 'Diseño' },
   { id: 'panel', label: 'Panel' },
   { id: 'cuenta', label: 'Crear' },
 ];
-const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
+const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'productos', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
   logoChoice: null, logoDataUrl: null, logoColors: [], palette: null, paletteName: null, payments: null,
+  productsChoice: null, productsText: '', products: [],
 };
 
 const STORAGE_KEY = 'toogo-studio:v1';
@@ -66,6 +69,8 @@ interface Saved {
   proposals: DesignProposal[];
   selected: number;
   dashboard: DashboardDesign;
+  /** Lo que Toogi leyó de su lista y aún no confirma. */
+  productsDraft?: StudioProduct[] | null;
 }
 
 function loadSaved(): Saved | null {
@@ -99,12 +104,22 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
   },
   estilo: (b) => `«${b.storeName}» suena muy bien. Tu dirección será ${b.subdomain}.toogo.store.\n\n¿Qué estilo va con tu marca?`,
   logo: (b) => `${styleById(b.style).label}, buena elección.\n\n¿Ya tienes logo?`,
-  cobros: (b) =>
+  productos: (b) =>
     (b.logoChoice === 'subido'
       ? '¡Qué bonito logo! Tomé sus colores para una de las propuestas.'
       : b.logoChoice === 'ia'
         ? 'Perfecto: al crear tu tienda te diseño uno con IA.'
-        : 'Va, por ahora tu nombre será tu logo.') + '\n\n¿Cómo quieres cobrar?',
+        : 'Va, por ahora tu nombre será tu logo.') +
+    '\n\n¿Ya tienes tus productos? Pégame la lista con nombre y precio, como la tengas: de tus notas, de WhatsApp o de un Excel. Si no, te pongo unos de ejemplo y los cambias después.',
+  cobros: (b) => {
+    const n = b.products?.length ?? 0;
+    const lead = b.productsChoice === 'lista' && n
+      ? `Listo: al crear tu tienda subo ${n === 1 ? 'tu producto' : `tus ${n} productos`}.`
+      : b.productsChoice === 'ejemplos'
+        ? 'Va, te pongo unos de ejemplo y en tu panel los cambias por los tuyos.'
+        : '';
+    return `${lead ? `${lead}\n\n` : ''}¿Cómo quieres cobrar?`;
+  },
   diseno: (b) =>
     `Listo. Te dejo 10 diseños a elegir para ${b.storeName}: con las flechas los recorres, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nEsos mismos diseños los tienes en tu panel: lo cambias cuando quieras, desde ahí o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño a la medida de tu marca.`,
   panel: () =>
@@ -126,6 +141,8 @@ const word = (alts: string) => new RegExp(`(?<![\\p{L}\\d])(?:${alts})(?![\\p{L}
 const RX = {
   logoIa: word('no tengo|ninguno|ia|cr[eé]a(lo|me)( uno)?|dis[eé][ñn]a(lo|me)( uno)?|hazme uno'),
   logoNo: /^\s*(no|nop|nel|a[uú]n no)(?![\p{L}\d])/iu, // «no» al inicio; «lo tengo pero no aquí» no cuenta
+  productosNo: /^\s*(no|nop|nel|a[uú]n no|todav[ií]a no)(?![\p{L}\d])|ejemplo|despu[eé]s|luego|m[aá]s tarde/iu,
+  productosSi: /^\s*(s[ií]|claro|ya|tengo|ya tengo|s[ií] tengo)(?![\p{L}\d])/iu,
   cobrosAmbos: word('los dos|las dos|ambos|ambas'),
   cobrosWhats: word('whats(app)?|wasap|guasap'),
   cobrosMp: word('tarjeta|mercado ?pago|mp'),
@@ -159,6 +176,9 @@ const StudioPage = () => {
   const [createError, setCreateError] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ tenantId: string; url: string } | null>(null);
   const [mobilePreview, setMobilePreview] = useState(false);
+  // Paso Productos: lo que Toogi leyó de la lista (para revisarlo) y si ya se ve la cajita para pegarla.
+  const [productsDraft, setProductsDraft] = useState<StudioProduct[] | null>(saved?.productsDraft ?? null);
+  const [listOpen, setListOpen] = useState(false);
   const isDesktop = useIsDesktop();
   // Toogi está contestando una duda (función studio-toogi)
   const [asking, setAsking] = useState(false);
@@ -173,7 +193,7 @@ const StudioPage = () => {
 
   // Guardar el avance para que un recargar no borre la plática.
   useEffect(() => {
-    const data: Saved = { step, brief, messages, proposals, selected, dashboard };
+    const data: Saved = { step, brief, messages, proposals, selected, dashboard, productsDraft };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
@@ -182,7 +202,7 @@ const StudioPage = () => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, brief: { ...brief, logoDataUrl: null } }));
       } catch { /* sin espacio: no pasa nada */ }
     }
-  }, [step, brief, messages, proposals, selected, dashboard]);
+  }, [step, brief, messages, proposals, selected, dashboard, productsDraft]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -210,6 +230,11 @@ const StudioPage = () => {
   // `text`: en vez de la pregunta de siempre (p. ej. cuando Toogi ya reaccionó a la idea).
   const goTo = (next: Step, b: StudioBrief = brief, text?: string) => {
     setStep(next);
+    // De regreso al paso Productos, su lista ya revisada sale para corregirla.
+    if (next === 'productos') {
+      setProductsDraft(b.productsChoice === 'lista' && b.products?.length ? b.products : null);
+      setListOpen(false);
+    }
     say('toogi', text ?? QUESTIONS[next](b), true);
   };
 
@@ -234,7 +259,10 @@ const StudioPage = () => {
   // regresó a cambiar algo): antes la plática sigue sin plantilla. El color que toque sí pinta la pared del chat.
   const current: DesignProposal | null = proposals[selected] ?? null;
   const revealed = ORDER.indexOf(step) >= ORDER.indexOf('diseno') || brief.payments != null;
-  const payload = revealed && current ? { proposal: current, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
+  // Si pegó su lista, la vista previa ya muestra sus productos (los que tienen precio).
+  const ownProducts = current && brief.productsChoice === 'lista' && brief.products?.length ? previewProducts(brief.products, current.categories) : [];
+  const shown = current && ownProducts.length ? { ...current, products: ownProducts } : current;
+  const payload = revealed && shown ? { proposal: shown, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
   const brandColor = revealed ? current?.colors.primary ?? TOOGI_BLUE : brief.palette?.primary ?? TOOGI_BLUE;
   const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
 
@@ -283,7 +311,7 @@ const StudioPage = () => {
     setBrief(b);
     refreshProposals(b);
     say('user', 'Subí mi logo');
-    goTo('cobros', b);
+    goTo('productos', b);
   };
 
   const answerLogo = (choice: 'ia' | 'solo-nombre', echo = true) => {
@@ -291,7 +319,54 @@ const StudioPage = () => {
     setBrief(b);
     refreshProposals(b);
     if (echo) say('user', choice === 'ia' ? 'Créalo con IA' : 'Por ahora, solo el nombre');
+    goTo('productos', b);
+  };
+
+  // ── Productos ─────────────────────────────────────────────────────────────
+  // Pegó su lista: Toogi la lee (con IA; si no contesta, con reglas) y la deja
+  // abajo para revisarla. En Gratis caben 20 productos.
+  const submitList = async (text: string) => {
+    if (asking) return;
+    setBrief((b) => ({ ...b, productsText: text }));
+    const lines = text.split(/\n/).filter((l) => l.trim());
+    say('user', lines.length > 6 ? `${lines.slice(0, 5).join('\n')}\n… y ${lines.length - 5} renglones más` : text);
+    const id = Date.now() + Math.random();
+    setMessages((prev) => [...prev, { id, from: 'toogi', text: '', typing: true, gate: true }]);
+    setAsking(true);
+    const all = await readProductList(text, brief.idea);
+    setAsking(false);
+    const list = all.slice(0, MAX_PRODUCTS_FREE);
+    const missing = list.filter((p) => p.price == null).length;
+    let reply = !list.length
+      ? 'No encontré productos en lo que me pasaste. Pégame la lista con nombre y precio, uno por renglón, o elige que te ponga unos de ejemplo.'
+      : `${list.length === 1 ? 'Anoté 1 producto' : `Anoté ${list.length} productos`}. Revísalos aquí abajo: puedes corregir nombres y precios, o quitar alguno.`;
+    if (missing) reply += ` ${missing === 1 ? 'A uno no le vi precio: pónselo ahí.' : `A ${missing} no les vi precio: pónselos ahí.`}`;
+    if (all.length > MAX_PRODUCTS_FREE) {
+      reply += `\n\nEn el plan Gratis caben ${MAX_PRODUCTS_FREE} productos, así que anoté los primeros ${MAX_PRODUCTS_FREE}. Con cualquier plan subes todos.`;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, text: reply, typing: false } : m)));
+    typingUntil.current = Math.max(typingUntil.current, Date.now());
+    setProductsDraft(list.length ? list : null);
+    setListOpen(!list.length);
+  };
+
+  const confirmProducts = (products: StudioProduct[]) => {
+    const b: StudioBrief = { ...brief, productsChoice: 'lista', products };
+    setBrief(b);
+    setProductsDraft(null);
+    say('user', 'Así están bien');
     goTo('cobros', b);
+  };
+
+  // `lead`: Toogi aún no ha dicho que pone ejemplos (si ya lo dijo en su respuesta, no se repite).
+  const answerExamples = (echo = true, lead = true) => {
+    // Lo que había pegado se queda guardado por si regresa a este paso.
+    const b: StudioBrief = { ...brief, productsChoice: 'ejemplos', products: [] };
+    setBrief(b);
+    setProductsDraft(null);
+    setListOpen(false);
+    if (echo) say('user', 'Pon unos de ejemplo');
+    goTo('cobros', b, lead ? undefined : '¿Cómo quieres cobrar?');
   };
 
   const answerPayments = (payments: PaymentsChoice, echo = true) => {
@@ -353,6 +428,12 @@ const StudioPage = () => {
       case 'nombre': return { title: 'Nombre de tu tienda', items: [] };
       case 'estilo': return { title: 'Estilo', items: STYLES.map((s) => s.label) };
       case 'logo': return { title: 'Logo', items: ['Sí, lo subo', 'No, créalo con IA', 'Por ahora, solo el nombre'] };
+      case 'productos':
+        return productsDraft
+          ? { title: productsDraft.length === 1 ? 'Tu producto' : `Tus ${productsDraft.length} productos`, items: [] }
+          : listOpen
+            ? { title: 'Tu lista de productos', items: [] }
+            : { title: 'Productos', items: ['Sí, te pego la lista', 'Pon unos de ejemplo'] };
       case 'cobros': return { title: 'Cobros', items: Object.values(PAYMENT_LABEL) };
       case 'diseno': return current ? { title: 'Diseños', items: bases.map((b) => b.name) } : null;
       case 'panel': return current ? { title: 'Panel', items: ['Toogi a tu lado', 'Clásico'] } : null;
@@ -385,7 +466,7 @@ const StudioPage = () => {
       trackCompleteRegistration(who.user?.email ?? '', brief.subdomain);
       setStep('listo');
       say('toogi', QUESTIONS.listo(brief));
-      const url = await dashboardHandshakeUrl(res.host);
+      const url = await dashboardHandshakeUrl(res.host, res.ownProducts);
       localStorage.removeItem(STORAGE_KEY);
       try {
         const { data } = await supabase.rpc('get_active_plan_promo');
@@ -432,6 +513,11 @@ const StudioPage = () => {
       return answerPayments(value, false);
     }
     if (action === 'logo' && step === 'logo' && (value === 'ia' || value === 'solo-nombre')) return answerLogo(value, false);
+    if (action === 'productos' && step === 'productos') {
+      if (value === 'ejemplos') return answerExamples(false, false);
+      if (value === 'lista') { setProductsDraft(null); setListOpen(true); }
+      return;
+    }
     if (action === 'tweak' && step === 'diseno' && value in TWEAK_LABEL) return tweak(value as Tweak, undefined, true);
     if (action === 'panel' && step === 'panel' && (value === 'toogi-lado' || value === 'clasico')) {
       setDashboard({ ...dashboard, layout: value });
@@ -499,6 +585,12 @@ const StudioPage = () => {
   // y lo que no entienda también se lo pasa a Toogi (ya no hay "elige una opción").
   const onFreeText = (text: string) => {
     const t = text.toLowerCase();
+    // Paso Productos: si pegó la lista en el chat en vez de en la cajita, se lee igual.
+    // Ya revisando su lista, un solo renglón («la gorra cuesta 200») no es otra lista.
+    if (step === 'productos' && !/[?¿]/.test(text)) {
+      const multiLine = text.split('\n').filter((l) => l.trim()).length >= 2;
+      if (multiLine || (!productsDraft && looksLikeList(text) && !isQuestion(text))) return submitList(text);
+    }
     if (isQuestion(text)) return askToogi(text);
     if (step === 'idea') return ideaNeedsToogi(text) ? askToogi(text) : answerIdea(text);
     if (step === 'nombre') {
@@ -515,6 +607,16 @@ const StudioPage = () => {
     }
     if (step === 'logo') {
       if (RX.logoNo.test(t) || RX.logoIa.test(t)) return answerLogo('ia');
+    }
+    if (step === 'productos') {
+      if (!productsDraft && RX.productosNo.test(t)) { say('user', text); return answerExamples(false); }
+      if (!productsDraft && RX.productosSi.test(t)) {
+        freeze();
+        say('user', text);
+        setListOpen(true);
+        say('toogi', 'Va, pégala aquí abajo, como la tengas.');
+        return;
+      }
     }
     if (step === 'cobros') {
       if (RX.cobrosAmbos.test(t) || (RX.cobrosWhats.test(t) && RX.cobrosMp.test(t))) return answerPayments('ambos');
@@ -569,6 +671,8 @@ const StudioPage = () => {
     setProposals([]);
     setSelected(0);
     setView('tienda');
+    setProductsDraft(null);
+    setListOpen(false);
   };
 
   // La portada (toogo.store) trae la idea ya escrita en el estado de la
@@ -624,6 +728,19 @@ const StudioPage = () => {
         return <StyleWidget suggested={suggestStyle(brief.idea)} current={brief.style} onPick={answerStyle} />;
       case 'logo':
         return <LogoWidget onPick={(c) => (c === 'subido' ? null : answerLogo(c))} onFile={answerLogoFile} />;
+      case 'productos':
+        return (
+          <ProductsWidget
+            draft={productsDraft}
+            initialText={brief.productsText ?? ''}
+            openList={listOpen}
+            onOpenList={() => setListOpen(true)}
+            onList={submitList}
+            onExamples={() => answerExamples()}
+            onConfirm={confirmProducts}
+            onEditList={() => { setProductsDraft(null); setListOpen(true); }}
+          />
+        );
       case 'cobros':
         return <PaymentsWidget onPick={answerPayments} />;
       case 'diseno':
@@ -660,7 +777,7 @@ const StudioPage = () => {
         );
       case 'creando':
       case 'listo':
-        return <CreatingWidget progress={progress} />;
+        return <CreatingWidget progress={progress} ownProducts={brief.productsChoice === 'lista' && !!brief.products?.length} />;
       default:
         return null;
     }
@@ -669,6 +786,7 @@ const StudioPage = () => {
   const placeholder: Partial<Record<Step, string>> = {
     idea: 'Cuéntame qué vendes…',
     estilo: 'O escríbelo: «algo elegante»…',
+    productos: 'O pégame aquí tu lista…',
     diseno: 'Pídeme cambios: «más oscuro»…',
     panel: 'O dime: «con Toogi a mi lado»',
   };
@@ -703,7 +821,7 @@ const StudioPage = () => {
         </nav>
         {!busy && (
           <button onClick={restart} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800" title="Empezar de nuevo">
-            <RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Empezar de nuevo</span>
+            <RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline lg:hidden xl:inline">Empezar de nuevo</span>
           </button>
         )}
       </StudioHeader>
@@ -822,7 +940,7 @@ const PastOptions = ({ title, items }: { title: string; items: string[] }) => (
 
 const StudioHeader = ({ children, transparent = false }: { children?: React.ReactNode; transparent?: boolean }) => (
   <header className={`relative flex h-14 shrink-0 items-center justify-between gap-4 px-4 ${transparent ? '' : 'border-b border-black/5 bg-white/85 backdrop-blur'}`}>
-    <Link to="/" className="flex items-center gap-2" aria-label="Toogo">
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Toogo">
       <span className="flex items-center gap-1">
         <img src="/assets/toogo-mascot.png" alt="" className="h-8 w-8 object-contain" />
         <img src="/assets/l2/toogo-wordmark.webp" alt="Toogo" className="h-[18px] w-auto" />
@@ -830,7 +948,7 @@ const StudioHeader = ({ children, transparent = false }: { children?: React.Reac
       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">Estudio</span>
     </Link>
     {children}
-    <Link to="/auth" className={`text-xs text-gray-500 hover:text-gray-800 ${children ? 'hidden sm:inline' : ''}`}>¿Ya tienes tienda? Entra</Link>
+    <Link to="/auth" className={`text-xs text-gray-500 hover:text-gray-800 ${children ? 'hidden sm:inline lg:hidden xl:inline' : ''}`}>¿Ya tienes tienda? Entra</Link>
   </header>
 );
 

@@ -30,17 +30,59 @@ interface AISetupResponse {
   hero_title: string;
   hero_message: string;
   categories: string[];
-  products: Array<{ title: string; price_mxn: number; description: string }>;
+  products: Array<{ title: string; price_mxn: number; description: string; category?: string }>;
   announcement: string;
 }
 
-function buildPrompt(description: string, hasUserLogo: boolean): string {
+// Los productos que el vendedor pegó en el Estudio (paso Productos). Con ellos
+// la IA no inventa productos: solo les escribe descripción y les pone categoría.
+// price null = no trae precio: se guarda oculto hasta que se lo ponga.
+interface OwnProduct { title: string; price: number | null; description: string }
+const MAX_OWN_PRODUCTS = 20; // lo que cabe en el plan Gratis
+
+function sanitizeOwnProducts(raw: unknown): OwnProduct[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, MAX_OWN_PRODUCTS)
+    .map((p: any) => {
+      const price = Number(p?.price);
+      return {
+        title: String(p?.title ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
+        price: p?.price != null && Number.isFinite(price) && price > 0 && price < 10_000_000 ? Math.round(price * 100) / 100 : null,
+        description: String(p?.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 500),
+      };
+    })
+    .filter((p) => p.title.length > 0);
+}
+
+const normTitle = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Lo que se guarda: nombre y precio del vendedor, siempre; descripción y
+// categoría de la IA, buscando cada producto por su nombre (o por su lugar si
+// la IA devolvió la misma cantidad).
+function mergeOwnProducts(own: OwnProduct[], ai: AISetupResponse['products']) {
+  const aiList = Array.isArray(ai) ? ai : [];
+  const byTitle = new Map(aiList.map((p) => [normTitle(String(p?.title ?? '')), p]));
+  return own.map((p, i) => {
+    const match = byTitle.get(normTitle(p.title)) ?? (aiList.length === own.length ? aiList[i] : undefined);
+    return {
+      title: p.title,
+      price_mxn: p.price ?? 0,
+      description: p.description || String(match?.description ?? '').trim(),
+      category: typeof match?.category === 'string' ? match.category : undefined,
+      hidden: p.price == null,
+    };
+  });
+}
+
+function buildPrompt(description: string, hasUserLogo: boolean, own: OwnProduct[] = []): string {
+  const ownList = own.map((p, i) => `${i + 1}. ${p.title}${p.price != null ? ` — $${p.price}` : ''}${p.description ? ` — ${p.description}` : ''}`).join('\n');
   return `Eres un diseñador experto en e-commerce. Recibes la descripción de un negocio en español y devuelves un JSON válido con la configuración inicial de su tienda online.
 
 DESCRIPCIÓN DEL NEGOCIO:
 "${description}"
 
-${hasUserLogo ? 'IMPORTANTE: También recibes la imagen del logo del usuario. ANALÍZALO y EXTRAE los 2 colores dominantes para usar como primary_color y secondary_color. El background_color debe complementarlos (típicamente claro/neutro).' : ''}
+${own.length ? `PRODUCTOS DEL VENDEDOR (son los suyos, reales):\n${ownList}\n\n` : ''}${hasUserLogo ? 'IMPORTANTE: También recibes la imagen del logo del usuario. ANALÍZALO y EXTRAE los 2 colores dominantes para usar como primary_color y secondary_color. El background_color debe complementarlos (típicamente claro/neutro).' : ''}
 
 PLANTILLAS DISPONIBLES (elige UNA por id):
 ${AVAILABLE_TEMPLATES.map(t => `- ${t.id}: ${t.name} (${t.tags.join(', ')})`).join('\n')}
@@ -51,8 +93,11 @@ INSTRUCCIONES:
 3. ${hasUserLogo ? 'Extrae paleta del LOGO (colores dominantes de la imagen)' : 'Sugiere paleta de colores acorde al rubro (3 hex codes)'}
 4. Genera un nombre de tienda si no es obvio en la descripción
 5. Escribe un hero title MUY corto (máx 3 líneas usando \\n) y un hero message (1 frase)
-6. Crea 3-5 categorías relevantes (en español, sin la palabra "General")
-7. Crea 3-5 productos placeholder con título, precio en MXN realista para el mercado mexicano, y descripción de 1-2 frases
+${own.length
+    ? `6. Crea 2-5 categorías (en español, sin la palabra "General") que agrupen los productos del vendedor
+7. En "products" devuelve EXACTAMENTE los productos del vendedor, en el mismo orden, con su título y precio tal cual (sin precio: 0). NO inventes productos ni cambies nombres o precios. Escribe para cada uno una descripción de 1-2 frases (si ya trae detalles, úsalos y no inventes datos como material o medidas) y pon en "category" una de tus categorías`
+    : `6. Crea 3-5 categorías relevantes (en español, sin la palabra "General")
+7. Crea 3-5 productos placeholder con título, precio en MXN realista para el mercado mexicano, descripción de 1-2 frases y en "category" una de tus categorías`}
 8. Escribe un texto breve para la barra de anuncio superior
 
 RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN texto adicional:
@@ -67,7 +112,7 @@ RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN
   "hero_message": "string (1 frase)",
   "categories": ["categoría 1", "categoría 2", "categoría 3"],
   "products": [
-    {"title": "nombre", "price_mxn": 299, "description": "descripción corta"}
+    {"title": "nombre", "price_mxn": 299, "description": "descripción corta", "category": "categoría 1"}
   ],
   "announcement": "string corto para barra superior"
 }`;
@@ -243,7 +288,8 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl, storyPhotos } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts } = await req.json();
+    const ownProducts = sanitizeOwnProducts(rawOwnProducts);
     // Fotos extra de la plantilla (p. ej. las 3 de «Nuestra Historia» en Nature).
     // Van en los espacios de banner 1..n y quedan marcadas como de ejemplo
     // (demoUrl): la tienda les pone «Foto de ejemplo» encima hasta que el dueño
@@ -327,7 +373,7 @@ serve(async (req) => {
     console.log('[AI Setup] Generating for tenant:', tenantId);
 
     // 1. Llamar a Gemini (con logo opcional para extracción de paleta)
-    const aiResult = await callGemini(googleApiKey, buildPrompt(description, !!uploadedLogoUrl), uploadedLogoUrl);
+    const aiResult = await callGemini(googleApiKey, buildPrompt(description, !!uploadedLogoUrl, ownProducts), uploadedLogoUrl);
     console.log('[AI Setup] Gemini result:', JSON.stringify(aiResult).substring(0, 300));
 
     // 2. Actualizar tenant_settings (template + colores)
@@ -461,15 +507,19 @@ Iluminación profesional, composición elegante, alta resolución.`;
       }
     }
 
-    // 5. Insertar productos (sin imágenes)
+    // 5. Insertar productos (sin imágenes): los del vendedor si pegó su lista; si no, los de ejemplo de la IA.
     const firstCategoryId = Object.values(categoryIdMap)[0] || null;
-    const productsToInsert = aiResult.products.map(p => ({
+    const finalProducts = ownProducts.length
+      ? mergeOwnProducts(ownProducts, aiResult.products)
+      : (Array.isArray(aiResult.products) ? aiResult.products : []).map(p => ({ ...p, hidden: false }));
+    const productsToInsert = finalProducts.map(p => ({
       tenant_id: tenantId,
       title: p.title,
       description: p.description,
       price_mxn: p.price_mxn,
       stock: 10,
-      status: 'active',
+      // Sin precio no se publica: queda oculto hasta que el dueño se lo ponga.
+      status: p.hidden ? 'inactive' : 'active',
     }));
 
     // Fotos de la plantilla (ambiente del negocio), en paralelo con las de producto.
@@ -506,11 +556,12 @@ Estilo: fotografía editorial natural y auténtica, tonos cálidos que combinen 
         .select('id, title');
       if (prodErr) console.error('[AI Setup] Products error:', prodErr);
 
-      // Vincular productos a la primera categoría via product_categories
+      // Vincular cada producto a su categoría (la que eligió la IA; si no, la primera).
+      // insert().select() devuelve las filas en el orden en que se mandaron.
       if (insertedProds && firstCategoryId) {
-        const productCategoryLinks = insertedProds.map(p => ({
+        const productCategoryLinks = insertedProds.map((p, i) => ({
           product_id: p.id,
-          category_id: firstCategoryId,
+          category_id: categoryIdMap[finalProducts[i]?.category ?? ''] || firstCategoryId,
         }));
         const { error: linkErr } = await supabase.from('product_categories').insert(productCategoryLinks);
         if (linkErr) console.error('[AI Setup] Product-category link error:', linkErr);
@@ -524,7 +575,7 @@ Estilo: fotografía editorial natural y auténtica, tonos cálidos que combinen 
         console.log(`[AI Setup] Generando fotos demo para ${productsToImage.length} productos...`);
 
         const productImagePromises = productsToImage.map((prod, idx) => {
-          const productInfo = aiResult.products[idx];
+          const productInfo = finalProducts[idx];
           const productPrompt = `Foto profesional de producto para e-commerce.
 Producto: "${prod.title}"
 Descripción: ${productInfo?.description || ''}
@@ -588,6 +639,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         template_id: aiResult.template_id,
         categories_count: categoriesToInsert.length,
         products_count: productsToInsert.length,
+        products_source: ownProducts.length ? 'vendedor' : 'ia',
         logo_generated: !!generatedLogoUrl,
         logo_uploaded: !!uploadedLogoUrl,
         banner_generated: !!bannerUrl,

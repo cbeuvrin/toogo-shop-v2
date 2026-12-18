@@ -64,8 +64,12 @@ const MAX_HISTORY = 12;
 
 const WELCOME_NEW =
   '¡Tu tienda ya está lista! Le puse el diseño que elegiste y productos de ejemplo para que veas cómo se ve. El diseño lo cambias cuando quieras: pídemelo aquí o entra a Editor Visual IA. Y con cualquier plan puedes crear tu propio diseño de plantilla.\n\nDesde aquí puedes pedirme lo que sea: mándame la foto de un producto y yo lo publico con descripción y precio, o pregúntame por tus pedidos.\n\nY si prefieres hablarme por WhatsApp, actívalo en Mi Perfil → WhatsApp Bot: registras tu número y me escribes desde ahí.';
+// Viene del Estudio con su propia lista de productos (?studio=propios).
+const WELCOME_OWN =
+  '¡Tu tienda ya está lista! Le puse el diseño que elegiste y subí tus productos. Las fotos que les puse son de muestra, hechas con IA: mándame la foto real de cada producto y la cambio. El diseño lo cambias cuando quieras: pídemelo aquí o entra a Editor Visual IA. Y con cualquier plan puedes crear tu propio diseño de plantilla.\n\nDesde aquí puedes pedirme lo que sea: mándame la foto de un producto nuevo y yo lo publico con descripción y precio, o pregúntame por tus pedidos.\n\nY si prefieres hablarme por WhatsApp, actívalo en Mi Perfil → WhatsApp Bot: registras tu número y me escribes desde ahí.';
 const WELCOME =
   'Hola, soy Toogi. Mándame la foto de un producto y lo publico, pregúntame por tus pedidos o pídeme cambios en tu tienda. También puedes hablarme por WhatsApp: se activa en Mi Perfil → WhatsApp Bot.';
+const isWelcome = (content: string) => content === WELCOME || content === WELCOME_NEW || content === WELCOME_OWN;
 const WHATSAPP_OPENED =
   'Te abrí la configuración. Registra tu número de WhatsApp, verifícalo con el código que te llega y escríbeme al número de Toogi que aparece ahí.';
 
@@ -91,6 +95,10 @@ const SUGGESTIONS: Suggestion[] = [
   { label: 'Quitar productos de ejemplo', text: 'Muéstrame mis productos para decidir cuáles borrar' },
   { label: 'Cambiar colores de la tienda', text: '¿Qué colores tiene mi tienda? Quiero cambiarlos' },
 ];
+// Con sus propios productos no hay ejemplos que quitar: lo que sigue es cambiar las fotos de muestra.
+const SUGGESTIONS_OWN: Suggestion[] = SUGGESTIONS.map((s) =>
+  s.label === 'Quitar productos de ejemplo' ? { label: 'Cambiar la foto de un producto', text: 'Quiero cambiar la foto de uno de mis productos' } : s,
+);
 
 // Red de seguridad: el agente tiene prohibido el Markdown en el panel, pero si
 // se le escapa, que no se vean asteriscos ni almohadillas.
@@ -99,15 +107,16 @@ const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\
 export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, floating = false, onToggleFloating, onOpenPanel }: Props) => {
   const storageKey = `toogo-dock:${tenantId}`;
   const fromStudio = new URLSearchParams(window.location.search).has('studio');
+  const welcomeNew = new URLSearchParams(window.location.search).get('studio') === 'propios' ? WELCOME_OWN : WELCOME_NEW;
   const { loadSettings } = useTenantSettings();
   const [messages, setMessages] = useState<DockMsg[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (Array.isArray(saved) && saved.length) {
-        return fromStudio ? [...saved, { role: 'assistant', content: WELCOME_NEW }] : saved;
+        return fromStudio ? [...saved, { role: 'assistant', content: welcomeNew }] : saved;
       }
     } catch { /* historial dañado: se empieza de cero */ }
-    return [{ role: 'assistant', content: fromStudio ? WELCOME_NEW : WELCOME }];
+    return [{ role: 'assistant', content: fromStudio ? welcomeNew : WELCOME }];
   });
   const [input, setInput] = useState('');
   const [pendingImage, setPendingImage] = useState<{ url: string; preview: string } | null>(null);
@@ -236,7 +245,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     setInput('');
     setPendingImage(null);
     const history = messages
-      .filter((m) => m.content !== WELCOME && m.content !== WELCOME_NEW && m.content !== WHATSAPP_OPENED)
+      .filter((m) => !isWelcome(m.content) && m.content !== WHATSAPP_OPENED)
       .slice(-MAX_HISTORY)
       .map((m) => ({ role: m.role, content: m.content }));
     setMessages((m) => [...m, { role: 'user', content: text, image }]);
@@ -303,7 +312,8 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   // pegadas a la bienvenida y el "Deshacer" a la respuesta que cambió el diseño.
   // Si el vendedor sigue escribiendo, lo nuevo sale debajo y esos botones se
   // quedan donde estaban (no brincan al final).
-  const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && (m.content === WELCOME || m.content === WELCOME_NEW) ? i : at), -1);
+  const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && isWelcome(m.content) ? i : at), -1);
+  const suggestions = messages[welcomeAt]?.content === WELCOME_OWN ? SUGGESTIONS_OWN : SUGGESTIONS;
   const undoAnchored = !!undoId && messages.some((m) => m.undo === undoId);
   const demoAt = demoPhotos > 0 ? messages.reduce((at, m, i) => (m.role === 'assistant' && m.content.startsWith(DEMO_Q_START) ? i : at), -1) : -1;
 
@@ -387,7 +397,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
               )}
               {i === welcomeAt && (
                 <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
-                  {SUGGESTIONS.map((s) => (
+                  {suggestions.map((s) => (
                     <button
                       key={s.label}
                       onClick={() => pickSuggestion(s)}
