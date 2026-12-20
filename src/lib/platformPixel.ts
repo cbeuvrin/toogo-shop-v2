@@ -1,4 +1,4 @@
-import { FACEBOOK_PIXEL_ID } from './constants';
+import { FACEBOOK_PIXEL_ID, isNonProductionHost } from './constants';
 
 // Pixel de Toogo dentro del panel, para medir el pago de planes.
 //
@@ -25,6 +25,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function loadPanelPixel(): boolean {
   if (typeof window === 'undefined' || !FACEBOOK_PIXEL_ID) return false;
+  // Guard: en localhost, previews de Vercel/Lovable y .local no se carga
+  // nada; trackPlanCheckout y trackPlanPurchase quedan como no-op.
+  if (isNonProductionHost(window.location.hostname)) return false;
   if (!window.fbq) {
     const n = function (...args: unknown[]) {
       if (n.callMethod) n.callMethod(...args);

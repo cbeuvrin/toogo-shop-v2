@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FACEBOOK_PIXEL_ID } from '@/lib/constants';
+import { FACEBOOK_PIXEL_ID, PLATFORM_PIXEL_HOSTS } from '@/lib/constants';
 
 // Extend Window interface to include Facebook Pixel
 declare global {
@@ -19,12 +19,19 @@ interface FacebookEventParams {
   [key: string]: any;
 }
 
+// true solo en toogo.store / www.toogo.store y con un ID configurado.
+const isPlatformPixelEnabled = (): boolean =>
+  typeof window !== 'undefined' &&
+  !!FACEBOOK_PIXEL_ID &&
+  PLATFORM_PIXEL_HOSTS.includes(window.location.hostname);
+
 export const usePlatformFacebookPixel = () => {
+  // Guard: fuera de la allowlist no se inicializa fbq, no se inyecta
+  // fbevents.js y todos los track son no-op silenciosos.
+  const enabled = isPlatformPixelEnabled();
+
   useEffect(() => {
-    if (!FACEBOOK_PIXEL_ID) {
-      console.warn('🔷 [Facebook Pixel] No Pixel ID configured');
-      return;
-    }
+    if (!enabled) return;
 
     // Check if already loaded
     if (window.fbq) {
@@ -99,9 +106,10 @@ export const usePlatformFacebookPixel = () => {
         script.remove();
       }
     };
-  }, []);
+  }, [enabled]);
 
   const trackPageView = (pagePath: string, pageTitle: string) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track PageView');
       return;
@@ -112,6 +120,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackLead = (eventSource: string, metadata: any = {}) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track Lead');
       return;
@@ -125,6 +134,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackCompleteRegistration = (email: string, subdomain: string) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track CompleteRegistration');
       return;
@@ -139,6 +149,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackInitiateCheckout = (planType: string, metadata: any = {}) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track InitiateCheckout');
       return;
@@ -152,6 +163,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackPurchase = (orderId: string, value: number, planType: string, currency: string = 'MXN') => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track Purchase');
       return;
@@ -168,6 +180,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackViewContent = (contentName: string, contentType: string = 'article', metadata: any = {}) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track ViewContent');
       return;
@@ -182,6 +195,7 @@ export const usePlatformFacebookPixel = () => {
   };
 
   const trackCustomEvent = (eventName: string, params: FacebookEventParams = {}) => {
+    if (!enabled) return;
     if (!window.fbq) {
       console.warn('🔷 [Facebook Pixel] Not initialized - cannot track custom event:', eventName);
       return;
