@@ -439,9 +439,12 @@ export const CustomTemplate = (props: any) => {
             </div>
           )}
         </div>
+      </header>
 
+      {/* El menú va fuera del <header>: el header se esconde con transform y un
+          elemento fixed adentro se mediría contra él, no contra la pantalla. */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setIsMobileMenuOpen?.(false)}>
+          <div className="fixed inset-0 z-[60] bg-black/50" onClick={() => setIsMobileMenuOpen?.(false)}>
             <div className="fixed right-0 top-0 h-full w-80 max-w-[85vw] bg-white p-5 text-gray-900 shadow-lg" onClick={(e) => e.stopPropagation()}>
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-lg font-semibold" style={heading}>Menú</span>
@@ -458,7 +461,6 @@ export const CustomTemplate = (props: any) => {
             </div>
           </div>
         )}
-      </header>
 
       <CartSidebar checkoutConfig={null} />
 

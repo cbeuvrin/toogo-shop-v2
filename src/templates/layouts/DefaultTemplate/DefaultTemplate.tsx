@@ -216,8 +216,12 @@ export const DefaultTemplate = (props: any) => {
                         </div>
                     </div>
                 </div>
+            </header>
 
-                {isMobileMenuOpen && <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={() => setIsMobileMenuOpen(false)}>
+            {/* El menú va fuera del <header>: el header se esconde con transform y
+                un elemento fixed adentro se mediría contra él, no contra la pantalla
+                (el panel blanco se cortaba a la altura del header). */}
+                {isMobileMenuOpen && <div className="fixed inset-0 z-[60] bg-black bg-opacity-50" onClick={() => setIsMobileMenuOpen(false)}>
                     <div className="fixed right-0 top-0 h-full w-80 max-w-[85vw] bg-white shadow-lg" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between p-4 border-b">
                             <h2 className="text-xl font-semibold text-gray-900">Menú</h2>
@@ -233,7 +237,6 @@ export const DefaultTemplate = (props: any) => {
                         </div>
                     </div>
                 </div>}
-            </header>
 
             {/* checkoutConfig=null es correcto: CheckoutModal carga la config de pago
                 desde el RPC público cuando no recibe una precargada (funciona para compradores anónimos). */}

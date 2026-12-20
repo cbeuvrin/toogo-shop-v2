@@ -196,24 +196,6 @@ export const SimpleLiveTemplate = (props: any) => {
                         <Menu className="w-6 h-6" style={{ color: headerIconColor }} />
                     </button>
 
-                    {/* Mobile Menu Drawer */}
-                    {isMenuOpen && (
-                        <div className="fixed inset-0 z-50 bg-black/50 md:hidden" onClick={() => setIsMenuOpen(false)}>
-                            <div className="fixed right-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
-                                <div className="flex items-center justify-between p-6 border-b">
-                                    <span className="font-bold uppercase tracking-widest text-gray-900">Menú</span>
-                                    <button onClick={() => setIsMenuOpen(false)}><X className="w-6 h-6 text-gray-900" /></button>
-                                </div>
-                                <nav className="flex-1 overflow-y-auto p-6 space-y-4">
-                                    {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
-                                        <button key={cat.id} onClick={() => { handleNavigate('/catalogo', { category: cat.slug || cat.name }); setIsMenuOpen(false); }} className="block w-full text-left text-lg font-semibold text-gray-900 hover:text-gray-600">{cat.name}</button>
-                                    ))}
-                                    <button onClick={() => { handleNavigate('/catalogo'); setIsMenuOpen(false); }} className="block w-full text-left text-lg font-semibold text-gray-900 hover:text-gray-600">Ver catálogo</button>
-                                </nav>
-                            </div>
-                        </div>
-                    )}
-
                     {/* Logo (Center) */}
                     <div className="absolute left-1/2 -translate-x-1/2 cursor-pointer" onClick={() => handleNavigate('/tienda')}>
                         <LogoDisplay
@@ -282,6 +264,26 @@ export const SimpleLiveTemplate = (props: any) => {
                     )
                 }
             </header >
+
+            {/* Mobile Menu Drawer — fuera del <header>: el header se esconde con
+                transform y un elemento fixed adentro se mediría contra él, no
+                contra la pantalla (el panel blanco se cortaba a su altura). */}
+            {isMenuOpen && (
+                <div className="fixed inset-0 z-[60] bg-black/50 md:hidden" onClick={() => setIsMenuOpen(false)}>
+                    <div className="fixed right-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between p-6 border-b">
+                            <span className="font-bold uppercase tracking-widest text-gray-900">Menú</span>
+                            <button onClick={() => setIsMenuOpen(false)}><X className="w-6 h-6 text-gray-900" /></button>
+                        </div>
+                        <nav className="flex-1 overflow-y-auto p-6 space-y-4">
+                            {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
+                                <button key={cat.id} onClick={() => { handleNavigate('/catalogo', { category: cat.slug || cat.name }); setIsMenuOpen(false); }} className="block w-full text-left text-lg font-semibold text-gray-900 hover:text-gray-600">{cat.name}</button>
+                            ))}
+                            <button onClick={() => { handleNavigate('/catalogo'); setIsMenuOpen(false); }} className="block w-full text-left text-lg font-semibold text-gray-900 hover:text-gray-600">Ver catálogo</button>
+                        </nav>
+                    </div>
+                </div>
+            )}
 
 
 
