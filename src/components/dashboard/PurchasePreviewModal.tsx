@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { useCoupons } from '@/hooks/useCoupons';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { trackPlanCheckout, trackPlanPurchase } from '@/lib/platformPixel';
 
 interface PurchaseBreakdown {
   domain: {
@@ -146,8 +147,26 @@ export const PurchasePreviewModal: React.FC<PurchasePreviewModalProps> = ({
   const planAfterDiscount = round2(Math.max(0, (breakdown?.plan.price || 0) - couponDiscount));
   const finalTotal = round2((breakdown?.domain.price || 0) + planAfterDiscount);
 
-  const handlePaymentSuccess = (paymentResult: any) => {
+  // Pixel de Toogo: "InitiateCheckout" una vez cada vez que se abre el resumen.
+  const planLabel = `Plan Basic ${breakdown?.plan.billing_cycle || purchaseData?.planType || ''}`.trim();
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      checkoutTracked.current = false;
+      return;
+    }
+    if (!breakdown || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackPlanCheckout(breakdown.total.price, planLabel);
+  }, [open, breakdown, planLabel]);
+
+  const handlePaymentSuccess = async (paymentResult: any) => {
     console.log('Payment successful:', paymentResult);
+
+    // Solo llega aquí con el pago aprobado por Mercado Pago. "Purchase" para
+    // el pixel de Toogo antes de cambiar de página (un cupón del 100 % no es venta).
+    const paymentId = String(paymentResult?.payment?.id || paymentResult?.id || paymentResult?.order_id || Date.now());
+    if (finalTotal > 0) await trackPlanPurchase(paymentId, finalTotal, planLabel);
 
     // Redirigir a la página de "Tienda en Construcción"
     const queryParams = new URLSearchParams({
