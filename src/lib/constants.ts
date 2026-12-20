@@ -11,6 +11,11 @@ export const SUPABASE_CONFIG = {
 export const GA4_MEASUREMENT_ID = 'G-XVVVECQHV9';
 export const GA4_PROPERTY_ID = '507500067';
 
+// Google (entrar con Google). El Client ID es público: Google lo muestra en
+// cada inicio de sesión. Se puede cambiar por entorno con VITE_GOOGLE_CLIENT_ID.
+export const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID || '290927585843-v62uo1kg1p040rojtt1j2p8ljbese0fk.apps.googleusercontent.com';
+
 // Facebook Pixel - Platform-wide tracking
 // El ID sale de VITE_FB_PIXEL_ID (vacío o sin definir = este valor). Para
 // apagar el píxel en un entorno sin tocar código: VITE_FB_PIXEL_ID=off.

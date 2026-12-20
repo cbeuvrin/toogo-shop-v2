@@ -10,7 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Mail, Eye, EyeOff } from "lucide-react";
 import { useTenantByDomain } from "@/hooks/useTenantByDomain";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
-import { signInWithGoogle, useGoogleAuthAvailable } from "@/lib/googleAuth";
+import { useGoogleAuthAvailable } from "@/lib/googleAuth";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import type { User } from "@supabase/supabase-js";
 
 // Función helper para traducir errores de autenticación
@@ -58,7 +59,6 @@ const Auth = () => {
   const { tenant, isLoading: tenantLoading } = useTenantByDomain();
   const { trackPageView, trackLead } = usePlatformFacebookPixel();
   const googleAvailable = useGoogleAuthAvailable();
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Lo que sigue a iniciar sesión (con contraseña o al volver de Google):
   // revisar permisos y mandar al panel.
@@ -198,17 +198,13 @@ const Auth = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleUser, tenantLoading]);
 
-  const handleGoogle = async () => {
-    setGoogleLoading(true);
+  // A dónde regresar si se usa la redirección (subdominios de tiendas).
+  const googleRedirectTo = (() => {
     const params = new URLSearchParams(window.location.search);
     params.delete('reason');
     params.set('oauth', 'google');
-    const err = await signInWithGoogle(`${window.location.origin}/auth?${params.toString()}`);
-    if (err) {
-      toast({ title: "Error", description: err, variant: "destructive" });
-      setGoogleLoading(false);
-    }
-  };
+    return `${window.location.origin}/auth?${params.toString()}`;
+  })();
 
   // If this is a password reset flow, render the password reset component
   if (searchParams.get('reset') === 'true' && searchParams.get('access_token')) {
@@ -369,15 +365,18 @@ const Auth = () => {
           <CardContent>
             {googleAvailable && (
               <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full rounded-[30px]"
-                  disabled={googleLoading || loading}
-                  onClick={handleGoogle}
-                >
-                  {googleLoading ? "Abriendo Google..." : "Continuar con Google"}
-                </Button>
+                <GoogleSignInButton
+                  redirectTo={googleRedirectTo}
+                  onSignedIn={(user) => {
+                    // Botón oficial: la sesión ya está aquí; mismas revisiones que con contraseña.
+                    oauthHandled.current = true;
+                    setLoading(true);
+                    finishLogin(user, true).catch(() => setLoading(false));
+                  }}
+                  onError={(message) => toast({ title: "Error", description: message, variant: "destructive" })}
+                  disabled={loading}
+                  fallbackClassName="w-full rounded-[30px]"
+                />
                 <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="h-px flex-1 bg-border" />o con tu correo<span className="h-px flex-1 bg-border" />
                 </div>

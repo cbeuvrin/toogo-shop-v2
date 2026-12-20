@@ -44,6 +44,18 @@ export function canUseGoogleHere(hostname = window.location.hostname): boolean {
   );
 }
 
+/**
+ * Hosts con el botón oficial de Google (Google Identity Services): la persona
+ * no sale de la página y Google muestra «toogo.store» en vez de la dirección
+ * de Supabase. Cada origen tiene que estar dado de alta en Google Cloud
+ * («Orígenes autorizados de JavaScript», sin comodines), por eso los
+ * subdominios de las tiendas siguen con la redirección.
+ */
+export function canUseGoogleButtonHere(hostname = window.location.hostname): boolean {
+  const host = hostname.toLowerCase();
+  return host === 'toogo.store' || host === 'www.toogo.store' || host === 'localhost' || host === '127.0.0.1';
+}
+
 /** true cuando hay que mostrar el botón de Google en esta página. */
 export function useGoogleAuthAvailable(): boolean {
   // Si ya se consultó (p. ej. el Estudio lo pide al abrir), el primer render ya

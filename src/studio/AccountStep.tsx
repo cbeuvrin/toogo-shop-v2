@@ -4,7 +4,8 @@ import { AlertTriangle, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/components/AuthProvider';
-import { signInWithGoogle, useGoogleAuthAvailable } from '@/lib/googleAuth';
+import { canUseGoogleHere, useGoogleAuthAvailable } from '@/lib/googleAuth';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { emailExists, savePhone, sendCode, signIn, verifyAndSignUp } from './studioAccount';
 import { PRIMARY_BTN } from './ChatUI';
 import type { CreateProgress, CreateStepId, StepStatus } from './studioCreate';
@@ -35,18 +36,6 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
   // Quien entró con Google no trae teléfono: se le pide antes de crear.
   const needsPhone = !!user && !user.user_metadata?.phone;
   const digits = phone.replace(/\D/g, '');
-
-  const continueWithGoogle = async () => {
-    setBusy(true);
-    setError(null);
-    onBeforeGoogle?.();
-    const err = await signInWithGoogle(`${window.location.origin}/crear`);
-    if (err) {
-      setError(err);
-      setBusy(false);
-    }
-    // Si salió bien, la página ya va camino a Google.
-  };
 
   // Con su propio estado: con `busy` la vista de sesión iniciada se ocultaría.
   const createWithPhone = async () => {
@@ -152,9 +141,16 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
     <div className="space-y-2.5">
       {googleAvailable && (
         <>
-          <Button variant="outline" className="h-11 w-full rounded-xl border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50" disabled={busy} onClick={continueWithGoogle}>
-            Continuar con Google
-          </Button>
+          {/* Con el botón oficial la sesión llega aquí mismo y esta vista cambia
+              sola a «La vas a crear con tu cuenta…» (pide el WhatsApp). */}
+          <GoogleSignInButton
+            redirectTo={`${window.location.origin}/crear`}
+            onBeforeRedirect={onBeforeGoogle}
+            onSignedIn={() => setError(null)}
+            onError={setError}
+            disabled={busy}
+            fallbackClassName="h-11 w-full rounded-xl border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50"
+          />
           <p className="text-center text-[11px] leading-snug text-gray-500">
             Al continuar con Google aceptas los <Link to="/terminos-condiciones" target="_blank" className="underline">Términos y Condiciones</Link> y el{' '}
             <Link to="/politica-privacidad" target="_blank" className="underline">Aviso de Privacidad</Link>.
@@ -164,7 +160,7 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
           </div>
         </>
       )}
-      <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tu correo" autoComplete="email" autoFocus={!googleAvailable} />
+      <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tu correo" autoComplete="email" autoFocus={!googleAvailable && !canUseGoogleHere()} />
       <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña (mínimo 6)" autoComplete="new-password" />
       <div className="flex items-center gap-2">
         <span className="rounded-md border bg-gray-50 px-3 py-2 text-sm text-gray-600">+52</span>
