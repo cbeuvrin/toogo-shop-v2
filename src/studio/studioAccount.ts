@@ -69,3 +69,20 @@ export async function subdomainAvailable(subdomain: string): Promise<boolean | n
   if (error) return null;
   return !!data?.available;
 }
+
+/**
+ * Guarda el WhatsApp en la cuenta (quien entró con Google no lo trae). Deja
+ * también los mismos datos que pone el registro con correo, si faltan.
+ */
+export async function savePhone(phone: string): Promise<string | null> {
+  const { data: who } = await supabase.auth.getUser();
+  const meta = who.user?.user_metadata ?? {};
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      phone,
+      ...(meta.username ? {} : { username: who.user?.email ?? '' }),
+      ...(meta.country ? {} : { country: 'México', state: '' }),
+    },
+  });
+  return error ? 'No pude guardar tu WhatsApp. Intenta de nuevo.' : null;
+}

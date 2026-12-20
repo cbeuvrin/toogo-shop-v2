@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import PasswordReset from "@/components/PasswordReset";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Mail, Eye, EyeOff } from "lucide-react";
 import { useTenantByDomain } from "@/hooks/useTenantByDomain";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
+import { signInWithGoogle, useGoogleAuthAvailable } from "@/lib/googleAuth";
+import type { User } from "@supabase/supabase-js";
 
 // Función helper para traducir errores de autenticación
 const getAuthErrorMessage = (error: any): string => {
@@ -53,8 +55,101 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { tenant } = useTenantByDomain();
+  const { tenant, isLoading: tenantLoading } = useTenantByDomain();
   const { trackPageView, trackLead } = usePlatformFacebookPixel();
+  const googleAvailable = useGoogleAuthAvailable();
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Lo que sigue a iniciar sesión (con contraseña o al volver de Google):
+  // revisar permisos y mandar al panel.
+  const finishLogin = async (user: User, viaGoogle = false) => {
+    // Verificar permisos del usuario
+    const { data: roleData, error: roleError } = await supabase
+      .from('user_roles')
+      .select('role, tenant_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .maybeSingle();
+
+    if (roleError) {
+      console.error('Error checking user role:', roleError);
+      await supabase.auth.signOut();
+      setEmail("");
+      setPassword("");
+      toast({
+        title: "Error",
+        description: "Error al verificar permisos de usuario",
+        variant: "destructive",
+      });
+      setLoading(false);
+      return;
+    }
+
+    if (!roleData) {
+      // Entró con Google y aún no tiene tienda (en Toogo, no en una tienda):
+      // se crea en el Estudio.
+      if (viaGoogle && !tenant) {
+        toast({ title: "Aún no tienes tienda", description: "Créala gratis en unos minutos." });
+        navigate("/crear");
+        setLoading(false);
+        return;
+      }
+      // Usuario sin rol asignado
+      await supabase.auth.signOut();
+      setEmail("");
+      setPassword("");
+      toast({
+        title: "Error",
+        description: "No tienes permisos para acceder al sistema",
+        variant: "destructive",
+      });
+      setLoading(false);
+      return;
+    }
+
+    const userRole = roleData;
+
+    // Si hay tenant específico, verificar permisos para ese tenant
+    if (tenant && roleData.role !== 'superadmin' && roleData.tenant_id !== tenant.id) {
+      await supabase.auth.signOut();
+      setEmail("");
+      setPassword("");
+      toast({
+        title: "Error",
+        description: "No tienes permisos para esta tienda",
+        variant: "destructive",
+      });
+      setLoading(false);
+      return;
+    }
+
+    toast({
+      title: "Éxito",
+      description: "Has iniciado sesión correctamente",
+    });
+
+    // Smart routing: prioritize return URL, then check PWA source
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnTo = urlParams.get('return');
+    const fromPWA = urlParams.get('source') === 'pwa' || sessionStorage.getItem('fromPWA') === '1';
+    const isSuperAdmin = userRole?.role === 'superadmin';
+
+    // Clear PWA flag
+    sessionStorage.removeItem('fromPWA');
+
+    // Navigate based on priority: return URL > PWA source > default
+    if (returnTo && isSuperAdmin) {
+      navigate(returnTo);
+    } else if (isSuperAdmin) {
+      // Superadmin ALWAYS goes to /admin by default unless a specific return URL is present
+      navigate("/admin");
+    } else if (fromPWA && isSuperAdmin) {
+      // Redundant check but kept for logic consistency if PWA flag needs specific handling later
+      navigate("/admin");
+    } else {
+      navigate("/dashboard");
+    }
+  };
 
   useEffect(() => {
     trackPageView('/auth', 'TOOGO - Login');
@@ -83,6 +178,38 @@ const Auth = () => {
     }
   }, [searchParams, toast, navigate]);
 
+  // De regreso de Google (?oauth=google): la sesión llega en la URL y el
+  // cliente de Supabase la toma solo. Luego se revisan permisos igual que con
+  // contraseña, ya que se sabe en qué tienda estamos (en un subdominio).
+  const [googleUser, setGoogleUser] = useState<User | null>(null);
+  const oauthHandled = useRef(false);
+  useEffect(() => {
+    if (searchParams.get('oauth') !== 'google') return;
+    supabase.auth.getSession().then(({ data }) => data.session && setGoogleUser(data.session.user));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => session && setGoogleUser(session.user));
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!googleUser || tenantLoading || oauthHandled.current) return;
+    oauthHandled.current = true;
+    setLoading(true);
+    finishLogin(googleUser, true).catch(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [googleUser, tenantLoading]);
+
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    const params = new URLSearchParams(window.location.search);
+    params.delete('reason');
+    params.set('oauth', 'google');
+    const err = await signInWithGoogle(`${window.location.origin}/auth?${params.toString()}`);
+    if (err) {
+      toast({ title: "Error", description: err, variant: "destructive" });
+      setGoogleLoading(false);
+    }
+  };
+
   // If this is a password reset flow, render the password reset component
   if (searchParams.get('reset') === 'true' && searchParams.get('access_token')) {
     return <PasswordReset />;
@@ -108,88 +235,7 @@ const Auth = () => {
         return;
       }
 
-      // Verificar permisos del usuario
-      let userRole = null;
-      if (data.user) {
-        const { data: roleData, error: roleError } = await supabase
-          .from('user_roles')
-          .select('role, tenant_id')
-          .eq('user_id', data.user.id)
-          .limit(1)
-          .maybeSingle();
-
-        if (roleError) {
-          console.error('Error checking user role:', roleError);
-          await supabase.auth.signOut();
-          setEmail("");
-          setPassword("");
-          toast({
-            title: "Error",
-            description: "Error al verificar permisos de usuario",
-            variant: "destructive",
-          });
-          setLoading(false);
-          return;
-        }
-
-        if (!roleData) {
-          // Usuario sin rol asignado
-          await supabase.auth.signOut();
-          setEmail("");
-          setPassword("");
-          toast({
-            title: "Error",
-            description: "No tienes permisos para acceder al sistema",
-            variant: "destructive",
-          });
-          setLoading(false);
-          return;
-        }
-
-        userRole = roleData;
-
-        // Si hay tenant específico, verificar permisos para ese tenant
-        if (tenant && roleData.role !== 'superadmin' && roleData.tenant_id !== tenant.id) {
-          await supabase.auth.signOut();
-          setEmail("");
-          setPassword("");
-          toast({
-            title: "Error",
-            description: "No tienes permisos para esta tienda",
-            variant: "destructive",
-          });
-          setLoading(false);
-          return;
-        }
-      }
-
-      toast({
-        title: "Éxito",
-        description: "Has iniciado sesión correctamente",
-      });
-
-      // Smart routing: prioritize return URL, then check PWA source
-      const urlParams = new URLSearchParams(window.location.search);
-      const returnTo = urlParams.get('return');
-      const fromPWA = urlParams.get('source') === 'pwa' || sessionStorage.getItem('fromPWA') === '1';
-      const isSuperAdmin = userRole?.role === 'superadmin';
-
-      // Clear PWA flag
-      sessionStorage.removeItem('fromPWA');
-
-      // Navigate based on priority: return URL > PWA source > default
-      // Navigate based on priority: return URL > PWA source > default
-      if (returnTo && isSuperAdmin) {
-        navigate(returnTo);
-      } else if (isSuperAdmin) {
-        // Superadmin ALWAYS goes to /admin by default unless a specific return URL is present
-        navigate("/admin");
-      } else if (fromPWA && isSuperAdmin) {
-        // Redundant check but kept for logic consistency if PWA flag needs specific handling later
-        navigate("/admin");
-      } else {
-        navigate("/dashboard");
-      }
+      if (data.user) await finishLogin(data.user);
     } catch (error) {
       toast({
         title: "Error",
@@ -321,6 +367,22 @@ const Auth = () => {
             <div className="border-t border-border/70"></div>
           </div>
           <CardContent>
+            {googleAvailable && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full rounded-[30px]"
+                  disabled={googleLoading || loading}
+                  onClick={handleGoogle}
+                >
+                  {googleLoading ? "Abriendo Google..." : "Continuar con Google"}
+                </Button>
+                <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" />o con tu correo<span className="h-px flex-1 bg-border" />
+                </div>
+              </>
+            )}
             <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Correo electrónico</Label>

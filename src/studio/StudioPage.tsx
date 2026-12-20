@@ -13,6 +13,7 @@ import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
 import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
+import { canUseGoogleHere, isGoogleAuthEnabled } from '@/lib/googleAuth';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
 import { StudioStart } from './StudioStart';
 import { askStudioToogi, isQuestion, MAX_QUESTIONS_PER_SESSION, type ToogiAnswer } from './studioToogi';
@@ -61,6 +62,10 @@ const EMPTY_BRIEF: StudioBrief = {
 };
 
 const STORAGE_KEY = 'toogo-studio:v1';
+// El logo subido, aparte: en localStorage puede no caber junto con la plática y
+// se perdería en la ida y vuelta a Google. sessionStorage sobrevive a esa
+// navegación en la misma pestaña.
+const LOGO_STASH_KEY = 'toogo-studio:logo';
 
 interface Saved {
   step: Step;
@@ -78,6 +83,10 @@ function loadSaved(): Saved | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Saved;
+    if (s.brief?.logoChoice === 'subido' && !s.brief.logoDataUrl) {
+      const stashed = sessionStorage.getItem(LOGO_STASH_KEY);
+      if (stashed) s.brief = { ...s.brief, logoDataUrl: stashed };
+    }
     // Si se quedó a medio crear, se regresa al paso de cuenta (la creación no se reanuda sola).
     if (s.step === 'creando' || s.step === 'listo') s.step = 'cuenta';
     // El color ya no se pregunta en la entrevista (se elige en el paso de diseño):
@@ -190,6 +199,11 @@ const StudioPage = () => {
   const { trackCompleteRegistration } = usePlatformFacebookPixel();
 
   useEffect(() => () => typingTimers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  // Saber desde ya si se muestra «Continuar con Google» en el paso de cuenta.
+  useEffect(() => {
+    if (canUseGoogleHere()) isGoogleAuthEnabled();
+  }, []);
 
   // Guardar el avance para que un recargar no borre la plática.
   useEffect(() => {
@@ -453,6 +467,13 @@ const StudioPage = () => {
     goTo('cuenta');
   };
 
+  const stashLogo = () => {
+    if (!brief.logoDataUrl) return;
+    try {
+      sessionStorage.setItem(LOGO_STASH_KEY, brief.logoDataUrl);
+    } catch { /* sin espacio: el logo se vuelve a subir desde el panel */ }
+  };
+
   const create = async () => {
     if (!current) return;
     setCreateError(null);
@@ -468,6 +489,7 @@ const StudioPage = () => {
       say('toogi', QUESTIONS.listo(brief));
       const url = await dashboardHandshakeUrl(res.host, res.ownProducts);
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(LOGO_STASH_KEY);
       try {
         const { data } = await supabase.rpc('get_active_plan_promo');
         if ((data as any)?.active) {
@@ -662,6 +684,7 @@ const StudioPage = () => {
 
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(LOGO_STASH_KEY);
     typingTimers.current.forEach((t) => window.clearTimeout(t));
     typingTimers.current = [];
     typingUntil.current = 0;
@@ -772,7 +795,7 @@ const StudioPage = () => {
         return (
           <>
             {createError && <p className="mb-2 text-xs text-red-600">{createError}</p>}
-            <AccountWidget onReady={create} />
+            <AccountWidget onReady={create} onBeforeGoogle={stashLogo} />
           </>
         );
       case 'creando':
