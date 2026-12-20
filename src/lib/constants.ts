@@ -28,12 +28,14 @@ export const PLATFORM_PIXEL_HOSTS: readonly string[] = ['toogo.store', 'www.toog
 // Entornos que no son producción (blocklist). La usa el píxel del panel
 // (platformPixel.ts), que no puede ir con allowlist porque el panel vive en
 // el subdominio o dominio propio de cada tienda.
-const NON_PRODUCTION_HOSTS: readonly string[] = ['localhost', '127.0.0.1', 'pruebatoogo.info'];
+const NON_PRODUCTION_HOSTS: readonly string[] = ['localhost', '127.0.0.1'];
 const NON_PRODUCTION_HOST_SUFFIXES: readonly string[] = [
   '.vercel.app',
   '.lovable.dev',
   '.lovableproject.com',
   '.lovable.app',
+  // Dominio de pruebas propio: también cubre pruebatoogo.info a secas.
+  '.pruebatoogo.info',
   '.local',
 ];
 
