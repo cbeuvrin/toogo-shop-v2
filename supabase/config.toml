@@ -153,6 +153,11 @@ verify_jwt = false
 [functions.template-designer]
 verify_jwt = true
 
+[functions.send-welcome-email]
+verify_jwt = true
+# Correo de bienvenida al crear una tienda en el Estudio. Solo el dueño y solo
+# tiendas de menos de 6 horas; Resend no repite (llave = id de la tienda).
+
 [functions.studio-toogi]
 verify_jwt = true
 # Toogi contesta dudas en el Estudio (/crear). Lo usan visitantes sin cuenta con la llave anon;

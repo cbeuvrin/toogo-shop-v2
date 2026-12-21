@@ -557,12 +557,12 @@ serve(async (req) => {
                     to: [email],
                     subject,
                     html: `<!DOCTYPE html><html><body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
-                      <h2 style="color: #9333ea;">${subject}</h2>
+                      <h2 style="color: #2671DE;">${subject}</h2>
                       <p>Hola,</p>
                       <p>${reason}</p>
                       <p style="margin-top: 24px;">
                         <a href="https://www.toogo.store/dashboard?tab=mi-perfil"
-                           style="background: #9333ea; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                           style="background: #2671DE; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600;">
                           Actualizar método de pago
                         </a>
                       </p>

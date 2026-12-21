@@ -483,6 +483,11 @@ const StudioPage = () => {
       const res = await createStoreFromStudio(brief, current, dashboard, (p) =>
         setProgress((prev) => ({ ...prev, [p.step]: p })),
       );
+      // Correo de bienvenida: no se espera ni detiene nada si falla. La petición
+      // sale ya, antes de que la página se vaya al panel.
+      supabase.functions
+        .invoke('send-welcome-email', { body: { tenantId: res.tenantId } })
+        .catch(() => { /* sin correo: la tienda ya está creada */ });
       const { data: who } = await supabase.auth.getUser();
       trackCompleteRegistration(who.user?.email ?? '', brief.subdomain);
       setStep('listo');

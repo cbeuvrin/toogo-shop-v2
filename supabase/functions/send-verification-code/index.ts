@@ -112,7 +112,7 @@ const handler = async (req: Request): Promise<Response> => {
               <td style="padding: 40px 20px;">
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                   
-                  <!-- Header - Logo Toogo (sin fondo morado) -->
+                  <!-- Header - Logo Toogo (sin fondo de color) -->
                   <tr>
                     <td style="padding: 40px 40px 30px; text-align: center; background-color: #ffffff; border-bottom: 2px solid #f1f5f9; border-radius: 12px 12px 0 0;">
                       <img src="cid:toogo-logo" alt="Toogo Store" style="height: 50px; width: auto; margin: 0;">
@@ -175,10 +175,10 @@ const handler = async (req: Request): Promise<Response> => {
                   <tr>
                     <td style="padding: 20px 40px 40px; text-align: center; border-top: 1px solid #e2e8f0;">
                       <p style="margin: 0 0 12px; color: #a0aec0; font-size: 12px;">
-                        © 2024 Toogo Store - Creando tiendas increíbles para emprendedores
+                        © ${new Date().getFullYear()} Toogo Store - Creando tiendas increíbles para emprendedores
                       </p>
                       <p style="margin: 0; color: #a0aec0; font-size: 11px;">
-                        <a href="https://toogo.store" style="color: #9333ea; text-decoration: none;">Visitar Toogo Store</a>
+                        <a href="https://toogo.store" style="color: #2671DE; text-decoration: none;">Visitar Toogo Store</a>
                       </p>
                     </td>
                   </tr>

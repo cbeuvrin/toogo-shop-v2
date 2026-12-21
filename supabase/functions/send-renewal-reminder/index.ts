@@ -63,35 +63,35 @@ function buildEmailContent(type: ReminderType, domain: string, daysLeft: number,
       subject: `Tu dominio ${domain} vence en 30 días`,
       heading: "🔔 Tu dominio vence pronto",
       intro: "Falta un mes para que tu dominio expire. Te recomendamos renovarlo cuanto antes para asegurar la continuidad de tu tienda.",
-      accentColor: "#9333ea",
+      accentColor: "#2671DE",
       ctaLabel: "Renovar ahora",
     },
     "7d": {
       subject: `Renueva ${domain} antes del vencimiento`,
       heading: "🔔 Solo quedan 7 días",
       intro: "Tu dominio vence en una semana. Renuévalo hoy para evitar interrupciones en tu tienda.",
-      accentColor: "#9333ea",
+      accentColor: "#2671DE",
       ctaLabel: "Renovar ahora",
     },
     "1d": {
       subject: `Último día para renovar ${domain}`,
       heading: "🔔 Tu dominio vence mañana",
       intro: "Si no renuevas hoy, tu tienda podría dejar de estar accesible. Renueva en menos de 1 minuto.",
-      accentColor: "#9333ea",
+      accentColor: "#2671DE",
       ctaLabel: "Renovar ahora",
     },
     expired_grace: {
       subject: `${domain} venció — Aún puedes recuperarlo`,
       heading: "🔔 Tu dominio venció",
       intro: "Tu dominio expiró pero todavía tienes 29 días de gracia para recuperarlo antes que se libere al público.",
-      accentColor: "#9333ea",
+      accentColor: "#2671DE",
       ctaLabel: "Recuperar dominio",
     },
     expired_final: {
       subject: `Última oportunidad para recuperar ${domain}`,
       heading: "🔔 Última oportunidad",
       intro: "Tu período de gracia termina en 1 día. Si no actúas ahora, tu dominio quedará disponible para cualquier persona.",
-      accentColor: "#9333ea",
+      accentColor: "#2671DE",
       ctaLabel: "Recuperar ahora",
     },
   };
@@ -196,9 +196,9 @@ function buildEmailContent(type: ReminderType, domain: string, daysLeft: number,
                 © ${new Date().getFullYear()} Toogo Store · Creando tiendas increíbles para emprendedores
               </p>
               <p style="margin: 0; color: #a0aec0; font-size: 11px;">
-                <a href="https://www.toogo.store" style="color: #9333ea; text-decoration: none;">Visitar Toogo Store</a>
+                <a href="https://www.toogo.store" style="color: #2671DE; text-decoration: none;">Visitar Toogo Store</a>
                 &nbsp;·&nbsp;
-                <a href="mailto:soporte@toogo.store" style="color: #9333ea; text-decoration: none;">Soporte</a>
+                <a href="mailto:soporte@toogo.store" style="color: #2671DE; text-decoration: none;">Soporte</a>
               </p>
             </td>
           </tr>

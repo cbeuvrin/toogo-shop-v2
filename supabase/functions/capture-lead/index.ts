@@ -56,7 +56,7 @@ serve(async (req) => {
             subject: `Nuevo lead en toogo.store: ${cleanEmail}`,
             html: `
               <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto">
-                <h2 style="color:#7C3AED;margin:0 0 4px">Nuevo lead 🎉</h2>
+                <h2 style="color:#2671DE;margin:0 0 4px">Nuevo lead 🎉</h2>
                 <p style="color:#52525b;margin:0 0 20px">Alguien dejó su correo en la landing.</p>
                 <table style="width:100%;border-collapse:collapse">
                   <tr><td style="padding:8px 0;color:#52525b">Correo</td><td style="padding:8px 0;font-weight:700"><a href="mailto:${cleanEmail}">${cleanEmail}</a></td></tr>

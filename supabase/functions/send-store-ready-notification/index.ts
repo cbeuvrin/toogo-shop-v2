@@ -123,32 +123,32 @@ const handler = async (req: Request): Promise<Response> => {
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
           <!-- Logo Header -->
           <div style="text-align: center; margin-bottom: 30px;">
-            <img src="https://herqxhfmsstbteahhxpr.supabase.co/storage/v1/object/public/logos/toogo-logo.png" alt="Toogo Logo" style="height: 60px;">
+            <img src="https://www.toogo.store/assets/toogo-logo-email.png" alt="Toogo" style="height: 50px; width: auto;">
           </div>
 
           <!-- Main Content -->
-          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 30px; border-radius: 10px; text-align: center; margin-bottom: 30px;">
+          <div style="background: linear-gradient(135deg, #2671DE 0%, #1B4FA0 100%); color: white; padding: 40px 30px; border-radius: 10px; text-align: center; margin-bottom: 30px;">
             <h1 style="margin: 0 0 10px 0; font-size: 32px;">🎉 ¡Tu tienda está lista!</h1>
             <p style="margin: 0; font-size: 18px; opacity: 0.95;">Tu dominio ${domain} ya está completamente configurado</p>
           </div>
 
           <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
-            <h2 style="color: #667eea; margin-top: 0;">Hola ${firstName},</h2>
+            <h2 style="color: #2671DE; margin-top: 0;">Hola ${firstName},</h2>
             <p style="margin-bottom: 20px;">Tu dominio <strong>${domain}</strong> ya está completamente configurado y listo para usar.</p>
 
-            <div style="background: white; border-left: 4px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 5px;">
-              <h3 style="margin-top: 0; color: #667eea;">🔐 Credenciales de Acceso</h3>
+            <div style="background: white; border-left: 4px solid #2671DE; padding: 20px; margin: 20px 0; border-radius: 5px;">
+              <h3 style="margin-top: 0; color: #2671DE;">🔐 Credenciales de Acceso</h3>
               <p style="margin: 5px 0;"><strong>Usuario:</strong> ${email}</p>
               <p style="margin: 5px 0;"><strong>Contraseña:</strong> La que elegiste al registrarte</p>
             </div>
 
             <div style="text-align: center; margin: 30px 0;">
-              <a href="${dashboardUrl}" style="display: inline-block; background: #667eea; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">🚀 Acceder a mi Dashboard</a>
+              <a href="${dashboardUrl}" style="display: inline-block; background: #2671DE; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">🚀 Acceder a mi Dashboard</a>
             </div>
           </div>
 
           <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
-            <h3 style="color: #667eea; margin-top: 0;">📋 Próximos pasos recomendados:</h3>
+            <h3 style="color: #2671DE; margin-top: 0;">📋 Próximos pasos recomendados:</h3>
             <ul style="padding-left: 20px;">
               <li style="margin-bottom: 10px;">✓ Agrega tus productos</li>
               <li style="margin-bottom: 10px;">✓ Personaliza tu logo y colores</li>
@@ -167,7 +167,7 @@ const handler = async (req: Request): Promise<Response> => {
 
           <div style="text-align: center; padding: 20px; border-top: 1px solid #e0e0e0; margin-top: 30px;">
             <p style="margin: 10px 0; color: #666;">💬 ¿Necesitas ayuda?</p>
-            <p style="margin: 10px 0;"><a href="mailto:soporte@toogo.store" style="color: #667eea; text-decoration: none;">soporte@toogo.store</a></p>
+            <p style="margin: 10px 0;"><a href="mailto:soporte@toogo.store" style="color: #2671DE; text-decoration: none;">soporte@toogo.store</a></p>
             <p style="margin: 20px 0 10px 0; font-size: 18px;">¡Mucho éxito con tu nueva tienda! 🚀</p>
             <p style="margin: 0; color: #999; font-size: 14px;">El equipo de Toogo</p>
           </div>
