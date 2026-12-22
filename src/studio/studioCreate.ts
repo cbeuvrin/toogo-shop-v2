@@ -5,6 +5,7 @@ import { luminance, styleById } from './designEngine';
 import { dataUrlToBlob, logoSizes, logoSpecFor, makeLogo, type LogoSpec, type MadeLogo } from './logoMaker';
 import type { StudioDesignMeta } from './designMeta';
 import { saveDashboardDesign } from './dashboardDesign';
+import { ONE_STORE_MSG } from './studioAccount';
 import type { DashboardDesign, DesignProposal, StudioBrief, StudioProduct } from './types';
 
 // Crea la tienda con lo que se decidió en el Estudio. Reusa las piezas que ya
@@ -151,6 +152,10 @@ export async function createStoreFromStudio(
     const msg = bootErr ? await fnError(bootErr) : boot?.error;
     if (String(msg).includes('Domain already exists') || String(msg).includes('DOMAIN_EXISTS')) {
       throw new Error(`La dirección ${host} ya está ocupada. Elige otro nombre.`);
+    }
+    if (String(msg).includes('admin role')) {
+      // La cuenta ya es dueña de otra tienda (AccountWidget lo avisa antes).
+      throw new Error(`Esta cuenta ya tiene una tienda. ${ONE_STORE_MSG}`);
     }
     throw new Error(msg || 'No pude crear la tienda.');
   }

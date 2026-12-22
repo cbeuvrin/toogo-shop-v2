@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,9 +6,9 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/components/AuthProvider';
 import { canUseGoogleHere, useGoogleAuthAvailable } from '@/lib/googleAuth';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
-import { emailExists, savePhone, sendCode, signIn, verifyAndSignUp } from './studioAccount';
+import { emailStatus, ONE_STORE_MSG, ownStore, savePhone, sendCode, signIn, verifyAndSignUp, type EmailStatus } from './studioAccount';
 import { PRIMARY_BTN } from './ChatUI';
-import type { CreateProgress, CreateStepId, StepStatus } from './studioCreate';
+import { dashboardHandshakeUrl, type CreateProgress, type CreateStepId, type StepStatus } from './studioCreate';
 
 // Último paso del Estudio: cuenta (nueva o existente) y luego la creación.
 
@@ -30,6 +30,30 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
   const [busy, setBusy] = useState(false);
   const [savingPhone, setSavingPhone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Lo que se sabe del correo escrito (se revisa al terminar de escribirlo).
+  const [checked, setChecked] = useState<(EmailStatus & { email: string }) | null>(null);
+  // Con sesión iniciada: si esa cuenta ya es dueña de una tienda.
+  const [store, setStore] = useState<{ userId: string; has: boolean; host: string | null } | null>(null);
+
+  const typed = email.trim().toLowerCase();
+  const emailOk = /\S+@\S+\.\S+/.test(typed);
+  const known = checked && checked.email === typed ? checked : null;
+
+  useEffect(() => {
+    if (!emailOk) return;
+    let off = false;
+    const t = setTimeout(() => {
+      emailStatus(typed).then((st) => { if (!off) setChecked({ ...st, email: typed }); });
+    }, 500);
+    return () => { off = true; clearTimeout(t); };
+  }, [typed, emailOk]);
+
+  useEffect(() => {
+    if (!user) return;
+    let off = false;
+    ownStore(user.id).then((r) => { if (!off) setStore({ userId: user.id, has: !!r, host: r?.host ?? null }); });
+    return () => { off = true; };
+  }, [user?.id]);
 
   // Mientras se verifica el código, la sesión ya queda iniciada un instante antes
   // de que arranque la creación: no mostrar el botón "Crear mi tienda" en ese parpadeo.
@@ -46,6 +70,29 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
     if (err) setError(err);
     else onReady();
   };
+
+  const storeChecked = !!user && store?.userId === user.id;
+
+  if (user && !busy && storeChecked && store?.has) {
+    const goPanel = async () => {
+      if (store.host) window.location.href = await dashboardHandshakeUrl(store.host);
+    };
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-gray-600">
+          Tu cuenta <b>{user.email}</b> ya tiene una tienda{store.host ? <> (<b>{store.host}</b>)</> : null}. {ONE_STORE_MSG}
+        </p>
+        <Button className={PRIMARY_BTN} onClick={() => signOut()}>
+          Usar otro correo
+        </Button>
+        {store.host && (
+          <button className="w-full text-center text-xs text-gray-500 underline" onClick={goPanel}>
+            Ir a mi panel
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (user && !busy) {
     return (
@@ -67,7 +114,7 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
         {error && <p className="text-xs text-red-600">{error}</p>}
         <Button
           className={PRIMARY_BTN}
-          disabled={(needsPhone && digits.length !== 10) || savingPhone}
+          disabled={!storeChecked || (needsPhone && digits.length !== 10) || savingPhone}
           onClick={needsPhone ? createWithPhone : onReady}
         >
           {savingPhone ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Crear mi tienda'}
@@ -79,14 +126,20 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
     );
   }
 
-  const formOk = /\S+@\S+\.\S+/.test(email) && password.length >= 6 && digits.length === 10 && terms;
+  const formOk = emailOk && !known?.hasStore && password.length >= 6 && digits.length === 10 && terms;
 
   const submitForm = async () => {
     setBusy(true);
     setError(null);
     try {
-      if (await emailExists(email.trim())) {
-        // Ya es cliente: entra con su contraseña y sigue (puede tener varias tiendas).
+      const st = await emailStatus(typed);
+      setChecked({ ...st, email: typed });
+      if (st.hasStore) {
+        setError(`Ese correo ya tiene una tienda. ${ONE_STORE_MSG}`);
+        return;
+      }
+      if (st.exists) {
+        // Ya tiene cuenta pero aún sin tienda: entra con su contraseña y sigue.
         const err = await signIn(email.trim(), password);
         if (err) {
           setError(
@@ -160,8 +213,17 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
           </div>
         </>
       )}
-      <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tu correo" autoComplete="email" autoFocus={!googleAvailable && !canUseGoogleHere()} />
-      <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña (mínimo 6)" autoComplete="new-password" />
+      <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} placeholder="Tu correo" autoComplete="email" autoFocus={!googleAvailable && !canUseGoogleHere()} />
+      {known?.hasStore && (
+        <p className="text-xs text-red-600">
+          Ese correo ya está registrado y ya tiene una tienda. {ONE_STORE_MSG}{' '}
+          <Link to="/auth" target="_blank" className="underline">Entrar a mi panel</Link>
+        </p>
+      )}
+      {known?.exists && !known.hasStore && (
+        <p className="text-xs text-gray-600">Ese correo ya está registrado. Escribe tu contraseña y crea la tienda con esa cuenta.</p>
+      )}
+      <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={known?.exists ? 'Tu contraseña' : 'Contraseña (mínimo 6)'} autoComplete={known?.exists ? 'current-password' : 'new-password'} />
       <div className="flex items-center gap-2">
         <span className="rounded-md border bg-gray-50 px-3 py-2 text-sm text-gray-600">+52</span>
         <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="Tu WhatsApp (10 dígitos)" />
@@ -176,7 +238,7 @@ export const AccountWidget = ({ onReady, onBeforeGoogle }: AccountWidgetProps) =
           <Link to="/politica-privacidad" target="_blank" className="underline">Aviso de Privacidad</Link>.
         </span>
       </label>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && !known?.hasStore && <p className="text-xs text-red-600">{error}</p>}
       <Button className={PRIMARY_BTN} disabled={!formOk || busy} onClick={submitForm}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Continuar'}
       </Button>

@@ -11,10 +11,30 @@ async function fnError(e: any): Promise<string> {
   return e?.message || 'Algo salió mal. Intenta de nuevo.';
 }
 
-export async function emailExists(email: string): Promise<boolean> {
+// Cada cuenta puede ser dueña de una sola tienda (la base no deja un segundo
+// rol de dueño): se avisa en cuanto escriben el correo, no al final.
+export const ONE_STORE_MSG = 'Cada cuenta puede tener una sola tienda: usa otro correo para crear esta.';
+
+export interface EmailStatus { exists: boolean; hasStore: boolean }
+
+export async function emailStatus(email: string): Promise<EmailStatus> {
   const { data, error } = await supabase.functions.invoke('check-email-exists', { body: { email } });
-  if (error) return false; // igual que el onboarding: ante error, se asume disponible
-  return !!data?.exists;
+  if (error) return { exists: false, hasStore: false }; // igual que el onboarding: ante error, se asume disponible
+  return { exists: !!data?.exists, hasStore: !!data?.has_store };
+}
+
+/** La tienda de la que ya es dueña esta cuenta (host o null), o null si no tiene. */
+export async function ownStore(userId: string): Promise<{ host: string | null } | null> {
+  const { data } = await supabase
+    .from('user_roles')
+    .select('tenant_id')
+    .eq('user_id', userId)
+    .eq('role', 'tenant_admin')
+    .limit(1);
+  const tenantId = (data as { tenant_id: string | null }[] | null)?.[0]?.tenant_id;
+  if (!tenantId) return null;
+  const { data: t } = await supabase.from('tenants').select('primary_host').eq('id', tenantId).maybeSingle();
+  return { host: (t as { primary_host?: string } | null)?.primary_host ?? null };
 }
 
 export async function signIn(email: string, password: string): Promise<string | null> {
