@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
 import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { luminance, styleById } from './designEngine';
+import type { StudioDesignMeta } from './designMeta';
 import { saveDashboardDesign } from './dashboardDesign';
 import type { DashboardDesign, DesignProposal, StudioBrief, StudioProduct } from './types';
 
@@ -52,14 +53,12 @@ async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | n
   }
 }
 
+// Solo el negocio y el nombre. Antes se le agregaba el estilo con su descripción
+// («natural: artesanal, orgánico, hecho a mano») y eso volvía orgánico todo lo que
+// generaba la IA (logos con hojas, «hecho con amor»). El estilo y los colores van
+// aparte (stylePreference, brandColors) y la IA los trata como pista.
 function describeForAI(brief: StudioBrief): string {
-  const style = styleById(brief.style);
-  const pagos =
-    brief.payments === 'whatsapp' ? 'Recibe pedidos por WhatsApp.'
-    : brief.payments === 'mercadopago' ? 'Cobra con tarjeta a través de Mercado Pago.'
-    : 'Cobra con tarjeta (Mercado Pago) y también recibe pedidos por WhatsApp.';
-  const color = brief.palette ? ` Color principal de la marca: ${brief.palette.primary}.` : '';
-  return `${brief.idea.trim()}. El nombre de la tienda es "${brief.storeName}" (úsalo tal cual). Estilo visual: ${style.label.toLowerCase()} (${style.hint.toLowerCase()}).${color} ${pagos}`;
+  return `${brief.idea.trim()}. El nombre de la tienda es "${brief.storeName}" (úsalo tal cual).`;
 }
 
 // Plantillas que muestran un aviso de «sube tu foto» si les faltan imágenes:
@@ -101,6 +100,7 @@ export async function createStoreFromStudio(
   proposal: DesignProposal,
   dashboard: DashboardDesign,
   onProgress: (p: CreateProgress) => void,
+  designMeta?: StudioDesignMeta,
 ): Promise<CreateResult> {
   const host = `${brief.subdomain}.toogo.store`;
   const own = brief.productsChoice === 'lista' && brief.products?.length ? brief.products : null;
@@ -141,6 +141,9 @@ export async function createStoreFromStudio(
         uploadedLogoUrl: logoUrl ?? undefined,
         storyPhotos: STORY_PHOTOS[proposal.templateId] ?? 0,
         products: own ?? undefined,
+        brandColors: { primary: proposal.colors.primary, secondary: proposal.colors.secondary, background: proposal.colors.background },
+        stylePreference: brief.style ? styleById(brief.style).label : undefined,
+        studioMeta: designMeta,
       },
     });
     if (error) throw new Error(await fnError(error));

@@ -1,38 +1,15 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-import { bannerPrompt, generateAndUploadImage, generateWithRetry, logoPrompt, saveLogoAndBanner } from '../_shared/generateStoreImage.ts';
+import { generateAndUploadImage, generateWithRetry, saveLogoAndBanner } from '../_shared/generateStoreImage.ts';
+import {
+  creativeBannerPrompt, creativeLogoPrompt, creativeStoryPrompt, logoAspect, sanitizeBrandColors, sanitizeCreative, type BrandColors,
+} from '../_shared/creativeDirection.ts';
+import { buildPrompt, callGemini, type AISetupResponse } from '../_shared/quickSetupPrompt.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// Templates disponibles con sus tags para que Gemini elija una
-const AVAILABLE_TEMPLATES = [
-  { id: 'default', name: 'Atlántico', tags: ['versátil', 'clásico', 'cualquier tipo de tienda'] },
-  { id: 'simple_live', name: 'Pacífico', tags: ['deporte', 'dinámico', 'moderno', 'streetwear'] },
-  { id: 'minimal', name: 'Mediterráneo', tags: ['lujo', 'moda alta gama', 'sofisticado', 'minimalista'] },
-  { id: 'fashion', name: 'Adriático', tags: ['moda', 'editorial', 'identidad visual fuerte'] },
-  { id: 'fashion_hero', name: 'Índico', tags: ['moda', 'split layout', 'minimalista', 'foto grande'] },
-  { id: 'trendy_fashion', name: 'Caribe', tags: ['moda premium', 'elegante', 'orgánico'] },
-  { id: 'nature', name: 'Nature & Earth', tags: ['ecológico', 'outdoor', 'sustentable', 'orgánico', 'natural'] },
-  { id: 'premium_brand', name: 'Premium Brand', tags: ['premium', 'café', 'oscuro', 'alta conversión'] },
-  { id: 'bauhaus', name: 'Bauhaus', tags: ['arte', 'diseño', 'creativo', 'geométrico', 'editorial'] },
-  { id: 'cyber', name: 'Cyber', tags: ['tech', 'gaming', 'streetwear', 'futurista', 'neón', 'digital'] },
-];
-
-interface AISetupResponse {
-  template_id: string;
-  store_name: string;
-  primary_color: string;
-  secondary_color: string;
-  background_color: string;
-  hero_title: string;
-  hero_message: string;
-  categories: string[];
-  products: Array<{ title: string; price_mxn: number; description: string; category?: string }>;
-  announcement: string;
-}
 
 // Los productos que el vendedor pegó en el Estudio (paso Productos). Con ellos
 // la IA no inventa productos: solo les escribe descripción y les pone categoría.
@@ -75,113 +52,23 @@ function mergeOwnProducts(own: OwnProduct[], ai: AISetupResponse['products']) {
   });
 }
 
-function buildPrompt(description: string, hasUserLogo: boolean, own: OwnProduct[] = []): string {
-  const ownList = own.map((p, i) => `${i + 1}. ${p.title}${p.price != null ? ` — $${p.price}` : ''}${p.description ? ` — ${p.description}` : ''}`).join('\n');
-  return `Eres un diseñador experto en e-commerce. Recibes la descripción de un negocio en español y devuelves un JSON válido con la configuración inicial de su tienda online.
-
-DESCRIPCIÓN DEL NEGOCIO:
-"${description}"
-
-${own.length ? `PRODUCTOS DEL VENDEDOR (son los suyos, reales):\n${ownList}\n\n` : ''}${hasUserLogo ? 'IMPORTANTE: También recibes la imagen del logo del usuario. ANALÍZALO y EXTRAE los 2 colores dominantes para usar como primary_color y secondary_color. El background_color debe complementarlos (típicamente claro/neutro).' : ''}
-
-PLANTILLAS DISPONIBLES (elige UNA por id):
-${AVAILABLE_TEMPLATES.map(t => `- ${t.id}: ${t.name} (${t.tags.join(', ')})`).join('\n')}
-
-INSTRUCCIONES:
-1. Analiza el rubro del negocio
-2. Elige la plantilla más apropiada de la lista
-3. ${hasUserLogo ? 'Extrae paleta del LOGO (colores dominantes de la imagen)' : 'Sugiere paleta de colores acorde al rubro (3 hex codes)'}
-4. Genera un nombre de tienda si no es obvio en la descripción
-5. Escribe un hero title MUY corto (máx 3 líneas usando \\n) y un hero message (1 frase)
-${own.length
-    ? `6. Crea 2-5 categorías (en español, sin la palabra "General") que agrupen los productos del vendedor
-7. En "products" devuelve EXACTAMENTE los productos del vendedor, en el mismo orden, con su título y precio tal cual (sin precio: 0). NO inventes productos ni cambies nombres o precios. Escribe para cada uno una descripción de 1-2 frases (si ya trae detalles, úsalos y no inventes datos como material o medidas) y pon en "category" una de tus categorías`
-    : `6. Crea 3-5 categorías relevantes (en español, sin la palabra "General")
-7. Crea 3-5 productos placeholder con título, precio en MXN realista para el mercado mexicano, descripción de 1-2 frases y en "category" una de tus categorías`}
-8. Escribe un texto breve para la barra de anuncio superior
-
-RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN texto adicional:
-
-{
-  "template_id": "string (uno de los ids de arriba)",
-  "store_name": "string",
-  "primary_color": "#hexcode",
-  "secondary_color": "#hexcode",
-  "background_color": "#hexcode",
-  "hero_title": "string (máx 3 líneas con \\\\n)",
-  "hero_message": "string (1 frase)",
-  "categories": ["categoría 1", "categoría 2", "categoría 3"],
-  "products": [
-    {"title": "nombre", "price_mxn": 299, "description": "descripción corta", "category": "categoría 1"}
-  ],
-  "announcement": "string corto para barra superior"
-}`;
-}
-
-async function fetchImageAsInlineData(url: string): Promise<{ mimeType: string; data: string } | null> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const mimeType = res.headers.get('content-type') || 'image/png';
-    const arrayBuffer = await res.arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return { mimeType: mimeType.split(';')[0].trim(), data: btoa(binary) };
-  } catch (err) {
-    console.warn('[AI Setup] Failed to fetch image for vision input:', err);
-    return null;
-  }
-}
-
-async function callGemini(googleApiKey: string, prompt: string, userLogoUrl?: string): Promise<AISetupResponse> {
-  // Usamos Flash en vez de Pro: para este task (parsear descripción → JSON) la calidad es equivalente
-  // y la cuota gratis es 60x mayor (1500/día vs 25/día). El costo en plan pagado también es ~5x menor.
-  // Si hay logo del usuario, lo pasamos como inlineData para que Gemini Vision extraiga la paleta.
-  const parts: any[] = [{ text: prompt }];
-  if (userLogoUrl) {
-    const inline = await fetchImageAsInlineData(userLogoUrl);
-    if (inline) {
-      parts.push({ inlineData: inline });
-      console.log('[AI Setup] Logo del usuario incluido como input visual para extracción de paleta');
-    }
-  }
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${googleApiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          temperature: 0.7,
-          responseMimeType: 'application/json',
-        },
-      }),
-    }
-  );
-
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Gemini error: ${res.status} ${err.substring(0, 200)}`);
-  }
-
-  const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('Gemini returned empty response');
-
-  // Limpiar posibles wrappers markdown
-  const cleaned = text.trim().replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-  const parsed = JSON.parse(cleaned) as AISetupResponse;
-
-  // Validar template_id contra lista permitida
-  if (!AVAILABLE_TEMPLATES.find(t => t.id === parsed.template_id)) {
-    console.warn(`[AI Setup] Invalid template_id "${parsed.template_id}", falling back to default`);
-    parsed.template_id = 'default';
-  }
-
-  return parsed;
+// Lo que el Estudio cuenta de la sesión de diseño. Solo identificadores y conteos.
+function sanitizeStudioMeta(raw: any): Record<string, unknown> | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = (v: unknown) => (typeof v === 'string' ? v.replace(/[^a-z0-9_-]/gi, '').slice(0, 40) : null);
+  const n = (v: unknown) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(999, Math.floor(Number(v)))) : 0);
+  const counts = (o: any) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 12).map(([k, v]) => [id(k), n(v)]));
+  return {
+    business_kind: id(raw.business_kind),
+    style: id(raw.style),
+    suggested: Array.isArray(raw.suggested) ? raw.suggested.slice(0, 3).map(id) : [],
+    chosen_index: n(raw.chosen_index),
+    final_template: id(raw.final_template),
+    final_palette: id(raw.final_palette),
+    final_font: id(raw.final_font),
+    tweaks: counts(raw.tweaks),
+    manual: counts(raw.manual),
+  };
 }
 
 function slugify(s: string): string {
@@ -197,7 +84,12 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta } = await req.json();
+    // Del Estudio: los colores que el vendedor eligió (el logo y las fotos se hacen con
+    // esos, no con los que proponga la IA) y su preferencia de ambiente.
+    const brandColors = sanitizeBrandColors(rawBrandColors);
+    const stylePreference = typeof rawStyle === 'string' ? rawStyle.replace(/[^\p{L} ]/gu, '').slice(0, 30) : undefined;
+    const studioMeta = sanitizeStudioMeta(rawStudioMeta);
     const ownProducts = sanitizeOwnProducts(rawOwnProducts);
     // Fotos extra de la plantilla (p. ej. las 3 de «Nuestra Historia» en Nature).
     // Van en los espacios de banner 1..n y quedan marcadas como de ejemplo
@@ -282,7 +174,12 @@ serve(async (req) => {
     console.log('[AI Setup] Generating for tenant:', tenantId);
 
     // 1. Llamar a Gemini (con logo opcional para extracción de paleta)
-    const aiResult = await callGemini(googleApiKey, buildPrompt(description, !!uploadedLogoUrl, ownProducts), uploadedLogoUrl);
+    const aiResult = await callGemini(googleApiKey, buildPrompt(description, !!uploadedLogoUrl, ownProducts, { stylePreference, brandColors }), uploadedLogoUrl);
+    const creative = sanitizeCreative(aiResult);
+    const colors: BrandColors = brandColors ?? {
+      primary: aiResult.primary_color, secondary: aiResult.secondary_color, background: aiResult.background_color,
+    };
+    console.log('[AI Setup] Dirección creativa:', JSON.stringify({ logo: creative.logo, personality: creative.brand.personality }));
     console.log('[AI Setup] Gemini result:', JSON.stringify(aiResult).substring(0, 300));
 
     // 2. Actualizar tenant_settings (template + colores)
@@ -329,15 +226,15 @@ serve(async (req) => {
 
     // 4b. Generar logo y banner principal con IA (en paralelo para ahorrar tiempo)
     const businessHint = description.length > 120 ? description.substring(0, 120) + '...' : description;
-    const logoPromptText = logoPrompt(aiResult.store_name, businessHint, aiResult.primary_color, aiResult.secondary_color);
-    const bannerPromptText = bannerPrompt(aiResult.store_name, businessHint, aiResult.primary_color, aiResult.secondary_color, aiResult.background_color);
+    const logoPromptText = creativeLogoPrompt(aiResult.store_name, creative, colors);
+    const bannerPromptText = creativeBannerPrompt(aiResult.store_name, businessHint, creative, colors);
 
     // Si el usuario subió su propio logo, usamos ese y solo generamos el banner.
     // Si no, generamos logo Y banner en paralelo.
     const [generatedLogoUrl, bannerUrl] = await Promise.all([
       uploadedLogoUrl
         ? Promise.resolve(null)
-        : generateWithRetry(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors),
+        : generateWithRetry(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors, { aspectRatio: logoAspect(creative) }),
       generateWithRetry(supabase, googleApiKey, bannerPromptText, 'banners', tenantId, 'banner', imageGenErrors),
     ]);
 
@@ -396,10 +293,7 @@ serve(async (req) => {
     let storyPhotosGenerated = 0;
     const storyPhotosPromise = Promise.all(
       STORY_SHOTS.slice(0, storyCount).map(async (shot, i) => {
-        const prompt = `Fotografía de estilo de vida para la sección «Nuestra Historia» de la tienda online "${aiResult.store_name}".
-Negocio: ${businessHint}
-Escena: ${shot}.
-Estilo: fotografía editorial natural y auténtica, tonos cálidos que combinen con ${aiResult.primary_color} y ${aiResult.secondary_color}, sin texto, sin logos, sin marcas comerciales, alta resolución.`;
+        const prompt = creativeStoryPrompt(aiResult.store_name, businessHint, shot, creative, colors);
         const url = await generateAndUploadImage(supabase, googleApiKey, prompt, 'banners', tenantId, `story_${i + 1}`, imageGenErrors);
         if (!url) return;
         const { error } = await supabase.from('visual_editor_data').upsert({
@@ -511,6 +405,11 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         product_images_generated: productImagesGenerated,
         story_photos_generated: storyPhotosGenerated,
         image_gen_errors: imageGenErrors.slice(0, 10), // capturar primeros 10 errores
+        // Analítica de diseño (sin datos personales): qué decidió la IA y qué hizo
+        // el vendedor en el Estudio. Sirve para aprender qué estilos funcionan por giro.
+        creative: { logo_mark: creative.logo.mark, logo_layout: creative.logo.layout, personality: creative.brand.personality, tone: creative.brand.tone },
+        brand_colors_from_studio: !!brandColors,
+        studio: studioMeta,
       },
     });
 

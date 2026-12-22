@@ -22,13 +22,14 @@ export async function generateAndUploadImage(
   bucket: 'logos' | 'banners' | 'product-images',
   tenantId: string,
   filePrefix: string,
-  errorCollector: string[]
+  errorCollector: string[],
+  opts: { aspectRatio?: string } = {},
 ): Promise<string | null> {
   let lastError = '';
   // Proporción pedida a Gemini: sin esto el banner "16:9" llegaba como cuadrado
   // con franjas blancas. Solo los modelos 2.5 aceptan imageConfig.
   const isBannerLike = filePrefix === 'banner' || /^story_/.test(filePrefix);
-  const aspectRatio = isBannerLike ? '16:9' : '1:1';
+  const aspectRatio = opts.aspectRatio ?? (isBannerLike ? '16:9' : '1:1');
   const callModel = (model: string, withAspect: boolean) =>
     fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${googleApiKey}`,
@@ -129,24 +130,6 @@ export async function generateWithRetry(
   console.warn(`[AI Setup] 🔁 Reintentando ${args[5]}...`);
   await new Promise((r) => setTimeout(r, 1500));
   return generateAndUploadImage(...args);
-}
-
-export function logoPrompt(storeName: string, businessHint: string, primary: string, secondary: string) {
-  return `Logo minimalista para una tienda llamada "${storeName}".
-Negocio: ${businessHint}
-Estilo: limpio, moderno, vectorial, fondo BLANCO sólido.
-Paleta de colores principal: ${primary} y ${secondary}.
-Formato: cuadrado, alta calidad, sin texto adicional excepto el nombre de la tienda si es necesario.
-NO incluir slogans ni texto explicativo. Solo el isotipo o logotipo limpio.`;
-}
-
-export function bannerPrompt(storeName: string, businessHint: string, primary: string, secondary: string, background: string) {
-  return `Banner cinematográfico de tienda online para "${storeName}".
-Negocio: ${businessHint}
-Estilo: fotografía de marketing premium, ambientación realista del producto/rubro, profesional.
-Paleta visual: ${primary}, ${secondary}, ${background}.
-Formato: panorámico horizontal 16:9, sin texto, sin logos, sin marcas comerciales.
-Iluminación profesional, composición elegante, alta resolución.`;
 }
 
 /** Guarda el logo en tenant_settings y el banner como banner principal (sort=0). */

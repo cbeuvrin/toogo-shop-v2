@@ -5,9 +5,10 @@ import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
-import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Tweak } from './designEngine';
+import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Tweak } from './designEngine';
 import { extractLogoColors } from './logoColors';
 import { accentHex } from './dashboardDesign';
+import { bump, type StudioDesignMeta } from './designMeta';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
@@ -193,6 +194,8 @@ const StudioPage = () => {
   const [asking, setAsking] = useState(false);
   const questionsAsked = useRef(0);
   const tweakSeed = useRef(0);
+  // Conteo de ajustes del paso Diseño (analítica, sin datos personales).
+  const designLog = useRef<{ tweaks: Record<string, number>; manual: Record<string, number> }>({ tweaks: {}, manual: {} });
   const endRef = useRef<HTMLDivElement>(null);
   const typingTimers = useRef<number[]>([]);
   const typingUntil = useRef(0);
@@ -401,6 +404,7 @@ const StudioPage = () => {
   const tweak = (t: Tweak, said?: string, quiet = false) => {
     if (!current) return;
     tweakSeed.current += 1;
+    bump(designLog.current.tweaks, t);
     const next = applyTweak(current, t, tweakSeed.current);
     setProposals((prev) => prev.map((p, i) => (i === selected ? next : p)));
     setView('tienda');
@@ -423,7 +427,8 @@ const StudioPage = () => {
   };
 
   // Cambios desde la tarjeta de diseño (flechas, paletas, letra): se aplican a la propuesta elegida.
-  const patchCurrent = (fn: (p: DesignProposal) => DesignProposal) => {
+  const patchCurrent = (fn: (p: DesignProposal) => DesignProposal, kind?: string) => {
+    if (kind) bump(designLog.current.manual, kind);
     setProposals((prev) => prev.map((p, i) => (i === selected ? fn(p) : p)));
     setView('tienda');
   };
@@ -480,9 +485,20 @@ const StudioPage = () => {
     setProgress({});
     goTo('creando');
     try {
+      const designMeta: StudioDesignMeta = {
+        business_kind: detectBusiness(brief.idea).id,
+        style: brief.style ?? null,
+        suggested: bases.map((b) => b.templateId),
+        chosen_index: selected,
+        final_template: current.templateId,
+        final_palette: paletteIdFor(current) ?? 'custom',
+        final_font: current.heroTitleFont ?? null,
+        tweaks: designLog.current.tweaks,
+        manual: designLog.current.manual,
+      };
       const res = await createStoreFromStudio(brief, current, dashboard, (p) =>
         setProgress((prev) => ({ ...prev, [p.step]: p })),
-      );
+      designMeta);
       // Correo de bienvenida: no se espera ni detiene nada si falla. La petición
       // sale ya, antes de que la página se vaya al panel.
       supabase.functions
@@ -657,7 +673,7 @@ const StudioPage = () => {
       if (hit && current) {
         freeze();
         say('user', text);
-        patchCurrent((p) => withPalette(p, hit.palette));
+        patchCurrent((p) => withPalette(p, hit.palette), 'color_chat');
         say('toogi', `Listo, en ${hit.name.toLowerCase()}. ¿Así?`);
         return;
       }
@@ -778,10 +794,10 @@ const StudioPage = () => {
             selected={selected}
             current={current}
             onSelect={pickSuggested}
-            onTemplate={(id) => patchCurrent((p) => withTemplate(p, id))}
-            onPalette={(pal) => patchCurrent((p) => withPalette(p, pal))}
-            onCustomColor={(hex) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))))}
-            onFont={(token) => patchCurrent((p) => withFont(p, token))}
+            onTemplate={(id) => patchCurrent((p) => withTemplate(p, id), 'template')}
+            onPalette={(pal) => patchCurrent((p) => withPalette(p, pal), 'palette')}
+            onCustomColor={(hex) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))), 'custom_color')}
+            onFont={(token) => patchCurrent((p) => withFont(p, token), 'font')}
             onConfirm={confirmDesign}
           />
         ) : null;

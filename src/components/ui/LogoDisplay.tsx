@@ -106,7 +106,10 @@ export const LogoDisplay = ({
         <img
           src={finalLogoUrl}
           alt="Logo"
-          style={{ height: `${logoHeight}px` }}
+          // Logos anchos (horizontales o solo texto): con la altura fija se salían del
+          // encabezado en el celular. Con max-width + object-contain se encogen; los
+          // cuadrados no llegan a ese ancho y se ven igual que antes.
+          style={{ height: `${logoHeight}px`, maxWidth: 'min(58vw, 420px)' }}
           className={`w-auto object-contain ${subtleShadow ? 'drop-shadow-sm' : ''} ${className}`}
           onError={(e) => {
             const target = e.target as HTMLImageElement;
