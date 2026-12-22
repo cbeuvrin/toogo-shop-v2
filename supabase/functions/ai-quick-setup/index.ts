@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-import { makeTransparentLogo, optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
+import { bannerPrompt, generateAndUploadImage, generateWithRetry, logoPrompt, saveLogoAndBanner } from '../_shared/generateStoreImage.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -191,112 +191,6 @@ function slugify(s: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
-/**
- * Genera una imagen con Gemini 2.0 Flash Image, la sube a Supabase Storage,
- * y retorna la URL pública. Si falla en cualquier paso retorna null (tolerante).
- */
-// Lista de modelos a probar en orden. El primero que funcione gana.
-const IMAGE_MODELS = [
-  'gemini-2.5-flash-image',
-  'gemini-2.5-flash-image-preview',
-  'gemini-2.0-flash-preview-image-generation',
-  // 'imagen-3.0-generate-002' eliminado: usa el endpoint :predict, no
-  // :generateContent — con esta llamada siempre falla y solo suma latencia.
-];
-
-async function generateAndUploadImage(
-  supabase: any,
-  googleApiKey: string,
-  prompt: string,
-  bucket: 'logos' | 'banners' | 'product-images',
-  tenantId: string,
-  filePrefix: string,
-  errorCollector: string[]
-): Promise<string | null> {
-  let lastError = '';
-  // Proporción pedida a Gemini: sin esto el banner "16:9" llegaba como cuadrado
-  // con franjas blancas. Solo los modelos 2.5 aceptan imageConfig.
-  const isBannerLike = filePrefix === 'banner' || /^story_/.test(filePrefix);
-  const aspectRatio = isBannerLike ? '16:9' : '1:1';
-  const callModel = (model: string, withAspect: boolean) =>
-    fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${googleApiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: withAspect
-            ? { responseModalities: ['IMAGE', 'TEXT'], imageConfig: { aspectRatio } }
-            : { responseModalities: ['IMAGE', 'TEXT'] },
-        }),
-      }
-    );
-
-  for (const model of IMAGE_MODELS) {
-    try {
-      console.log(`[AI Setup] 🎨 Trying ${model} for ${filePrefix}...`);
-      const wantsAspect = model.startsWith('gemini-2.5');
-      let imageRes = await callModel(model, wantsAspect);
-      if (!imageRes.ok && imageRes.status === 400 && wantsAspect) {
-        // Si el modelo no acepta imageConfig, se repite sin proporción.
-        console.warn(`[AI Setup] ⚠️ ${model} rechazó imageConfig para ${filePrefix}; reintento sin proporción`);
-        imageRes = await callModel(model, false);
-      }
-
-      if (!imageRes.ok) {
-        const errTxt = await imageRes.text();
-        lastError = `${model}: ${imageRes.status} ${errTxt.substring(0, 200)}`;
-        console.warn(`[AI Setup] ⚠️ ${filePrefix} failed with ${model}:`, imageRes.status, errTxt.substring(0, 200));
-        continue; // Probar siguiente modelo
-      }
-
-      const imgData = await imageRes.json();
-      const parts = imgData.candidates?.[0]?.content?.parts || [];
-      const inlinePart = parts.find((p: any) => p.inlineData);
-      if (!inlinePart?.inlineData?.data) {
-        lastError = `${model}: no inline data returned`;
-        console.warn(`[AI Setup] ⚠️ ${model} returned no image for ${filePrefix}`);
-        continue;
-      }
-
-      const base64Data = inlinePart.inlineData.data;
-      const rawMimeType = inlinePart.inlineData.mimeType || 'image/png';
-      const rawBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
-      // Gemini entrega PNG de 1-2.5 MB: fotos y banner se suben en JPEG (~100 KB).
-      // El logo se queda en PNG, sin el fondo blanco (transparente) y recortado.
-      // Banner e historias: se recortan las franjas lisas si Gemini las puso.
-      const { bytes, mimeType, ext } = bucket === 'logos'
-        ? await makeTransparentLogo(rawBytes, rawMimeType)
-        : await optimizeGeneratedImage(rawBytes, rawMimeType, /^(product|story)_/.test(filePrefix) ? 1200 : 1920, { trimBands: isBannerLike });
-      const fileName = `ai-generated/${tenantId}/${filePrefix}_${Date.now()}.${ext}`;
-
-      const { error: uploadErr } = await supabase.storage
-        .from(bucket)
-        .upload(fileName, bytes, { contentType: mimeType, upsert: false, cacheControl: '31536000' });
-
-      if (uploadErr) {
-        lastError = `upload failed: ${uploadErr.message}`;
-        console.warn(`[AI Setup] ⚠️ Upload failed (${bucket}):`, uploadErr);
-        return null; // Si la subida falla, no tiene sentido probar otros modelos
-      }
-
-      const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(fileName);
-      console.log(`[AI Setup] ✅ ${bucket}/${filePrefix} uploaded with ${model}:`, publicData.publicUrl);
-      return publicData.publicUrl;
-    } catch (err: any) {
-      lastError = `${model}: ${err.message || err}`;
-      console.warn(`[AI Setup] ⚠️ Exception for ${filePrefix} with ${model}:`, err);
-      continue;
-    }
-  }
-
-  // Si llegamos acá, ningún modelo funcionó
-  console.error(`[AI Setup] ❌ All image models failed for ${filePrefix}. Last error: ${lastError}`);
-  errorCollector.push(`${filePrefix}: ${lastError}`);
-  return null;
-}
-
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -435,66 +329,22 @@ serve(async (req) => {
 
     // 4b. Generar logo y banner principal con IA (en paralelo para ahorrar tiempo)
     const businessHint = description.length > 120 ? description.substring(0, 120) + '...' : description;
-    const logoPromptText = `Logo minimalista para una tienda llamada "${aiResult.store_name}".
-Negocio: ${businessHint}
-Estilo: limpio, moderno, vectorial, fondo BLANCO sólido.
-Paleta de colores principal: ${aiResult.primary_color} y ${aiResult.secondary_color}.
-Formato: cuadrado, alta calidad, sin texto adicional excepto el nombre de la tienda si es necesario.
-NO incluir slogans ni texto explicativo. Solo el isotipo o logotipo limpio.`;
-
-    const bannerPromptText = `Banner cinematográfico de tienda online para "${aiResult.store_name}".
-Negocio: ${businessHint}
-Estilo: fotografía de marketing premium, ambientación realista del producto/rubro, profesional.
-Paleta visual: ${aiResult.primary_color}, ${aiResult.secondary_color}, ${aiResult.background_color}.
-Formato: panorámico horizontal 16:9, sin texto, sin logos, sin marcas comerciales.
-Iluminación profesional, composición elegante, alta resolución.`;
+    const logoPromptText = logoPrompt(aiResult.store_name, businessHint, aiResult.primary_color, aiResult.secondary_color);
+    const bannerPromptText = bannerPrompt(aiResult.store_name, businessHint, aiResult.primary_color, aiResult.secondary_color, aiResult.background_color);
 
     // Si el usuario subió su propio logo, usamos ese y solo generamos el banner.
     // Si no, generamos logo Y banner en paralelo.
     const [generatedLogoUrl, bannerUrl] = await Promise.all([
       uploadedLogoUrl
         ? Promise.resolve(null)
-        : generateAndUploadImage(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors),
-      generateAndUploadImage(supabase, googleApiKey, bannerPromptText, 'banners', tenantId, 'banner', imageGenErrors),
+        : generateWithRetry(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors),
+      generateWithRetry(supabase, googleApiKey, bannerPromptText, 'banners', tenantId, 'banner', imageGenErrors),
     ]);
 
     const logoUrl = uploadedLogoUrl || generatedLogoUrl;
 
-    // Guardar logo_url (sea el subido o el generado)
-    if (logoUrl) {
-      await supabase
-        .from('tenant_settings')
-        .update({ logo_url: logoUrl })
-        .eq('tenant_id', tenantId);
-    }
-
-    // Si se generó banner, insertar en visual_editor_data como banner principal (sort=0)
-    if (bannerUrl) {
-      // Limpiar banners existentes con sort=0 para evitar duplicados: el banner_main
-      // de una corrida anterior y el banner de ejemplo que deja bootstrap-complete-tenant
-      // (banner_1, también sort=0). Si quedan los dos, la tienda muestra el que la
-      // consulta devuelva al último y a veces tapaba al generado con el de ejemplo.
-      await supabase
-        .from('visual_editor_data')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('element_type', 'banner')
-        .eq('element_id', 'banner_main');
-      await supabase
-        .from('visual_editor_data')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('element_type', 'banner')
-        .eq('element_id', 'banner_1')
-        .eq('data->>imageUrl', '/assets/default-banner.jpg');
-
-      await supabase.from('visual_editor_data').insert({
-        tenant_id: tenantId,
-        element_type: 'banner',
-        element_id: 'banner_main',
-        data: { imageUrl: bannerUrl, sort: 0, position: 'center center' },
-      });
-    }
+    // Guardar logo_url (sea el subido o el generado) y el banner principal
+    await saveLogoAndBanner(supabase, tenantId, logoUrl, bannerUrl);
 
     // 5. Insertar categorías (excluyendo duplicados con la 'General' del bootstrap)
     const categoriesToInsert = aiResult.categories

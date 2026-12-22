@@ -67,10 +67,18 @@ export function fluidFontSize(px: number): string {
   return `min(${px}px, max(${floor}px, 10.5vw))`;
 }
 
+// Sobre foto: contraste mínimo contra negro. Blanco 21, amarillo pastel ~17,
+// verde #34D399 ~11; morado #7C3AED ~3 (no pasa).
+const PHOTO_MIN_CONTRAST = 7;
+
 const TEXT_KEYS_ON_SURFACE = /^(eyebrow|title|subtitle|message|heroBadge|heroNumber|footer)/;
 
 export interface StyleForOptions {
-  /** Fondo liso detrás del texto del hero (null si el texto va sobre la foto). */
+  /**
+   * Fondo liso detrás del texto del hero. 'photo' si el texto va sobre una foto
+   * oscurecida: ahí solo se respetan colores claros (blanco, pasteles); uno oscuro
+   * o saturado (p. ej. morado #6D28D9) no se lee y el diseño usa su blanco.
+   */
   heroSurface?: string | null;
   /** Fondo del pie de página. */
   footerSurface?: string | null;
@@ -96,7 +104,7 @@ export function makeStyleFor(els: any, opts: StyleForOptions = {}): StyleFor {
         color = readableOn(color, e.bgColor);
       } else if (TEXT_KEYS_ON_SURFACE.test(k)) {
         const surface = k.startsWith('footer') ? opts.footerSurface : opts.heroSurface;
-        color = readableOn(color, surface);
+        color = surface === 'photo' ? readableOn(color, '#000000', PHOTO_MIN_CONTRAST) : readableOn(color, surface);
       }
       if (color) st.color = color;
     }

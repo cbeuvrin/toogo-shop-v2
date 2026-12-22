@@ -84,7 +84,7 @@ export const SimpleLiveTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || settings?.footer_bg_color || '#000000' });
+    const styleFor = makeStyleFor(els, { heroSurface: 'photo', footerSurface: props.sectionBg?.footer || settings?.footer_bg_color || '#000000' });
     // Buttons route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};

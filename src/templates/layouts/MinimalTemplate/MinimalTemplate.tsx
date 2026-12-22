@@ -216,7 +216,7 @@ export const MinimalTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || footerBgColor });
+    const styleFor = makeStyleFor(els, { heroSurface: 'photo', footerSurface: props.sectionBg?.footer || footerBgColor });
     // Hero CTA: default scrolls to the product grid; can be re-routed to a
     // category or custom link from the editor (same options as Indico).
     const heroCtaClick = () => {

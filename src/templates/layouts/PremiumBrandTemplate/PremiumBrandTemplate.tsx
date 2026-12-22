@@ -86,7 +86,7 @@ export const PremiumBrandTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     const els = props.heroStyles || {};
     const { style: cardTextStyle } = useCardStyle();
-    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || footColor });
+    const styleFor = makeStyleFor(els, { heroSurface: 'photo', footerSurface: props.sectionBg?.footer || footColor });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) {
