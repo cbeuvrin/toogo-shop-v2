@@ -282,6 +282,8 @@ export const MinimalTemplate = (props: any) => {
                         <LogoDisplay
                             logoUrl={settings?.logo_url}
                             logoSize={settings?.logo_size}
+                            logoSizeMobile={(settings as any)?.logo_size_mobile}
+                            logoSizeTablet={(settings as any)?.logo_size_tablet}
                             fallbackText={settings?.store_name || 'LOGO'}
                             disableFetch={true}
                             className="text-2xl md:text-3xl font-serif font-bold tracking-tighter"

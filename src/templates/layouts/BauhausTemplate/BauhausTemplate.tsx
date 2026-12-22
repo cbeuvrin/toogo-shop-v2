@@ -110,7 +110,8 @@ export const BauhausTemplate = (props: any) => {
                     <Menu className="w-6 h-6" />
                 </button>
 
-                <div className="flex-1 md:flex-none cursor-pointer text-center md:text-left" onClick={() => handleNavigate('/tienda')}>
+                {/* flex + justify-center: el logo (imagen) se quedaba pegado al menú en el celular; text-center solo centraba el texto. */}
+                <div className="flex-1 md:flex-none flex justify-center md:justify-start mx-3 md:mx-0 cursor-pointer text-center md:text-left" onClick={() => handleNavigate('/tienda')}>
                     <LogoDisplay
                         logoUrl={settings?.logo_url}
                         fallbackText={settings?.store_name || 'BAUHAUS'}

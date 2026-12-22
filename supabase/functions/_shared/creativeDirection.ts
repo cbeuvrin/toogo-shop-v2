@@ -173,6 +173,30 @@ El único texto permitido es el nombre (y las iniciales si es monograma): ningun
 NO uses hojas, flores, ramas, brotes ni plantas, ni siquiera pequeñas o como detalle.`;
 }
 
+// Símbolo sin letras: el nombre lo escribe el Estudio con una letra real (la IA de
+// imágenes se equivoca al escribir). Un wordmark o monograma no llega aquí (esos los
+// arma el Estudio completos); si llegara, se pide una forma abstracta.
+const SYMBOL_TEXT: Record<LogoMark, string> = {
+  wordmark: 'Una forma abstracta simple y memorable (no un objeto reconocible).',
+  monogram: 'Una forma abstracta simple y memorable (no un objeto reconocible).',
+  abstract: 'Una forma abstracta simple y memorable (no un objeto reconocible).',
+  geometric: 'Un símbolo geométrico construido con figuras básicas (círculos, cuadrados, triángulos, líneas).',
+  emblem: 'Un sello o insignia compacta con un dibujo sencillo adentro, sin letras.',
+  pictogram: 'Un pictograma muy simple del objeto que vende la tienda (no una planta).',
+};
+
+export function creativeSymbolPrompt(storeName: string, c: CreativeDirection, colors: BrandColors): string {
+  return `Diseña SOLO el símbolo (isotipo) de la marca "${storeName}", sin el nombre.
+${SYMBOL_TEXT[c.logo.mark]}
+Concepto: ${c.logo.concept || 'una marca contemporánea y memorable'}.
+Personalidad: ${c.brand.personality.join(', ') || 'clara, contemporánea'}.
+Colores: ${colors.primary} como color principal y ${colors.secondary} como acento (máximo 2 o 3 colores planos, sin degradados, sin sombras, sin texturas).
+Diseño vectorial plano, trazos limpios, que se reconozca en tamaño muy pequeño (como ícono de app). Un solo símbolo centrado, que ocupe casi todo el cuadro.
+Fondo blanco sólido y liso. Sin maquetas, sin tarjetas, sin fotos.
+PROHIBIDO cualquier texto: ninguna letra, inicial, número ni palabra, ni dentro ni alrededor del símbolo.
+NO uses hojas, flores, ramas, brotes ni plantas, ni siquiera pequeñas o como detalle.`;
+}
+
 export function creativeBannerPrompt(storeName: string, businessHint: string, c: CreativeDirection, colors: BrandColors): string {
   return `Fotografía para el banner principal de la tienda online "${storeName}".
 Negocio: ${businessHint}

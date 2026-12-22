@@ -205,8 +205,8 @@ export const SimpleLiveTemplate = (props: any) => {
                         />
                     </div>
 
-                    {/* Right Icons */}
-                    <div className="flex items-center gap-6">
+                    {/* Right Icons (en el celular más juntos: el logo va al centro y se encimaba) */}
+                    <div className="flex items-center gap-4 md:gap-6">
                         <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 hover:bg-gray-200 transition-colors w-64" style={{ height: `${40 * headerIconScale}px` }}>
                             <Search className="text-gray-500" style={{ color: headerIconColor, width: `${16 * headerIconScale}px`, height: `${16 * headerIconScale}px` }} />
                             <input
@@ -225,8 +225,9 @@ export const SimpleLiveTemplate = (props: any) => {
                             className="hidden md:block cursor-pointer hover:scale-110 transition-transform"
                             style={{ color: headerIconColor, width: `${24 * headerIconScale}px`, height: `${24 * headerIconScale}px` }}
                         />
+                        {/* Sin acción: en el celular solo quitaba espacio al logo. */}
                         <User
-                            className="cursor-pointer hover:scale-110 transition-transform"
+                            className="hidden md:block cursor-pointer hover:scale-110 transition-transform"
                             style={{ color: headerIconColor, width: `${24 * headerIconScale}px`, height: `${24 * headerIconScale}px` }}
                         />
                         <div className="relative cursor-pointer hover:scale-110 transition-transform" onClick={() => setIsCartOpen(true)}>

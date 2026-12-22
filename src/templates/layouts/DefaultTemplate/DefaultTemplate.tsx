@@ -183,7 +183,7 @@ export const DefaultTemplate = (props: any) => {
                 <div className="container mx-auto px-4 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
-                            <LogoDisplay logoUrl={effectiveSettings?.logo_url} logoSize={effectiveSettings?.logo_size} tenantId={storeData?.tenant?.id} fallbackText={storeData?.tenant?.name || "LOGO"} disableFetch={true} />
+                            <LogoDisplay logoUrl={effectiveSettings?.logo_url} logoSize={effectiveSettings?.logo_size} logoSizeMobile={(effectiveSettings as any)?.logo_size_mobile} logoSizeTablet={(effectiveSettings as any)?.logo_size_tablet} tenantId={storeData?.tenant?.id} fallbackText={storeData?.tenant?.name || "LOGO"} disableFetch={true} />
                         </div>
                         <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
                             <div className="relative w-full">

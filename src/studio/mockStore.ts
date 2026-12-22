@@ -11,6 +11,8 @@ export interface PreviewPayload {
   proposal: DesignProposal;
   storeName: string;
   logoDataUrl: string | null;
+  /** Logo hecho en el Estudio: alto en la barra (rem) según lo ancho que es. */
+  logoSize?: { desktop: number; tablet: number; mobile: number } | null;
 }
 
 // Se codifican también ( ) ' porque algunas plantillas usan la imagen en un
@@ -137,7 +139,7 @@ function bannerImage(p: DesignProposal, variant: number, isHero = false): string
 const slug = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
 
-export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl }: PreviewPayload) {
+export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl, logoSize }: PreviewPayload) {
   const tenant = { id: 'studio-preview', name: storeName, plan: 'free', primary_host: 'preview.toogo.store', status: 'active' };
   const darkBg = luminance(p.colors.background) < 0.2; // fondos casi negros
   const settings = {
@@ -156,7 +158,9 @@ export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl }: Pre
     footer_icon_scale: 1,
     logo_url: logoDataUrl,
     // Sin logo, el nombre hace de logo: más chico para que quepa en una línea.
-    logo_size: logoDataUrl ? 7 : 3.5,
+    logo_size: logoSize?.desktop ?? (logoDataUrl ? 7 : 3.5),
+    logo_size_tablet: logoSize?.tablet ?? null,
+    logo_size_mobile: logoSize?.mobile ?? null,
     whatsapp_number: null,
     payment_providers: [],
     shipping_enabled: false,

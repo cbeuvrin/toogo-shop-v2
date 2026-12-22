@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
 import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { luminance, styleById } from './designEngine';
+import { dataUrlToBlob, logoSizes, logoSpecFor, makeLogo, type LogoSpec, type MadeLogo } from './logoMaker';
 import type { StudioDesignMeta } from './designMeta';
 import { saveDashboardDesign } from './dashboardDesign';
 import type { DashboardDesign, DesignProposal, StudioBrief, StudioProduct } from './types';
@@ -50,6 +51,36 @@ async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | n
   } catch (e) {
     console.error('[Estudio] logo upload:', e);
     return null;
+  }
+}
+
+// Logo hecho en el Estudio con letra real (logoMaker): PNG transparente, sin limpiar
+// (cleanLogoBlob es para logos subidos con fondo). Con el tamaño en la barra calculado
+// por lo ancho que es, para que en el celular no se encime con los íconos.
+async function saveStudioLogo(tenantId: string, logo: MadeLogo): Promise<boolean> {
+  try {
+    const path = `user-uploaded/${tenantId}/logo_studio_${Date.now()}.png`;
+    const { error } = await supabase.storage.from('logos').upload(path, dataUrlToBlob(logo.dataUrl), { contentType: 'image/png', upsert: false });
+    if (error) throw error;
+    const url = supabase.storage.from('logos').getPublicUrl(path).data.publicUrl;
+    const size = logoSizes(logo.width, logo.height);
+    const { error: upErr } = await supabase.from('tenant_settings')
+      .update({ logo_url: url, logo_size: size.desktop, logo_size_tablet: size.tablet, logo_size_mobile: size.mobile })
+      .eq('tenant_id', tenantId);
+    if (upErr) throw upErr;
+    return true;
+  } catch (e) {
+    console.error('[Estudio] logo del Estudio:', e);
+    return false;
+  }
+}
+
+async function makeAndSaveLogo(tenantId: string, spec: LogoSpec, symbolUrl?: string | null): Promise<boolean> {
+  try {
+    return await saveStudioLogo(tenantId, await makeLogo(spec, symbolUrl));
+  } catch (e) {
+    console.error('[Estudio] no pude hacer el logo:', e);
+    return false;
   }
 }
 
@@ -125,6 +156,12 @@ export async function createStoreFromStudio(
   onProgress({ step: 'diseno', status: 'trabajando' });
   const logoUrl = brief.logoDataUrl ? await uploadLogo(tenantId, brief.logoDataUrl) : null;
   if (logoUrl) await supabase.from('tenant_settings').update({ logo_url: logoUrl }).eq('tenant_id', tenantId);
+  // Sin logo subido, el logo sale del Estudio con letra real: wordmark o monograma
+  // completos aquí (sin IA); con símbolo, la IA dibuja solo el símbolo y se le pone
+  // el nombre al terminar. Si algo falla, ai-quick-setup hace el logo como antes.
+  const logoSpec = logoUrl ? null : logoSpecFor(proposal, brief.storeName, brief.logoChoice);
+  const studioLogo = logoSpec && logoSpec.mark !== 'symbol' ? await makeAndSaveLogo(tenantId, logoSpec) : false;
+  const symbolOnly = logoSpec?.mark === 'symbol';
   await applyThemeProposal(tenantId, proposal);
   await applyAnnouncementColors(tenantId, proposal);
   onProgress({ step: 'diseno', status: 'listo' });
@@ -143,7 +180,14 @@ export async function createStoreFromStudio(
         products: own ?? undefined,
         brandColors: { primary: proposal.colors.primary, secondary: proposal.colors.secondary, background: proposal.colors.background },
         stylePreference: brief.style ? styleById(brief.style).label : undefined,
-        studioMeta: designMeta,
+        studioMeta: designMeta && {
+          ...designMeta,
+          logo_source: logoUrl ? 'subido' : studioLogo ? 'vector' : symbolOnly ? 'simbolo' : 'ia',
+          logo_mark: logoSpec?.mark,
+          logo_family: logoSpec?.family,
+        },
+        studioLogo,
+        logoSymbolOnly: symbolOnly,
         // Dirección creativa elegida: el logo y el banner salen de esa.
         creative: proposal.creative,
       },
@@ -153,9 +197,15 @@ export async function createStoreFromStudio(
     aiOk = true;
     ownProducts = !!own;
     bannerMade = !!data?.banner_url;
+    if (symbolOnly && logoSpec) {
+      // El símbolo de la IA + el nombre con letra real. Sin símbolo, solo el nombre.
+      await makeAndSaveLogo(tenantId, logoSpec, data?.logo_symbol_only ? data?.logo_url : null);
+    }
     onProgress({ step: 'ia', status: 'listo' });
   } catch (e: any) {
     console.error('[Estudio] ai-quick-setup:', e);
+    // Sin IA la tienda igual se queda con su nombre como logo, bien escrito.
+    if (symbolOnly && logoSpec) await makeAndSaveLogo(tenantId, logoSpec);
     if (own) {
       ownProducts = await insertOwnProducts(tenantId, own);
       onProgress({

@@ -10,6 +10,7 @@ import { extractLogoColors } from './logoColors';
 import { accentHex } from './dashboardDesign';
 import { bump, type StudioDesignMeta } from './designMeta';
 import { directionsKey, directionToProposal, fetchDirections } from './aiDirections';
+import { logoKey, logoSizes, logoSpecFor, makeLogo, type MadeLogo } from './logoMaker';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
@@ -214,6 +215,8 @@ const StudioPage = () => {
   );
   const aiApplied = useRef<string | null>(saved?.ai?.key ?? null);
   const aiInFlight = useRef<string | null>(null);
+  // Logo de la vista previa hecho con letra real (logoMaker), por propuesta.
+  const [previewLogo, setPreviewLogo] = useState<{ key: string; logo: MadeLogo } | null>(null);
   const regenerated = useRef<string[]>([]);
   const [regenerating, setRegenerating] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -343,7 +346,27 @@ const StudioPage = () => {
   // Si pegó su lista, la vista previa ya muestra sus productos (los que tienen precio).
   const ownProducts = current && brief.productsChoice === 'lista' && brief.products?.length ? previewProducts(brief.products, current.categories) : [];
   const shown = current && ownProducts.length ? { ...current, products: ownProducts } : current;
-  const payload = revealed && shown ? { proposal: shown, storeName: brief.storeName || 'Tu tienda', logoDataUrl: brief.logoDataUrl } : null;
+  // Sin logo subido, la vista previa ya muestra el logo que tendrá la tienda (letra real).
+  const logoSpec = revealed && current ? logoSpecFor(current, brief.storeName, brief.logoChoice) : null;
+  const specKey = logoKey(logoSpec);
+  const madeLogo = previewLogo && previewLogo.key === specKey ? previewLogo.logo : null;
+  const payload = revealed && shown
+    ? {
+        proposal: shown,
+        storeName: brief.storeName || 'Tu tienda',
+        logoDataUrl: brief.logoDataUrl ?? madeLogo?.dataUrl ?? null,
+        logoSize: !brief.logoDataUrl && madeLogo ? logoSizes(madeLogo.width, madeLogo.height) : null,
+      }
+    : null;
+  useEffect(() => {
+    if (!logoSpec || brief.logoDataUrl) return;
+    let alive = true;
+    makeLogo(logoSpec)
+      .then((logo) => { if (alive) setPreviewLogo({ key: specKey, logo }); })
+      .catch((e) => console.warn('[Estudio] logo de la vista previa:', e));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [specKey, brief.logoDataUrl]);
   const brandColor = revealed ? current?.colors.primary ?? TOOGI_BLUE : brief.palette?.primary ?? TOOGI_BLUE;
   const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
 
@@ -909,6 +932,7 @@ const StudioPage = () => {
             onFont={(token) => patchCurrent((p) => withFont(p, token), 'font')}
             onConfirm={confirmDesign}
             aiLoading={ai?.status === 'loading'}
+            logoNote={logoSpec?.mark === 'symbol' ? 'El símbolo de tu logo lo dibujo al crear tu tienda; aquí ves tu nombre con la letra que llevará.' : null}
           />
         ) : null;
       case 'panel':

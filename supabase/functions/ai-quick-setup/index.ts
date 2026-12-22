@@ -2,7 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import { generateAndUploadImage, generateWithRetry, saveLogoAndBanner } from '../_shared/generateStoreImage.ts';
 import {
-  creativeBannerPrompt, creativeLogoPrompt, creativeStoryPrompt, logoAspect, sanitizeBrandColors, sanitizeCreative, type BrandColors,
+  creativeBannerPrompt, creativeLogoPrompt, creativeStoryPrompt, creativeSymbolPrompt, logoAspect, sanitizeBrandColors, sanitizeCreative, type BrandColors,
 } from '../_shared/creativeDirection.ts';
 import { buildPrompt, callGemini, type AISetupResponse } from '../_shared/quickSetupPrompt.ts';
 
@@ -72,6 +72,11 @@ function sanitizeStudioMeta(raw: any): Record<string, unknown> | null {
     directions: Array.isArray(raw.directions) ? raw.directions.slice(0, 12).map(id) : [],
     final_direction: id(raw.final_direction),
     regenerations: n(raw.regenerations),
+    // Cómo se hizo el logo: vector (letra real, sin IA), simbolo (IA solo el símbolo +
+    // nombre del Estudio), subido o ia (imagen completa de la IA).
+    logo_source: ['vector', 'simbolo', 'subido', 'ia'].includes(raw.logo_source) ? raw.logo_source : null,
+    logo_mark: id(raw.logo_mark),
+    logo_family: id(raw.logo_family),
   };
 }
 
@@ -88,7 +93,11 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta, creative: rawCreative } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta, creative: rawCreative, logoSymbolOnly: rawSymbolOnly, studioLogo: rawStudioLogo } = await req.json();
+    // Del Estudio: ya trae su logo hecho con letra real (y guardado): aquí no se genera ni se toca.
+    const studioLogo = rawStudioLogo === true && !uploadedLogoUrl;
+    // Del Estudio: la IA dibuja solo el símbolo y el Estudio le pone el nombre con una letra real.
+    const logoSymbolOnly = rawSymbolOnly === true && !uploadedLogoUrl && !studioLogo;
     // Del Estudio: los colores que el vendedor eligió (el logo y las fotos se hacen con
     // esos, no con los que proponga la IA) y su preferencia de ambiente.
     const brandColors = sanitizeBrandColors(rawBrandColors);
@@ -233,15 +242,17 @@ serve(async (req) => {
 
     // 4b. Generar logo y banner principal con IA (en paralelo para ahorrar tiempo)
     const businessHint = description.length > 120 ? description.substring(0, 120) + '...' : description;
-    const logoPromptText = creativeLogoPrompt(aiResult.store_name, creative, colors);
+    const logoPromptText = logoSymbolOnly
+      ? creativeSymbolPrompt(aiResult.store_name, creative, colors)
+      : creativeLogoPrompt(aiResult.store_name, creative, colors);
     const bannerPromptText = creativeBannerPrompt(aiResult.store_name, businessHint, creative, colors);
 
     // Si el usuario subió su propio logo, usamos ese y solo generamos el banner.
     // Si no, generamos logo Y banner en paralelo.
     const [generatedLogoUrl, bannerUrl] = await Promise.all([
-      uploadedLogoUrl
+      uploadedLogoUrl || studioLogo
         ? Promise.resolve(null)
-        : generateWithRetry(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors, { aspectRatio: logoAspect(creative) }),
+        : generateWithRetry(supabase, googleApiKey, logoPromptText, 'logos', tenantId, 'logo', imageGenErrors, { aspectRatio: logoSymbolOnly ? '1:1' : logoAspect(creative) }),
       generateWithRetry(supabase, googleApiKey, bannerPromptText, 'banners', tenantId, 'banner', imageGenErrors),
     ]);
 
@@ -408,6 +419,8 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         products_source: ownProducts.length ? 'vendedor' : 'ia',
         logo_generated: !!generatedLogoUrl,
         logo_uploaded: !!uploadedLogoUrl,
+        logo_symbol_only: logoSymbolOnly,
+        logo_from_studio: studioLogo,
         banner_generated: !!bannerUrl,
         product_images_generated: productImagesGenerated,
         story_photos_generated: storyPhotosGenerated,
@@ -432,6 +445,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         product_images_count: productImagesGenerated,
         story_photos_count: storyPhotosGenerated,
         logo_was_uploaded: !!uploadedLogoUrl,
+        logo_symbol_only: logoSymbolOnly,
         image_gen_errors: imageGenErrors.length > 0 ? imageGenErrors : undefined,
         message: '¡Tu tienda está lista! Toogi generó tu plantilla, colores, logo, banner, categorías y productos con fotos.',
       }),

@@ -308,9 +308,12 @@ export const DesignsWidget = ({
   onFont,
   onConfirm,
   aiLoading = false,
+  logoNote = null,
 }: {
   /** La IA está preparando direcciones creativas (se muestran las locales mientras). */
   aiLoading?: boolean;
+  /** Aviso sobre el logo de la vista previa (p. ej. que el símbolo se dibuja al crear la tienda). */
+  logoNote?: string | null;
   /** Los 3 diseños sugeridos tal como se propusieron (para poder regresar a ellos). */
   bases: DesignProposal[];
   selected: number;
@@ -354,6 +357,7 @@ export const DesignsWidget = ({
         ) : aiLoading ? (
           <p className="mt-2 text-xs text-gray-400">Toogi está pensando direcciones para tu marca…</p>
         ) : null}
+        {logoNote && <p className="mt-1 text-xs text-gray-400">{logoNote}</p>}
       </div>
 
       <div>
