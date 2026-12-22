@@ -11,6 +11,7 @@ import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
+import { tickerTextFor } from "@/templates/storeTexts";
 import { getHeroShapeRadius } from "@/lib/heroShapes";
 
 export const TrendyFashionTemplate = (props: any) => {
@@ -29,6 +30,7 @@ export const TrendyFashionTemplate = (props: any) => {
         view = 'home',
         products: catalogProducts
     } = props;
+    const tickerText = tickerTextFor(ticker, categories);
 
     const settings = effectiveSettings || storeData?.settings || {};
     const navigate = useNavigate();
@@ -354,7 +356,7 @@ export const TrendyFashionTemplate = (props: any) => {
             )}
 
             {/* Ticker */}
-            {ticker?.enabled !== false && !isCatalog && (
+            {ticker?.enabled !== false && !isCatalog && tickerText && (
                 <div
                     className="border-y border-gray-300 bg-white py-3 overflow-hidden"
                     style={ticker?.bgColor ? { backgroundColor: ticker.bgColor } : undefined}
@@ -367,11 +369,11 @@ export const TrendyFashionTemplate = (props: any) => {
                                     ...(ticker?.fontSize ? { fontSize: `${ticker.fontSize}px` } : {}),
                                     ...(ticker?.textColor ? { color: ticker.textColor } : {}),
                                 }}
-                            >{ticker?.text || 'NEW COLLECTION • FREE SHIPPING • PREMIUM QUALITY • TRENDY STYLES'}</span>
+                            >{tickerText}</span>
                         </div>
                     ) : (
                         <div className="flex gap-16 whitespace-nowrap trendy-ticker">
-                            {Array(8).fill(ticker?.text || 'NEW COLLECTION • FREE SHIPPING • PREMIUM QUALITY • TRENDY STYLES').map((text, i) => (
+                            {Array(8).fill(tickerText).map((text, i) => (
                                 <span
                                     key={i}
                                     className={`font-bold uppercase tracking-widest text-gray-500 shrink-0 ${ticker?.fontSize ? '' : 'text-xs'}`}

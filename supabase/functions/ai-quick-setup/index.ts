@@ -5,6 +5,7 @@ import {
   creativeBannerPrompt, creativeLogoPrompt, creativeStoryPrompt, creativeSymbolPrompt, logoAspect, sanitizeBrandColors, sanitizeCreative, type BrandColors,
 } from '../_shared/creativeDirection.ts';
 import { buildPrompt, callGemini, type AISetupResponse } from '../_shared/quickSetupPrompt.ts';
+import { cleanAnnouncement, cleanTicker } from '../_shared/storeTexts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -384,17 +385,25 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
     // Si no hubo productos, las fotos de la plantilla igual se esperan aquí.
     await storyPhotosPromise;
 
-    // 6. Guardar anuncio en visual_editor_data si existe
-    if (aiResult.announcement) {
-      // OJO: la tienda solo lee element_id 'top_bar' (useToogoStore); antes se
-      // guardaba como 'announcement_main' y el anuncio nunca se mostraba.
-      const { error: annErr } = await supabase.from('visual_editor_data').upsert({
+    // 6. Barra de aviso y cinta: hablan del producto, sin precios ni promesas
+    // (cleanAnnouncement/cleanTicker quitan lo que se cuele). Se mezclan con lo
+    // que ya hubiera para no perder colores ni tamaños.
+    // OJO: la tienda solo lee 'top_bar' y 'ticker_bar' (useToogoStore).
+    const announcementText = cleanAnnouncement(aiResult.announcement);
+    const tickerText = cleanTicker(aiResult.ticker);
+    if (aiResult.announcement && !announcementText) console.warn('[AI Setup] Anuncio descartado:', aiResult.announcement);
+    if (aiResult.ticker && !tickerText) console.warn('[AI Setup] Cinta descartada:', aiResult.ticker);
+    for (const [type, id, text] of [['announcement', 'top_bar', announcementText], ['ticker', 'ticker_bar', tickerText]] as const) {
+      if (!text) continue;
+      const { data: prev } = await supabase.from('visual_editor_data').select('data')
+        .eq('tenant_id', tenantId).eq('element_type', type).eq('element_id', id).maybeSingle();
+      const { error: txtErr } = await supabase.from('visual_editor_data').upsert({
         tenant_id: tenantId,
-        element_type: 'announcement',
-        element_id: 'top_bar',
-        data: { text: aiResult.announcement, enabled: true },
+        element_type: type,
+        element_id: id,
+        data: { ...((prev?.data as Record<string, unknown>) ?? {}), text, enabled: true },
       }, { onConflict: 'tenant_id,element_type,element_id' });
-      if (annErr) console.error('[AI Setup] Announcement error:', annErr);
+      if (txtErr) console.error(`[AI Setup] ${type} error:`, txtErr);
     }
 
     // 7. Marcar todos los pasos de onboarding como completos

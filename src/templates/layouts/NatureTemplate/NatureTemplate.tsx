@@ -165,9 +165,9 @@ export const NatureTemplate = (props: any) => {
         <div className="min-h-screen font-sans text-gray-900" style={{ backgroundColor: settings?.store_background_color || brandLightBg }}>
 
             {/* Top Bar */}
-            {announcement?.enabled !== false && (
+            {announcement?.enabled !== false && announcement?.text && (
                 <div className="text-white text-center py-2 text-[10px] md:text-xs font-medium tracking-widest uppercase flex justify-center items-center px-4 relative" style={{ backgroundColor: announcement?.bgColor || brandDarkGreen, ...(announcement?.textColor ? { color: announcement.textColor } : {}) }}>
-                    <span>{announcement?.text || "Envío gratis en compras mayores a $999"}</span>
+                    <span>{announcement.text}</span>
                 </div>
             )}
 

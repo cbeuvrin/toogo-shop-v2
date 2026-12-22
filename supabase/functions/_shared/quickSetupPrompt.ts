@@ -28,6 +28,7 @@ export interface AISetupResponse {
   categories: string[];
   products: Array<{ title: string; price_mxn: number; description: string; category?: string }>;
   announcement: string;
+  ticker?: string;
   brand?: unknown;
   logo?: unknown;
   photo?: unknown;
@@ -58,7 +59,7 @@ ${own.length
 7. En "products" devuelve EXACTAMENTE los productos del vendedor, en el mismo orden, con su título y precio tal cual (sin precio: 0). NO inventes productos ni cambies nombres o precios. Escribe para cada uno una descripción de 1-2 frases (si ya trae detalles, úsalos y no inventes datos como material o medidas) y pon en "category" una de tus categorías`
     : `6. Crea 3-5 categorías relevantes (en español, sin la palabra "General")
 7. Crea 3-5 productos placeholder con título, precio en MXN realista para el mercado mexicano, descripción de 1-2 frases y en "category" una de tus categorías`}
-8. Escribe un texto breve para la barra de anuncio superior
+8. Escribe "announcement" (1 frase corta para la barra superior) y "ticker" (3 o 4 frases de 2 a 4 palabras separadas por " • ") con lo importante de los productos: qué son, para qué sirven o qué los distingue. Usa solo lo que dicen la descripción y los productos. PROHIBIDO en estos textos: precios o cantidades de dinero, descuentos, ofertas, envío gratis, envíos o tiempos de entrega, garantías, devoluciones y cualquier promesa que el vendedor no haya escrito. En español.
 ${creativePromptSection(creative)}
 
 RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN texto adicional:
@@ -76,7 +77,8 @@ RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN
     {"title": "nombre", "price_mxn": 299, "description": "descripción corta", "category": "categoría 1"}
   ],
 ${CREATIVE_JSON_FIELDS}
-  "announcement": "string corto para barra superior"
+  "announcement": "frase corta sobre los productos, sin precios ni promesas",
+  "ticker": "frase 1 • frase 2 • frase 3"
 }`;
 }
 

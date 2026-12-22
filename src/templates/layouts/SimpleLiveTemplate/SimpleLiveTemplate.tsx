@@ -10,6 +10,7 @@ import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
+import { tickerTextFor } from "@/templates/storeTexts";
 
 export const SimpleLiveTemplate = (props: any) => {
     const {
@@ -28,6 +29,7 @@ export const SimpleLiveTemplate = (props: any) => {
         view = 'home',
         products: catalogProducts
     } = props;
+    const tickerText = tickerTextFor(ticker, categories);
 
     const settings = effectiveSettings || storeData?.settings || {};
     const hideNav = useHideOnScroll();
@@ -178,9 +180,9 @@ export const SimpleLiveTemplate = (props: any) => {
     return (
         <div className="min-h-screen font-sans text-black" style={{ backgroundColor: settings?.store_background_color || '#ffffff' }}>
             {/* Top Bar */}
-            {(announcement?.enabled !== false) && (
+            {(announcement?.enabled !== false) && announcement?.text && (
                 <div className="bg-gray-100 py-2 text-center text-xs font-semibold tracking-wide" style={{ ...(announcement?.bgColor ? { backgroundColor: announcement.bgColor } : {}), ...(announcement?.textColor ? { color: announcement.textColor } : {}) }}>
-                    {announcement?.text || "¡Nuevos estilos cada semana! Visita el catálogo y encuentra tu look 👯‍♀️"}
+                    {announcement.text}
                 </div>
             )}
 
@@ -390,7 +392,7 @@ export const SimpleLiveTemplate = (props: any) => {
 
                         {/* Scrolling Ticker / USPs */}
                         {
-                            (ticker?.enabled !== false) && (
+                            (ticker?.enabled !== false) && tickerText && (
                                 <div
                                     className="bg-black text-white py-3 overflow-hidden whitespace-nowrap"
                                     style={{
@@ -403,20 +405,20 @@ export const SimpleLiveTemplate = (props: any) => {
                                             className={`flex justify-center font-bold uppercase tracking-widest ${ticker?.fontSize ? '' : 'text-xs'}`}
                                             style={ticker?.fontSize ? { fontSize: `${ticker.fontSize}px` } : undefined}
                                         >
-                                            <span>{ticker?.text || "Nuevos estilos cada semana"}</span>
+                                            <span>{tickerText}</span>
                                         </div>
                                     ) : (
                                         <div
                                             className={`flex gap-16 justify-center font-bold uppercase tracking-widest animate-marquee ${ticker?.fontSize ? '' : 'text-xs'}`}
                                             style={ticker?.fontSize ? { fontSize: `${ticker.fontSize}px` } : undefined}
                                         >
-                                            <span>{ticker?.text || "Nuevos estilos cada semana"}</span>
+                                            <span>{tickerText}</span>
                                             <span>•</span>
-                                            <span>{ticker?.text || "Nuevos estilos cada semana"}</span>
+                                            <span>{tickerText}</span>
                                             <span>•</span>
-                                            <span>{ticker?.text || "Nuevos estilos cada semana"}</span>
+                                            <span>{tickerText}</span>
                                             <span>•</span>
-                                            <span>{ticker?.text || "Nuevos estilos cada semana"}</span>
+                                            <span>{tickerText}</span>
                                         </div>
                                     )}
                                 </div>

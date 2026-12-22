@@ -10,6 +10,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { storeDisplayName } from "@/utils/storeDisplayName";
+import { tickerTextFor } from "@/templates/storeTexts";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
@@ -34,6 +35,7 @@ export const FashionTemplate = (props: any) => {
         welcomeMessage,
         featuredProducts: featuredProductIds,
     } = props;
+    const tickerText = tickerTextFor(ticker, categories);
 
     const settings = effectiveSettings || storeData?.settings || {};
     const navigate = useNavigate();
@@ -330,7 +332,7 @@ export const FashionTemplate = (props: any) => {
             )}
 
             {/* ─── TICKER ─── */}
-            {(ticker?.enabled !== false) && !isCatalog && (
+            {(ticker?.enabled !== false) && !isCatalog && tickerText && (
                 <div
                     className="border-y-2 border-black bg-white py-4 overflow-hidden"
                     style={ticker?.bgColor ? { backgroundColor: ticker.bgColor } : undefined}
@@ -343,8 +345,8 @@ export const FashionTemplate = (props: any) => {
                         }}
                     >
                         {(ticker?.animated === false
-                            ? [ticker?.text || "SOPORTE 24/7 • CALIDAD PREMIUM • ENVÍO GRATIS • GARANTÍA TOTAL"]
-                            : Array(8).fill(ticker?.text || "SOPORTE 24/7 • CALIDAD PREMIUM • ENVÍO GRATIS • GARANTÍA TOTAL")
+                            ? [tickerText]
+                            : Array(8).fill(tickerText)
                         ).map((text, i) => (
                             <span key={i} className="shrink-0">{text}</span>
                         ))}

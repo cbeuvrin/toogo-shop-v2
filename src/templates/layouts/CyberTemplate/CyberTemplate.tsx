@@ -10,6 +10,7 @@ import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
+import { tickerTextFor } from "@/templates/storeTexts";
 import { footerTextColors } from "@/utils/contrastColor";
 
 export const CyberTemplate = (props: any) => {
@@ -89,7 +90,8 @@ export const CyberTemplate = (props: any) => {
     const heroBanner = banners?.[0];
     const topCategories = categories?.filter((c: any) => !c.parent_id && c.show_on_home !== false).slice(0, 5) || [];
 
-    const tickerText = ticker?.text || announcement?.text || '◢ NUEVA TEMPORADA  ◢ ENVÍO INMEDIATO  ◢ 100% GARANTIZADO  ◢ COMPRA SEGURA';
+    // Sin texto propio no se inventan promesas: su aviso o sus categorías.
+    const tickerText = tickerTextFor(ticker, categories, announcement?.text);
 
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     const els = props.heroStyles || {};
@@ -108,7 +110,7 @@ export const CyberTemplate = (props: any) => {
         <div className="min-h-screen font-sans" style={{ backgroundColor: cyberBg, color: cyberText, fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace' }}>
 
             {/* Top ticker — animated marquee or static centered text */}
-            {announcement?.enabled !== false && (
+            {announcement?.enabled !== false && tickerText && (
                 <div className="overflow-hidden border-b" style={{ borderColor: cyberBorder, backgroundColor: ticker?.bgColor || cyberSurface }}>
                     {ticker?.animated === false ? (
                         <div className="flex justify-center whitespace-nowrap py-2">

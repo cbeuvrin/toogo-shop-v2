@@ -11,6 +11,7 @@ import { makeStyleFor, readableOn } from "@/lib/heroStyleFor";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
+import { tickerTextFor } from "@/templates/storeTexts";
 
 export const FashionHeroTemplate = (props: any) => {
     const {
@@ -32,6 +33,7 @@ export const FashionHeroTemplate = (props: any) => {
         welcomeMessage,
         featuredProducts: featuredProductIds,
     } = props;
+    const tickerText = tickerTextFor(ticker, categories);
 
     const settings = effectiveSettings || storeData?.settings || {};
     const navigate = useNavigate();
@@ -468,7 +470,7 @@ export const FashionHeroTemplate = (props: any) => {
             {!isCatalog && (
                 <>
                     {/* Ticker / USP Bar — animated marquee or static centered text */}
-                    {(ticker?.enabled !== false) && (
+                    {(ticker?.enabled !== false) && tickerText && (
                         <div
                             className="bg-black text-white py-3 overflow-hidden whitespace-nowrap"
                             style={{
@@ -481,20 +483,20 @@ export const FashionHeroTemplate = (props: any) => {
                                     className="flex justify-center font-bold uppercase tracking-widest"
                                     style={{ fontSize: `${ticker?.fontSize || 10}px` }}
                                 >
-                                    <span>{ticker?.text || "Envíos en 24h · Calidad Premium · Garantía Total"}</span>
+                                    <span>{tickerText}</span>
                                 </div>
                             ) : (
                                 <div
                                     className="flex gap-16 justify-center font-bold uppercase tracking-widest animate-marquee-fast md:animate-marquee"
                                     style={{ fontSize: `${ticker?.fontSize || 10}px` }}
                                 >
-                                    <span>{ticker?.text || "Envíos en 24h · Calidad Premium · Garantía Total"}</span>
+                                    <span>{tickerText}</span>
                                     <span>•</span>
-                                    <span>{ticker?.text || "Envíos en 24h · Calidad Premium · Garantía Total"}</span>
+                                    <span>{tickerText}</span>
                                     <span>•</span>
-                                    <span>{ticker?.text || "Envíos en 24h · Calidad Premium · Garantía Total"}</span>
+                                    <span>{tickerText}</span>
                                     <span>•</span>
-                                    <span>{ticker?.text || "Envíos en 24h · Calidad Premium · Garantía Total"}</span>
+                                    <span>{tickerText}</span>
                                 </div>
                             )}
                         </div>
