@@ -144,3 +144,10 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+/* Barra inferior fija de la tienda en celular (MobileBottomNav): deja espacio
+   al final de la página para que no tape el pie ni el sello "Hecho con TOOGO". */
+@media (max-width: 767px) {
+  body:has([data-bottom-nav]) {
+    padding-bottom: 80px;
+  }
+}

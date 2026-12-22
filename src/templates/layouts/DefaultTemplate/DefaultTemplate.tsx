@@ -22,6 +22,8 @@ import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useCart } from "@/contexts/CartContext";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
+import { storeDisplayName } from "@/utils/storeDisplayName";
+import { footerTextColors } from "@/utils/contrastColor";
 import React, { useState, useEffect } from "react";
 
 export const DefaultTemplate = (props: any) => {
@@ -66,6 +68,8 @@ export const DefaultTemplate = (props: any) => {
     const [canAddToCart, setCanAddToCart] = useState(false);
     const [selectedVariation, setSelectedVariation] = useState<any>(null);
     const [legalModalOpen, setLegalModalOpen] = useState<string | null>(null);
+    const footerBg = props.sectionBg?.footer || effectiveSettings?.footer_bg_color || '#f9fafb';
+    const footerCol = footerTextColors(footerBg);
 
     // Auto-slide banners
     useEffect(() => {
@@ -290,7 +294,18 @@ export const DefaultTemplate = (props: any) => {
                 </DialogContent>
             </Dialog>
 
-            <ContactSection contactData={contactData} className="hidden md:block" backgroundColor={props.sectionBg?.footer || effectiveSettings?.footer_bg_color} iconColor={effectiveSettings?.footer_icon_color} iconScale={effectiveSettings?.footer_icon_scale} />
+            {/* Pie también en celular (antes estaba oculto y la tienda terminaba sin
+                contacto ni avisos legales). */}
+            <footer style={{ backgroundColor: footerBg }}>
+                <ContactSection contactData={contactData} backgroundColor={props.sectionBg?.footer || effectiveSettings?.footer_bg_color} iconColor={effectiveSettings?.footer_icon_color} iconScale={effectiveSettings?.footer_icon_scale} />
+                <div className="container mx-auto px-4 py-6 border-t flex flex-col md:flex-row items-center justify-between gap-3 text-xs" style={{ color: footerCol.muted, borderColor: footerCol.border }}>
+                    <p className="text-center md:text-left">© {new Date().getFullYear()} {storeDisplayName(effectiveSettings, storeData)}. Todos los derechos reservados.</p>
+                    <div className="flex gap-5">
+                        <a href="/terminos-condiciones" target="_blank" rel="noopener noreferrer" className="hover:opacity-70">Términos</a>
+                        <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="hover:opacity-70">Privacidad</a>
+                    </div>
+                </div>
+            </footer>
             <MobileBottomNav contactData={contactData} cartItemsCount={cartItemsCount} onCartClick={toggleCart} onSearchSubmit={handleSearchSubmit} />
         </div>
     );
