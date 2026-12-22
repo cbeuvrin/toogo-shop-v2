@@ -9,7 +9,9 @@ import { useCart } from "@/contexts/CartContext";
 import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
+import { storeDisplayName } from "@/utils/storeDisplayName";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 
 export const FashionTemplate = (props: any) => {
@@ -80,12 +82,7 @@ export const FashionTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || '#ffffff', footerSurface: props.sectionBg?.footer || footerBgColor });
     // Buttons route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
@@ -447,7 +444,9 @@ export const FashionTemplate = (props: any) => {
                                 </div>
 
                                 <div className="bg-transparent p-6 pb-8">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1 mt-1">{settings?.store_name || "Marca"}</p>
+                                    {(settings?.store_name || props.storeData?.tenant?.name) && (
+                                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1 mt-1">{settings?.store_name || props.storeData?.tenant?.name}</p>
+                                    )}
                                     <h3 className="text-sm font-medium text-black mb-3 line-clamp-2 md:line-clamp-1">{product.title || product.name}</h3>
                                     <div className="flex gap-3 items-center">
                                         {(() => {
@@ -475,7 +474,7 @@ export const FashionTemplate = (props: any) => {
                     <img
                         src={editorialBannerImg}
                         alt="Banner editorial"
-                        className="w-full h-full object-contain lg:object-cover"
+                        className="w-full h-full object-cover"
                         style={{ objectPosition: banners?.[3]?.position || 'center center' }}
                     />
                     <div className="absolute inset-0 bg-black/25 flex items-center justify-center px-6">
@@ -515,13 +514,11 @@ export const FashionTemplate = (props: any) => {
                     <div className="w-full h-[55vh] md:h-[70vh] bg-gray-900 relative overflow-hidden">
                         {textBanner?.imageUrl ? (
                             <>
-                                <img src={textBanner.imageUrl} className="w-full h-full object-contain lg:object-cover absolute inset-0" style={{ objectPosition: textBanner.imagePosition || 'center center' }} alt="Banner" />
+                                <img src={textBanner.imageUrl} className="w-full h-full object-cover absolute inset-0" style={{ objectPosition: textBanner.imagePosition || 'center center' }} alt="Banner" />
                                 <div className="absolute inset-0 bg-black/40" />
                             </>
                         ) : (
-                            <div className="w-full h-full bg-zinc-800 flex items-center justify-center">
-                                <span className="text-zinc-600 font-black text-4xl uppercase tracking-tighter">Área de banner</span>
-                            </div>
+                            <div className="w-full h-full bg-zinc-800" />
                         )}
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10">
                             <h2 className="text-4xl sm:text-5xl md:text-8xl font-black text-white uppercase italic tracking-tighter break-words mb-6 drop-shadow-md">
@@ -555,7 +552,7 @@ export const FashionTemplate = (props: any) => {
                     )}
                 </div>
                 <div className="text-center" style={{ color: footerCol.text }}>
-                    © {new Date().getFullYear()} {settings?.store_name || "TIENDA FASHION"}
+                    © {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}
                 </div>
                 <div className="flex gap-6">
                     <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-70" style={{ color: footerCol.muted }}>Política de Privacidad</a>

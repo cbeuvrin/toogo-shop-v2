@@ -8,6 +8,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
@@ -79,15 +80,7 @@ export const BauhausTemplate = (props: any) => {
     const { style: cardTextStyle } = useCardStyle();
     // Only include keys that actually have a value, so merging with a base style
     // (e.g. { color: bauhausRed, ...styleFor(k) }) never wipes the base with undefined.
-    const styleFor = (k: string) => {
-        const e = els?.[k] || {};
-        const st: any = {};
-        if (e.fontFamily) st.fontFamily = heroFontFamily(e.fontFamily);
-        if (e.fontSize) st.fontSize = `${e.fontSize}px`;
-        if (e.color) st.color = e.color;
-        if (e.bgColor) st.backgroundColor = e.bgColor;
-        return st;
-    };
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || bauhausBg, footerSurface: props.sectionBg?.footer || bauhausBg });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) {
@@ -374,7 +367,7 @@ export const BauhausTemplate = (props: any) => {
                         </div>
                     </div>
                     <div className="border-t-2 pt-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs font-bold tracking-widest uppercase" style={{ borderColor: bauhausBlack }}>
-                        <span>© {new Date().getFullYear()} {storeDisplayName(settings)}</span>
+                        <span>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}</span>
                         <span>Powered by Toogo</span>
                     </div>
                 </div>

@@ -7,6 +7,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { HamburgerButton } from "@/components/ui/HamburgerButton";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor, readableOn } from "@/lib/heroStyleFor";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
@@ -344,15 +345,8 @@ export const FashionHeroTemplate = (props: any) => {
                 {/* Text Side — each text element can carry its own styles from the
                     Indico per-element editor (props.heroStyles.{eyebrow|title|message|cta1|cta2}). */}
                 {(() => {
-                  const fontTok = heroFontFamily;
                   const s = props.heroStyles || {};
-                  const styleFor = (k: 'eyebrow' | 'title' | 'message' | 'cta1' | 'cta2') => ({
-                    fontFamily: fontTok(s?.[k]?.fontFamily),
-                    fontSize: s?.[k]?.fontSize ? `${s[k].fontSize}px` : undefined,
-                    color: s?.[k]?.color || undefined,
-                    // Buttons (cta1/cta2) can override their background; text nodes leave it undefined.
-                    backgroundColor: s?.[k]?.bgColor || undefined,
-                  });
+                  const styleFor = makeStyleFor(s, { heroSurface: props.sectionBg?.hero || '#ffffff' });
                   return (
                     <div className="w-full lg:w-2/5 flex flex-col justify-center px-6 sm:px-8 md:px-14 py-12 sm:py-16 bg-white min-w-0" style={{ backgroundColor: props.sectionBg?.hero || undefined }}>
                         <p
@@ -559,7 +553,7 @@ export const FashionHeroTemplate = (props: any) => {
                                             >
                                                 <Heart className={`w-4 h-4 ${favorites?.includes(product.id) ? "fill-black" : ""}`} />
                                             </button>
-                                            <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
+                                            <div className="absolute bottom-3 left-3 right-3 md:bottom-4 md:left-4 md:right-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity md:translate-y-2 md:group-hover:translate-y-0 duration-300">
                                                 <Button
                                                     className="w-full bg-white/90 text-black hover:bg-white font-bold backdrop-blur-sm text-xs rounded-none"
                                                     style={{
@@ -607,11 +601,9 @@ export const FashionHeroTemplate = (props: any) => {
                                         <div className="absolute inset-0 bg-black/40" />
                                     </>
                                 ) : secondaryBanner ? (
-                                    <img src={secondaryBanner.imageUrl || secondaryBanner.image} className="w-full h-full object-contain lg:object-cover opacity-80" alt="Mid Banner" />
+                                    <img src={secondaryBanner.imageUrl || secondaryBanner.image} className="w-full h-full object-cover opacity-80" alt="Mid Banner" />
                                 ) : (
-                                    <div className="w-full h-full bg-zinc-800 flex items-center justify-center">
-                                        <span className="text-zinc-600 font-black text-4xl uppercase">Mid Banner</span>
-                                    </div>
+                                    <div className="w-full h-full bg-zinc-800" />
                                 )}
                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10">
                                     {textBanner?.showTitle !== false && (
@@ -678,7 +670,7 @@ export const FashionHeroTemplate = (props: any) => {
                                     return (
                                         <div key={product.id} className="relative aspect-square md:aspect-[4/3] bg-gray-100 group overflow-hidden cursor-pointer" onClick={() => (props.onProductClick ? props.onProductClick(product) : handleNavigate(`/product/${product.slug || product.id}`))}>
                                             <img src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={product.title} />
-                                            <div className="absolute bottom-8 left-8 right-8">
+                                            <div className="absolute inset-x-0 bottom-0 z-10 pt-16 pb-6 px-6 md:pb-8 md:px-8 bg-gradient-to-t from-black/70 via-black/35 to-transparent">
                                                 <h3 className="text-white text-2xl md:text-3xl font-black uppercase mb-2 drop-shadow-md tracking-tight">{product.title || product.name}</h3>
                                                 <span className="text-white underline font-semibold drop-shadow-md text-sm uppercase tracking-wider">Ver ahora</span>
                                             </div>
@@ -694,7 +686,7 @@ export const FashionHeroTemplate = (props: any) => {
                                     return (
                                         <div key={product.id} className="relative aspect-square md:aspect-[4/3] bg-gray-100 group overflow-hidden cursor-pointer" onClick={() => (props.onProductClick ? props.onProductClick(product) : handleNavigate(`/product/${product.slug || product.id}`))}>
                                             <img src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={product.title} />
-                                            <div className="absolute bottom-8 left-8 right-8">
+                                            <div className="absolute inset-x-0 bottom-0 z-10 pt-16 pb-6 px-6 md:pb-8 md:px-8 bg-gradient-to-t from-black/70 via-black/35 to-transparent">
                                                 <h3 className="text-white text-2xl md:text-3xl font-black uppercase mb-2 drop-shadow-md tracking-tight">{product.title || product.name}</h3>
                                                 <span className="text-white underline font-semibold drop-shadow-md text-sm uppercase tracking-wider">Ver ahora</span>
                                             </div>
@@ -720,7 +712,7 @@ export const FashionHeroTemplate = (props: any) => {
                                 style={{
                                   fontFamily: heroFontFamily(props.heroStyles?.footerHeading1?.fontFamily),
                                   fontSize: props.heroStyles?.footerHeading1?.fontSize ? `${props.heroStyles.footerHeading1.fontSize}px` : undefined,
-                                  color: props.heroStyles?.footerHeading1?.color || undefined,
+                                  color: readableOn(props.heroStyles?.footerHeading1?.color, props.sectionBg?.footer || footerBgColor),
                                 }}
                             >
                                 {props.heroStyles?.footerHeading1?.text || "Contacto"}
@@ -750,7 +742,7 @@ export const FashionHeroTemplate = (props: any) => {
                                 style={{
                                   fontFamily: heroFontFamily(props.heroStyles?.footerHeading2?.fontFamily),
                                   fontSize: props.heroStyles?.footerHeading2?.fontSize ? `${props.heroStyles.footerHeading2.fontSize}px` : undefined,
-                                  color: props.heroStyles?.footerHeading2?.color || undefined,
+                                  color: readableOn(props.heroStyles?.footerHeading2?.color, props.sectionBg?.footer || footerBgColor),
                                 }}
                             >
                                 {props.heroStyles?.footerHeading2?.text || "Ubicación"}
@@ -767,7 +759,7 @@ export const FashionHeroTemplate = (props: any) => {
                                 style={{
                                   fontFamily: heroFontFamily(props.heroStyles?.footerHeading3?.fontFamily),
                                   fontSize: props.heroStyles?.footerHeading3?.fontSize ? `${props.heroStyles.footerHeading3.fontSize}px` : undefined,
-                                  color: props.heroStyles?.footerHeading3?.color || undefined,
+                                  color: readableOn(props.heroStyles?.footerHeading3?.color, props.sectionBg?.footer || footerBgColor),
                                 }}
                             >
                                 {props.heroStyles?.footerHeading3?.text || "Síguenos"}
@@ -784,7 +776,7 @@ export const FashionHeroTemplate = (props: any) => {
                     </div>
 
                     <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-wider" style={{ borderColor: footerCol.border, color: footerCol.muted }}>
-                        <p>© {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados.</p>
+                        <p>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados.</p>
                         <p>Powered by Toogo</p>
                     </div>
                 </div>

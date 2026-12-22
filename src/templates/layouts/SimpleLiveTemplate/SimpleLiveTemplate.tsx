@@ -7,6 +7,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
@@ -83,12 +84,7 @@ export const SimpleLiveTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || settings?.footer_bg_color || '#000000' });
     // Buttons route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
@@ -288,14 +284,16 @@ export const SimpleLiveTemplate = (props: any) => {
 
 
             {/* Hero Section */}
-            <div className="relative w-full aspect-[4/3] md:aspect-[21/9] bg-gray-200 overflow-hidden" >
+            {/* En celular: alto mínimo y crece con el texto (antes 4:3 fijo cortaba el título arriba). */}
+            <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[21/9] bg-gray-200 flex flex-col justify-end" >
                 <img
                     src={mainBanner?.imageUrl || mainBanner?.image || "/placeholder.svg"}
                     alt="Hero"
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-8 md:p-16">
-                    <h1 className="text-white text-4xl md:text-6xl font-extrabold uppercase mb-4 max-w-2xl leading-tight" style={styleFor('title')}>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="relative flex flex-col justify-end px-6 pt-24 pb-10 md:p-16">
+                    <h1 className="text-white text-[2.5rem] md:text-6xl font-extrabold uppercase mb-4 max-w-2xl leading-[1.05] whitespace-pre-line break-words" style={styleFor('title')}>
                         {props.welcomeTitle || settings?.welcome_title || "Para Nuestros Atletas Híbridos"}
                     </h1>
                     <p className="text-white/90 text-sm md:text-lg mb-8 max-w-xl font-medium" style={styleFor('message')}>
@@ -447,7 +445,7 @@ export const SimpleLiveTemplate = (props: any) => {
                                                     <Heart className={`w-4 h-4 ${favorites?.includes(product.id) ? "fill-black" : ""}`} />
                                                 </button>
                                                 {!isService && (
-                                                    <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
+                                                    <div className="absolute bottom-3 left-3 right-3 md:bottom-4 md:left-4 md:right-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity md:translate-y-2 md:group-hover:translate-y-0 duration-300">
                                                         <Button
                                                             className="w-full bg-white/90 text-black hover:bg-white font-bold backdrop-blur-sm"
                                                             onClick={(e) => {
@@ -459,7 +457,7 @@ export const SimpleLiveTemplate = (props: any) => {
                                                                 }
                                                             }}
                                                         >
-                                                            {isVariable ? 'Ver opciones' : 'Quick Add +'}
+                                                            {isVariable ? 'Ver opciones' : 'Agregar +'}
                                                         </Button>
                                                     </div>
                                                 )}
@@ -496,17 +494,15 @@ export const SimpleLiveTemplate = (props: any) => {
                                             <>
                                                 <img
                                                     src={textBanner.imageUrl}
-                                                    className="w-full h-full object-contain lg:object-cover opacity-80 absolute inset-0"
+                                                    className="w-full h-full object-cover opacity-80 absolute inset-0"
                                                     alt="Banner Background"
                                                 />
                                                 <div className="absolute inset-0 bg-black/40" />
                                             </>
                                         ) : secondaryBanner ? (
-                                            <img src={secondaryBanner.imageUrl || secondaryBanner.image} className="w-full h-full object-contain lg:object-cover opacity-80" />
+                                            <img src={secondaryBanner.imageUrl || secondaryBanner.image} className="w-full h-full object-cover opacity-80" />
                                         ) : (
-                                            <div className="w-full h-full bg-zinc-800 flex items-center justify-center">
-                                                <span className="text-zinc-600 font-bold text-4xl uppercase">Área de Banner</span>
-                                            </div>
+                                            <div className="w-full h-full bg-zinc-800" />
                                         )}
                                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10">
                                             <h2 className="text-4xl sm:text-5xl md:text-8xl font-black text-white uppercase italic tracking-tighter break-words mb-6">
@@ -546,7 +542,7 @@ export const SimpleLiveTemplate = (props: any) => {
                                         return (
                                             <div key={product.id} className="relative aspect-square md:aspect-[4/3] bg-gray-100 group overflow-hidden cursor-pointer" onClick={() => (props.onProductClick ? props.onProductClick(product) : handleNavigate(`/product/${product.slug || product.id}`))}>
                                                 <img src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                                                <div className="absolute bottom-8 left-8">
+                                                <div className="absolute inset-x-0 bottom-0 z-10 pt-16 pb-6 px-6 md:pb-8 md:px-8 bg-gradient-to-t from-black/70 via-black/35 to-transparent">
                                                     <h3 className="text-white text-3xl font-bold uppercase mb-2 drop-shadow-md">{product.title || product.name}</h3>
                                                     <span className="text-white underline font-semibold drop-shadow-md">Ver ahora</span>
                                                 </div>
@@ -562,7 +558,7 @@ export const SimpleLiveTemplate = (props: any) => {
                                         return (
                                             <div key={product.id} className="relative aspect-square md:aspect-[4/3] bg-gray-100 group overflow-hidden cursor-pointer" onClick={() => (props.onProductClick ? props.onProductClick(product) : handleNavigate(`/product/${product.slug || product.id}`))}>
                                                 <img src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                                                <div className="absolute bottom-8 left-8">
+                                                <div className="absolute inset-x-0 bottom-0 z-10 pt-16 pb-6 px-6 md:pb-8 md:px-8 bg-gradient-to-t from-black/70 via-black/35 to-transparent">
                                                     <h3 className="text-white text-3xl font-bold uppercase mb-2 drop-shadow-md">{product.title || product.name}</h3>
                                                     <span className="text-white underline font-semibold drop-shadow-md">Ver ahora</span>
                                                 </div>
@@ -624,7 +620,7 @@ export const SimpleLiveTemplate = (props: any) => {
                     </div>
 
                     <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-wider" style={{ borderColor: footerCol.border, color: footerCol.muted }}>
-                        <p>© {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados.</p>
+                        <p>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados.</p>
                         <p>Powered by Toogo</p>
                     </div>
                 </div>

@@ -8,6 +8,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 import { getHeroShapeRadius } from "@/lib/heroShapes";
@@ -79,12 +80,7 @@ export const TrendyFashionTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // Everything is an optional override — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || settings?.store_background_color || '#e8f0ef', footerSurface: props.sectionBg?.footer || footerBgColor });
     // Buttons can route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
@@ -153,7 +149,9 @@ export const TrendyFashionTemplate = (props: any) => {
                 </button>
             </div>
             <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">{settings?.store_name || 'Brand'}</p>
+                {(settings?.store_name || props.storeData?.tenant?.name) && (
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">{settings?.store_name || props.storeData?.tenant?.name}</p>
+                )}
                 <h3 className="font-medium text-gray-900 text-sm leading-snug line-clamp-2 mb-1 group-hover:text-gray-600">{product.title || product.name}</h3>
                 {isQuoteOnly ? (
                     <span className="font-bold text-gray-900 text-sm italic">A cotizar</span>
@@ -500,7 +498,7 @@ export const TrendyFashionTemplate = (props: any) => {
                         </div>
                     </div>
                     <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-wider" style={{ borderColor: footerCol.border, color: footerCol.muted }}>
-                        <p>© {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados.</p>
+                        <p>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados.</p>
                         <p>Powered by Toogo</p>
                     </div>
                 </div>

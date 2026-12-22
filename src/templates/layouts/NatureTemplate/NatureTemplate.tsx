@@ -7,6 +7,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
@@ -91,12 +92,7 @@ export const NatureTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || footerBgColor });
     // Buttons route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
@@ -421,7 +417,7 @@ export const NatureTemplate = (props: any) => {
                         </div>
                     </div>
                     <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-widest font-semibold" style={{ borderColor: footerCol.border, color: footerCol.muted }}>
-                        <p>© {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados.</p>
+                        <p>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados.</p>
                         <div className="flex gap-4">
                             <a href="/terminos-condiciones" target="_blank" rel="noopener noreferrer" className="hover:opacity-70">Términos</a>
                             <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="hover:opacity-70">Privacidad</a>

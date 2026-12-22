@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-import { optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
+import { makeTransparentLogo, optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -214,21 +214,35 @@ async function generateAndUploadImage(
   errorCollector: string[]
 ): Promise<string | null> {
   let lastError = '';
+  // Proporción pedida a Gemini: sin esto el banner "16:9" llegaba como cuadrado
+  // con franjas blancas. Solo los modelos 2.5 aceptan imageConfig.
+  const isBannerLike = filePrefix === 'banner' || /^story_/.test(filePrefix);
+  const aspectRatio = isBannerLike ? '16:9' : '1:1';
+  const callModel = (model: string, withAspect: boolean) =>
+    fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${googleApiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: withAspect
+            ? { responseModalities: ['IMAGE', 'TEXT'], imageConfig: { aspectRatio } }
+            : { responseModalities: ['IMAGE', 'TEXT'] },
+        }),
+      }
+    );
 
   for (const model of IMAGE_MODELS) {
     try {
       console.log(`[AI Setup] 🎨 Trying ${model} for ${filePrefix}...`);
-      const imageRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${googleApiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
-          }),
-        }
-      );
+      const wantsAspect = model.startsWith('gemini-2.5');
+      let imageRes = await callModel(model, wantsAspect);
+      if (!imageRes.ok && imageRes.status === 400 && wantsAspect) {
+        // Si el modelo no acepta imageConfig, se repite sin proporción.
+        console.warn(`[AI Setup] ⚠️ ${model} rechazó imageConfig para ${filePrefix}; reintento sin proporción`);
+        imageRes = await callModel(model, false);
+      }
 
       if (!imageRes.ok) {
         const errTxt = await imageRes.text();
@@ -250,10 +264,11 @@ async function generateAndUploadImage(
       const rawMimeType = inlinePart.inlineData.mimeType || 'image/png';
       const rawBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
       // Gemini entrega PNG de 1-2.5 MB: fotos y banner se suben en JPEG (~100 KB).
-      // El logo se queda en PNG.
+      // El logo se queda en PNG, sin el fondo blanco (transparente) y recortado.
+      // Banner e historias: se recortan las franjas lisas si Gemini las puso.
       const { bytes, mimeType, ext } = bucket === 'logos'
-        ? { bytes: rawBytes, mimeType: rawMimeType, ext: rawMimeType.includes('jpeg') ? 'jpg' : 'png' }
-        : await optimizeGeneratedImage(rawBytes, rawMimeType, /^(product|story)_/.test(filePrefix) ? 1200 : 1920);
+        ? await makeTransparentLogo(rawBytes, rawMimeType)
+        : await optimizeGeneratedImage(rawBytes, rawMimeType, /^(product|story)_/.test(filePrefix) ? 1200 : 1920, { trimBands: isBannerLike });
       const fileName = `ai-generated/${tenantId}/${filePrefix}_${Date.now()}.${ext}`;
 
       const { error: uploadErr } = await supabase.storage

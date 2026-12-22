@@ -8,6 +8,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
@@ -85,12 +86,7 @@ export const PremiumBrandTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     const els = props.heroStyles || {};
     const { style: cardTextStyle } = useCardStyle();
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || footColor });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) {
@@ -246,7 +242,7 @@ export const PremiumBrandTemplate = (props: any) => {
             {!isCatalog && (
                 <section className="relative w-full min-h-[500px] lg:h-[70vh] flex items-center bg-gray-100">
                     {banners?.[0] ? (
-                        <img src={banners[0].imageUrl || banners[0].image} alt="Hero" className="absolute inset-0 w-full h-full object-contain lg:object-cover" style={{ objectPosition: banners[0].position || 'center' }} />
+                        <img src={banners[0].imageUrl || banners[0].image} alt="Hero" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: banners[0].position || 'center' }} />
                     ) : (
                         <div className="absolute inset-0 w-full h-full bg-gray-200"></div>
                     )}
@@ -460,7 +456,7 @@ export const PremiumBrandTemplate = (props: any) => {
                         </div>
                     </div>
                     <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs uppercase tracking-widest" style={{ borderColor: footerCol.border, color: footerCol.muted }}>
-                        <p>© {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados.</p>
+                        <p>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados.</p>
                         <p>Powered by Toogo</p>
                     </div>
                 </div>

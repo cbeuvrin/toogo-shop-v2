@@ -21,6 +21,7 @@ import { CartSidebar } from "@/components/cart/CartSidebar";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useCart } from "@/contexts/CartContext";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import React, { useState, useEffect } from "react";
 
 export const DefaultTemplate = (props: any) => {
@@ -58,14 +59,7 @@ export const DefaultTemplate = (props: any) => {
 
     // Indico-level per-element styles (hero.styles[key]).
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => {
-        const e = els?.[k] || {};
-        const st: any = {};
-        if (e.fontFamily) st.fontFamily = heroFontFamily(e.fontFamily);
-        if (e.fontSize) st.fontSize = `${e.fontSize}px`;
-        if (e.color) st.color = e.color;
-        return st;
-    };
+    const styleFor = makeStyleFor(els, {});
     const [currentBanner, setCurrentBanner] = useState(0);
     const [currentPrice, setCurrentPrice] = useState(0);
     const [currentStock, setCurrentStock] = useState(0);

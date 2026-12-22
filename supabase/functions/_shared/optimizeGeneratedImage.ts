@@ -37,21 +37,36 @@ const extFor = (mimeType: string) => (mimeType.includes('jpeg') || mimeType.incl
 
 /**
  * @param maxDim lado mayor máximo en px (1200 fotos de producto, 1920 banners).
+ * @param opts.trimBands recorta franjas lisas (blancas o negras) arriba/abajo y a
+ *   los lados. Gemini a veces entrega el banner "16:9" dentro de un cuadrado con
+ *   franjas blancas, y en la tienda se veía una tira de foto en medio del hero.
  */
 export async function optimizeGeneratedImage(
   bytes: Uint8Array,
   mimeType: string,
   maxDim: number,
+  opts: { trimBands?: boolean } = {},
 ): Promise<OptimizedImage> {
   const original: OptimizedImage = { bytes, mimeType, ext: extFor(mimeType) };
   try {
-    if (!isPng(bytes) || bytes.length < SKIP_BELOW_BYTES) return original;
+    if (!isPng(bytes) || (bytes.length < SKIP_BELOW_BYTES && !opts.trimBands)) return original;
 
     const started = performance.now();
     const png = await decodePng(bytes);
     if (!png) return original; // transparente o muy grande
 
     let { width, height, rgb } = png;
+    let trimmed = false;
+    if (opts.trimBands) {
+      const box = findBands(rgb, width, height);
+      if (box) {
+        rgb = cropRgb(rgb, width, box);
+        console.log(`[optimizeGeneratedImage] Franjas recortadas: ${width}x${height} -> ${box.w}x${box.h}`);
+        width = box.w;
+        height = box.h;
+        trimmed = true;
+      }
+    }
     const scale = Math.min(1, maxDim / Math.max(width, height));
     if (scale < 1) {
       const w = Math.max(1, Math.round(width * scale));
@@ -62,7 +77,7 @@ export async function optimizeGeneratedImage(
     }
 
     const jpeg = encodeJpeg(rgb, width, height, JPEG_QUALITY);
-    if (jpeg.length > bytes.length * (1 - MIN_SAVINGS)) return original;
+    if (!trimmed && jpeg.length > bytes.length * (1 - MIN_SAVINGS)) return original;
 
     console.log(
       `[optimizeGeneratedImage] PNG ${png.width}x${png.height} ${kb(bytes.length)} -> JPEG ${width}x${height} ${kb(jpeg.length)} en ${Math.round(performance.now() - started)} ms`,
@@ -644,5 +659,252 @@ function magnitude(v: number) {
   return s;
 }
 
+// ---------------------------------------------------------------------------
+// Franjas lisas (letterbox) en banners
+// ---------------------------------------------------------------------------
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/** Fila/columna lisa y casi blanca o casi negra (no un cielo con degradado). */
+function lineIsBand(rgb: Uint8Array, start: number, step: number, count: number): boolean {
+  let r = 0, g = 0, b = 0, n = 0;
+  const every = Math.max(1, Math.floor(count / 128));
+  for (let i = 0; i < count; i += every, n++) {
+    const o = start + i * step;
+    r += rgb[o]; g += rgb[o + 1]; b += rgb[o + 2];
+  }
+  r /= n; g /= n; b /= n;
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (lum < 236 && lum > 18) return false;
+  for (let i = 0; i < count; i += every) {
+    const o = start + i * step;
+    if (Math.abs(rgb[o] - r) > 14 || Math.abs(rgb[o + 1] - g) > 14 || Math.abs(rgb[o + 2] - b) > 14) return false;
+  }
+  return true;
+}
+
+function findBands(rgb: Uint8Array, w: number, h: number): Box | null {
+  const row = (y: number) => lineIsBand(rgb, y * w * 3, 3, w);
+  const col = (x: number) => lineIsBand(rgb, x * 3, w * 3, h);
+  let top = 0, bottom = h, left = 0, right = w;
+  while (top < h * 0.35 && row(top)) top++;
+  while (bottom > h * 0.65 && row(bottom - 1)) bottom--;
+  while (left < w * 0.35 && col(left)) left++;
+  while (right > w * 0.65 && col(right - 1)) right--;
+  const cutV = top + (h - bottom);
+  const cutH = left + (w - right);
+  // Solo si hay franjas de verdad (>= 4 % del alto o ancho); 2 px de margen
+  // extra para no dejar la línea de transición clara.
+  if (cutV < h * 0.04 && cutH < w * 0.04) return null;
+  if (cutV >= h * 0.04) { top = Math.min(top + 2, bottom - 1); bottom = Math.max(bottom - 2, top + 1); } else { top = 0; bottom = h; }
+  if (cutH >= w * 0.04) { left = Math.min(left + 2, right - 1); right = Math.max(right - 2, left + 1); } else { left = 0; right = w; }
+  return { x: left, y: top, w: right - left, h: bottom - top };
+}
+
+function cropRgb(rgb: Uint8Array, w: number, box: Box): Uint8Array {
+  const out = new Uint8Array(box.w * box.h * 3);
+  for (let y = 0; y < box.h; y++) {
+    const from = ((box.y + y) * w + box.x) * 3;
+    out.set(rgb.subarray(from, from + box.w * 3), y * box.w * 3);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Logo con fondo transparente
+// ---------------------------------------------------------------------------
+
+/**
+ * Gemini no entrega transparencia: el logo llega con fondo blanco liso y en la
+ * tienda se veía un cuadro blanco sobre navbars y pies de color. Aquí se quita
+ * el fondo que toca los bordes (relleno por inundación, así el blanco dentro del
+ * dibujo se respeta), se suaviza el borde y se recorta al contenido.
+ * Nunca lanza: ante cualquier duda devuelve la imagen original.
+ */
+export async function makeTransparentLogo(bytes: Uint8Array, mimeType: string): Promise<OptimizedImage> {
+  const original: OptimizedImage = { bytes, mimeType, ext: extFor(mimeType) };
+  try {
+    if (!isPng(bytes)) return original;
+    const started = performance.now();
+    const png = await decodePng(bytes);
+    if (!png) return original; // ya trae transparencia (o es enorme)
+    const { width: w, height: h, rgb } = png;
+    const rgba = logoAlpha(rgb, w, h);
+    if (!rgba) return original;
+    const box = alphaBox(rgba, w, h);
+    if (!box) return original;
+    const cropped = new Uint8Array(box.w * box.h * 4);
+    for (let y = 0; y < box.h; y++) {
+      const from = ((box.y + y) * w + box.x) * 4;
+      cropped.set(rgba.subarray(from, from + box.w * 4), y * box.w * 4);
+    }
+    const out = await encodePngRgba(cropped, box.w, box.h);
+    console.log(
+      `[makeTransparentLogo] ${w}x${h} ${kb(bytes.length)} -> PNG transparente ${box.w}x${box.h} ${kb(out.length)} en ${Math.round(performance.now() - started)} ms`,
+    );
+    return { bytes: out, mimeType: 'image/png', ext: 'png' };
+  } catch (err) {
+    console.warn('[makeTransparentLogo] No se pudo quitar el fondo, se sube el original:', err);
+    return original;
+  }
+}
+
+/** Distancia por canal (la mayor de las tres). */
+const dist = (rgb: Uint8Array, o: number, bg: number[]) =>
+  Math.max(Math.abs(rgb[o] - bg[0]), Math.abs(rgb[o + 1] - bg[1]), Math.abs(rgb[o + 2] - bg[2]));
+
+const BG_TOLERANCE = 30; // ruido del fondo "blanco" de Gemini
+const EDGE_SOFT = 120; // hasta aquí el borde se vuelve semitransparente
+
+function logoAlpha(rgb: Uint8Array, w: number, h: number): Uint8Array | null {
+  // Fondo = promedio de las 4 esquinas, solo si son parecidas y claras.
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1].map((p) => p * 3);
+  const bg = [0, 1, 2].map((c) => Math.round(corners.reduce((s, o) => s + rgb[o + c], 0) / 4));
+  if (corners.some((o) => dist(rgb, o, bg) > 24)) return null;
+  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 200) return null;
+
+  const n = w * h;
+  const isBg = new Uint8Array(n);
+  const stack = new Int32Array(n);
+  let sp = 0;
+  const push = (p: number) => {
+    if (!isBg[p] && dist(rgb, p * 3, bg) <= BG_TOLERANCE) { isBg[p] = 1; stack[sp++] = p; }
+  };
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % w;
+    if (x > 0) push(p - 1);
+    if (x < w - 1) push(p + 1);
+    if (p >= w) push(p - w);
+    if (p < n - w) push(p + w);
+  }
+
+  // Huecos encerrados del color del fondo (el ojo de la "a", "b", "o"...): si
+  // son chicos también son fondo. Las zonas blancas grandes (relleno de una
+  // figura) se quedan, porque son parte del dibujo.
+  const seen = new Uint8Array(n);
+  const comp = new Int32Array(n);
+  const maxHole = Math.round(n * 0.004);
+  for (let start = 0; start < n; start++) {
+    if (isBg[start] || seen[start] || dist(rgb, start * 3, bg) > BG_TOLERANCE) continue;
+    let size = 0;
+    sp = 0;
+    seen[start] = 1;
+    stack[sp++] = start;
+    while (sp > 0) {
+      const p = stack[--sp];
+      comp[size++] = p;
+      const x = p % w;
+      const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < n - w ? p + w : -1];
+      for (const q of nb) {
+        if (q >= 0 && !seen[q] && !isBg[q] && dist(rgb, q * 3, bg) <= BG_TOLERANCE) { seen[q] = 1; stack[sp++] = q; }
+      }
+    }
+    if (size <= maxHole) for (let i = 0; i < size; i++) isBg[comp[i]] = 1;
+  }
+
+  let bgCount = 0;
+  for (let p = 0; p < n; p++) bgCount += isBg[p];
+  if (bgCount < n * 0.05 || bgCount > n * 0.995) return null; // sin fondo claro, o imagen vacía
+
+  const out = new Uint8Array(n * 4);
+  for (let p = 0; p < n; p++) {
+    const o3 = p * 3, o4 = p * 4;
+    if (isBg[p]) continue; // alfa 0
+    let a = 255;
+    const x = p % w;
+    const touchesBg = (x > 0 && isBg[p - 1]) || (x < w - 1 && isBg[p + 1]) || (p >= w && isBg[p - w]) || (p < n - w && isBg[p + w]);
+    if (touchesBg) {
+      const d = dist(rgb, o3, bg);
+      if (d < EDGE_SOFT) a = Math.max(0, Math.min(255, Math.round(((d - BG_TOLERANCE) / (EDGE_SOFT - BG_TOLERANCE)) * 255)));
+    }
+    if (a === 0) continue;
+    const k = a / 255;
+    for (let c = 0; c < 3; c++) {
+      // Quita la mezcla con el fondo para que el borde no quede con halo blanco.
+      out[o4 + c] = a === 255 ? rgb[o3 + c] : Math.max(0, Math.min(255, Math.round(bg[c] + (rgb[o3 + c] - bg[c]) / k)));
+    }
+    out[o4 + 3] = a;
+  }
+  return out;
+}
+
+/** Caja del contenido visible con un margen del 4 %. */
+function alphaBox(rgba: Uint8Array, w: number, h: number): Box | null {
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (rgba[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.04);
+  const x = Math.max(0, minX - pad), y = Math.max(0, minY - pad);
+  return { x, y, w: Math.min(w, maxX + pad + 1) - x, h: Math.min(h, maxY + pad + 1) - y };
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(parts: Uint8Array[]): number {
+  let c = 0xffffffff;
+  for (const part of parts) for (let i = 0; i < part.length; i++) c = CRC_TABLE[(c ^ part[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+async function deflateZlib(data: Uint8Array): Promise<Uint8Array> {
+  // 'deflate' = formato zlib (cabecera + adler32), justo lo que pide IDAT.
+  const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/** PNG RGBA de 8 bits con filtro Sub en cada fila. */
+async function encodePngRgba(rgba: Uint8Array, w: number, h: number): Promise<Uint8Array> {
+  const stride = w * 4;
+  const raw = new Uint8Array(h * (stride + 1));
+  for (let y = 0; y < h; y++) {
+    const src = y * stride;
+    const dst = y * (stride + 1);
+    raw[dst] = 1; // Sub
+    for (let i = 0; i < stride; i++) raw[dst + 1 + i] = (rgba[src + i] - (i >= 4 ? rgba[src + i - 4] : 0)) & 0xff;
+  }
+  const idat = await deflateZlib(raw);
+  const ihdr = new Uint8Array(13);
+  const dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, w);
+  dv.setUint32(4, h);
+  ihdr.set([8, 6, 0, 0, 0], 8); // 8 bits, RGBA, deflate, filtro estándar, sin entrelazado
+  const chunk = (type: string, data: Uint8Array) => {
+    const out = new Uint8Array(12 + data.length);
+    const v = new DataView(out.buffer);
+    v.setUint32(0, data.length);
+    const t = new Uint8Array([...type].map((ch) => ch.charCodeAt(0)));
+    out.set(t, 4);
+    out.set(data, 8);
+    v.setUint32(8 + data.length, crc32([t, data]));
+    return out;
+  };
+  const parts = [new Uint8Array(PNG_SIGNATURE), chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', new Uint8Array(0))];
+  const total = parts.reduce((s, p) => s + p.length, 0);
+  const png = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) { png.set(p, off); off += p.length; }
+  return png;
+}
+
 /** Solo para pruebas. */
-export const __test = { decodePng, encodeJpeg, resizeRgb };
+export const __test = { decodePng, encodeJpeg, resizeRgb, findBands, logoAlpha, encodePngRgba };

@@ -8,6 +8,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 import { footerTextColors } from "@/utils/contrastColor";
 
@@ -93,15 +94,7 @@ export const CyberTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     const els = props.heroStyles || {};
     const { style: cardTextStyle } = useCardStyle();
-    const styleFor = (k: string) => {
-        const e = els?.[k] || {};
-        const st: any = {};
-        if (e.fontFamily) st.fontFamily = heroFontFamily(e.fontFamily);
-        if (e.fontSize) st.fontSize = `${e.fontSize}px`;
-        if (e.color) st.color = e.color;
-        if (e.bgColor) st.backgroundColor = e.bgColor;
-        return st;
-    };
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || cyberBg, footerSurface: footerCustomBg || cyberSurface });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) { window.open(cfg.customUrl, '_blank', 'noopener,noreferrer'); return; }
@@ -211,7 +204,7 @@ export const CyberTemplate = (props: any) => {
                                 </div>
                                 )}
                                 <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black leading-[0.95] tracking-tight uppercase whitespace-pre-line break-words mb-6"
-                                    style={els?.title?.color ? styleFor('title') : {
+                                    style={styleFor('title').color ? styleFor('title') : {
                                         background: `linear-gradient(135deg, ${cyberText} 0%, ${cyberNeon} 50%, ${cyberMagenta} 100%)`,
                                         WebkitBackgroundClip: 'text',
                                         backgroundClip: 'text',
@@ -273,7 +266,7 @@ export const CyberTemplate = (props: any) => {
                                 }} />
                                 <div className="relative aspect-video rounded-2xl overflow-hidden border-2" style={{ borderColor: cyberBorder, backgroundColor: cyberSurface }}>
                                     {heroBanner ? (
-                                        <img src={heroBanner.imageUrl || heroBanner.image} alt="Hero" className="w-full h-full object-contain lg:object-cover" />
+                                        <img src={heroBanner.imageUrl || heroBanner.image} alt="Hero" className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center" style={{
                                             background: `linear-gradient(135deg, ${cyberBg} 0%, ${cyberSurface} 100%)`
@@ -367,7 +360,7 @@ export const CyberTemplate = (props: any) => {
                                                     className="text-[10px] font-bold tracking-widest uppercase opacity-60 hover:opacity-100"
                                                     style={{ color: cyberMagenta }}
                                                 >
-                                                    {(Array.isArray(product.variations) && product.variations.length > 0) ? 'OPC.' : '+ ADD'}
+                                                    {(Array.isArray(product.variations) && product.variations.length > 0) ? 'OPC.' : '+ AGREGAR'}
                                                 </button>
                                             )}
                                         </div>
@@ -471,7 +464,7 @@ export const CyberTemplate = (props: any) => {
                                                     className="text-[10px] font-bold tracking-widest uppercase opacity-60 hover:opacity-100"
                                                     style={{ color: cyberMagenta }}
                                                 >
-                                                    {(Array.isArray(product.variations) && product.variations.length > 0) ? 'OPC.' : '+ ADD'}
+                                                    {(Array.isArray(product.variations) && product.variations.length > 0) ? 'OPC.' : '+ AGREGAR'}
                                                 </button>
                                             )}
                                         </div>
@@ -530,7 +523,7 @@ export const CyberTemplate = (props: any) => {
                         </div>
                     </div>
                     <div className="border-t pt-6 flex flex-col md:flex-row justify-between items-center gap-2 text-xs tracking-[0.2em] uppercase" style={{ borderColor: footBorderColor, color: footMutedColor }}>
-                        <span>© {new Date().getFullYear()} {storeDisplayName(settings)}</span>
+                        <span>© {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}</span>
                         <span>// Powered by Toogo</span>
                     </div>
                 </div>

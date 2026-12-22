@@ -11,6 +11,7 @@ import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
+import { makeStyleFor } from "@/lib/heroStyleFor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 import { footerTextColors } from "@/utils/contrastColor";
 
@@ -56,7 +57,8 @@ const ProductCard = ({ product, addToCart, toggleFavorite, isFavorite, onOpenDet
     // Variable products must pick options first → the hover button opens the
     // detail modal instead of silently adding the base product to the cart.
     const isVariable = Array.isArray(product.variations) && product.variations.length > 0;
-    const hasSale = !isService && product.sale_price_mxn && product.sale_price_mxn < (product.price_mxn || product.price);
+    // Boolean explícito: con sale_price_mxn = 0 la expresión daba 0 y React pintaba un "0" junto al precio.
+    const hasSale = !isService && Number(product.sale_price_mxn) > 0 && Number(product.sale_price_mxn) < Number(product.price_mxn || product.price);
     const displayPrice = hasSale ? product.sale_price_mxn : basePrice;
     return (
         <div className="group cursor-pointer" onClick={() => onOpenDetail?.(product)}>
@@ -81,7 +83,7 @@ const ProductCard = ({ product, addToCart, toggleFavorite, isFavorite, onOpenDet
                 </button>
 
                 {!isService && (
-                    <div className="absolute bottom-0 inset-x-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/50 to-transparent flex justify-center">
+                    <div className="hidden md:flex absolute bottom-0 inset-x-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/50 to-transparent justify-center">
                         <Button
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -110,6 +112,19 @@ const ProductCard = ({ product, addToCart, toggleFavorite, isFavorite, onOpenDet
                         <span className="text-gray-300 line-through font-light">${Number(basePrice).toFixed(2)}</span>
                     )}
                 </div>
+                {/* En celular no hay hover: botón visible bajo el precio. */}
+                {!isService && (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (isVariable) { onOpenDetail?.(product); } else { addToCart(product); }
+                        }}
+                        className="md:hidden mt-3 w-full border border-gray-900 text-gray-900 bg-transparent active:bg-gray-900 active:text-white transition-colors py-2.5 text-[10px] uppercase tracking-[0.18em]"
+                    >
+                        {isVariable ? 'Ver opciones' : 'Agregar'}
+                    </button>
+                )}
             </div>
         </div>
     );
@@ -201,12 +216,7 @@ export const MinimalTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = (k: string) => ({
-        fontFamily: heroFontFamily(els?.[k]?.fontFamily),
-        fontSize: els?.[k]?.fontSize ? `${els[k].fontSize}px` : undefined,
-        color: els?.[k]?.color || undefined,
-        backgroundColor: els?.[k]?.bgColor || undefined,
-    });
+    const styleFor = makeStyleFor(els, { heroSurface: null, footerSurface: props.sectionBg?.footer || footerBgColor });
     // Hero CTA: default scrolls to the product grid; can be re-routed to a
     // category or custom link from the editor (same options as Indico).
     const heroCtaClick = () => {
@@ -306,20 +316,22 @@ export const MinimalTemplate = (props: any) => {
             {/* Hero Section (Only shows when no category is selected, no search, and NOT in catalog mode) */}
             {!selectedCategory && !searchQuery && view !== 'catalog' && (
                 <section className="mb-12 px-4 md:px-6">
-                    <div className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-gray-100">
+                    {/* En celular el hero es vertical (min-h) y crece con el texto; desde sm vuelve a 16:9 / 21:9.
+                        La imagen va de fondo con object-cover para que no queden franjas. */}
+                    <div className="relative bg-gray-100 min-h-[460px] sm:min-h-0 sm:aspect-[16/9] md:aspect-[21/9] flex items-center justify-center">
                         {mainBanner ? (
-                            <img src={mainBanner.image} alt={mainBanner.title || "Banner"} className="w-full h-full object-contain lg:object-cover" style={{ objectPosition: mainBanner.position || 'center center' }} />
+                            <img src={mainBanner.image} alt={mainBanner.title || "Banner"} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: mainBanner.position || 'center center' }} />
                         ) : settings?.banner_url ? (
-                            <img src={settings.banner_url} alt="Hero" className="w-full h-full object-cover" />
+                            <img src={settings.banner_url} alt="Hero" className="absolute inset-0 w-full h-full object-cover" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gray-50 text-gray-300">
+                            <div className="absolute inset-0 flex items-center justify-center bg-gray-50 text-gray-300">
                                 <span className="text-3xl md:text-6xl font-serif italic opacity-20 px-4 text-center">Nueva Colección</span>
                             </div>
                         )}
-                        <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
-                            <div className="text-center text-white px-4">
-                                <h2 className="text-4xl md:text-6xl font-serif mb-4 drop-shadow-md" style={styleFor('title')}>{props.welcomeTitle || settings?.welcome_title || 'Esenciales de Temporada'}</h2>
-                                <p className="text-lg font-light tracking-wide mb-8 drop-shadow-md" style={styleFor('message')}>{props.welcomeMessage || settings?.welcome_message || 'Descubre la nueva colección minimalista.'}</p>
+                        <div className="absolute inset-0 bg-black/30" />
+                        <div className="relative text-center text-white px-6 py-14 max-w-3xl">
+                                <h2 className="text-[2.5rem] leading-[1.05] sm:text-5xl md:text-6xl font-serif mb-4 drop-shadow-md whitespace-pre-line break-words" style={styleFor('title')}>{props.welcomeTitle || settings?.welcome_title || 'Esenciales de Temporada'}</h2>
+                                <p className="text-base sm:text-lg font-light tracking-wide mb-8 drop-shadow-md" style={styleFor('message')}>{props.welcomeMessage || settings?.welcome_message || 'Descubre la nueva colección minimalista.'}</p>
                                 {(els?.cta1?.enabled !== false) && (
                                     <Button
                                         className="bg-white text-black hover:bg-white/90 rounded-none px-8 py-6 text-xs uppercase tracking-[0.2em]"
@@ -329,7 +341,6 @@ export const MinimalTemplate = (props: any) => {
                                         {props.cta1Label || 'Ver colección'}
                                     </Button>
                                 )}
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -393,7 +404,7 @@ export const MinimalTemplate = (props: any) => {
                         <img
                             src={banners[1].imageUrl || banners[1].image}
                             alt="Banner editorial"
-                            className="w-full h-full object-contain lg:object-cover"
+                            className="w-full h-full object-cover"
                             style={{ objectPosition: banners[1].position || 'center center' }}
                         />
                         <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
@@ -475,7 +486,7 @@ export const MinimalTemplate = (props: any) => {
                     </div>
                 </div>
                 <div className="mt-20 text-center text-xs" style={{ color: footerCol.muted }}>
-                    &copy; {new Date().getFullYear()} {storeDisplayName(settings)}. Todos los derechos reservados. Powered by TOOGO.
+                    &copy; {new Date().getFullYear()} {storeDisplayName(settings, props.storeData)}. Todos los derechos reservados. Powered by TOOGO.
                 </div>
             </footer>
 
