@@ -382,7 +382,7 @@ export const CyberTemplate = (props: any) => {
                 <section style={{ backgroundColor: props.sectionBg?.section2 || undefined }}>
                 <div className="container mx-auto px-6 py-16">
                     <div
-                        className="relative overflow-hidden rounded-2xl p-8 md:p-16 border bg-contain lg:bg-cover bg-center bg-no-repeat"
+                        className="relative overflow-hidden rounded-2xl p-8 md:p-16 border bg-cover bg-center bg-no-repeat"
                         style={{
                             borderColor: cyberBorder,
                             backgroundColor: cyberSurface,

@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
+import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { luminance, styleById } from './designEngine';
 import { saveDashboardDesign } from './dashboardDesign';
 import type { DashboardDesign, DesignProposal, StudioBrief, StudioProduct } from './types';
@@ -39,7 +40,7 @@ async function fnError(e: any): Promise<string> {
 
 async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | null> {
   try {
-    const blob = await (await fetch(dataUrl)).blob();
+    const blob = await cleanLogoBlob(await (await fetch(dataUrl)).blob());
     const ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg').replace('svg+xml', 'svg') || 'png';
     const path = `user-uploaded/${tenantId}/logo_${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from('logos').upload(path, blob, { contentType: blob.type, upsert: false });

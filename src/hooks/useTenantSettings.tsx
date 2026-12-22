@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { cleanLogoFile } from '@/utils/cleanLogo';
 import { useTenantContext } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
@@ -168,10 +169,12 @@ export const useTenantSettings = (overrideTenantId?: string) => {
     }
   };
 
-  const uploadLogo = async (file: File): Promise<string | null> => {
+  const uploadLogo = async (originalFile: File): Promise<string | null> => {
     if (!tenantId) return null;
 
     try {
+      // Fondo claro → transparente y sin márgenes vacíos (si aplica).
+      const file = await cleanLogoFile(originalFile);
       // Create a unique filename with timestamp for cache busting
       const fileExt = file.name.split('.').pop();
       const timestamp = Date.now();

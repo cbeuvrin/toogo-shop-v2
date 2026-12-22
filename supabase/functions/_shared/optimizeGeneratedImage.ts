@@ -761,7 +761,9 @@ function logoAlpha(rgb: Uint8Array, w: number, h: number): Uint8Array | null {
   const corners = [0, w - 1, (h - 1) * w, h * w - 1].map((p) => p * 3);
   const bg = [0, 1, 2].map((c) => Math.round(corners.reduce((s, o) => s + rgb[o + c], 0) / 4));
   if (corners.some((o) => dist(rgb, o, bg) > 24)) return null;
-  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 200) return null;
+  // Solo fondo blanco o casi blanco y sin color (lo que se le pide a Gemini).
+  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 228) return null;
+  if (Math.max(...bg) - Math.min(...bg) > 18) return null;
 
   const n = w * h;
   const isBg = new Uint8Array(n);

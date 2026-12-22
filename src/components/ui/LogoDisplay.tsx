@@ -28,7 +28,7 @@ export const LogoDisplay = ({
   size = 'md',
   customSize,
   tenantId,
-  subtleShadow = true,
+  subtleShadow = false,
   logoUrl: propLogoUrl,
   logoSize: propLogoSize,
   logoSizeMobile,

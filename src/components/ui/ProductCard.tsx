@@ -108,13 +108,13 @@ export const ProductCard = ({
           }}
         />
       </div>
-      {hasOffer && <Badge className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-[30px]">
+      {hasOffer && <Badge className="absolute left-2 bottom-2 sm:bottom-auto sm:top-2 z-10 bg-red-500 text-white text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-[30px] whitespace-nowrap">
         -{Math.round((regularPrice - offerPrice) / regularPrice * 100)}% OFF
       </Badge>}
-      {!hasOffer && isBestSeller && <Badge className="absolute top-2 left-2 bg-gray-900 text-white text-xs px-2 py-1 rounded-[30px]">
+      {!hasOffer && isBestSeller && <Badge className="absolute left-2 bottom-2 sm:bottom-auto sm:top-2 z-10 bg-gray-900 text-white text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-[30px] whitespace-nowrap">
         Más vendido
       </Badge>}
-      <Button variant="ghost" size="icon" className="absolute top-2 right-2 bg-white/80 hover:bg-white shadow-sm group-hover:bg-gray-800 group-hover:text-white transition-colors duration-300" onClick={handleFavoriteClick}>
+      <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8 sm:h-10 sm:w-10 bg-white/80 hover:bg-white shadow-sm group-hover:bg-gray-800 group-hover:text-white transition-colors duration-300" onClick={handleFavoriteClick}>
         <Heart className={`h-4 w-4 transition-colors duration-300 ${favorites.includes(product.id) ? 'fill-red-500 text-red-500 group-hover:fill-red-400 group-hover:text-red-400' : 'text-gray-600 group-hover:text-white'}`} />
       </Button>
     </div>

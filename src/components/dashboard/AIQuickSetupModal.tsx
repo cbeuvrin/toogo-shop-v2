@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { cleanLogoFile } from '@/utils/cleanLogo';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -89,11 +90,12 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
 
     setUploadingLogo(true);
     try {
-      const ext = file.name.split('.').pop() || 'png';
+      const clean = await cleanLogoFile(file);
+      const ext = clean.name.split('.').pop() || 'png';
       const path = `user-uploaded/${currentTenantId}/logo_${Date.now()}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from('logos')
-        .upload(path, file, { contentType: file.type, upsert: false });
+        .upload(path, clean, { contentType: clean.type, upsert: false });
       if (uploadErr) throw uploadErr;
       const { data: publicData } = supabase.storage.from('logos').getPublicUrl(path);
       setUploadedLogoUrl(publicData.publicUrl);
