@@ -259,7 +259,9 @@ serve(async (req) => {
     const logoUrl = uploadedLogoUrl || generatedLogoUrl;
 
     // Guardar logo_url (sea el subido o el generado) y el banner principal
-    await saveLogoAndBanner(supabase, tenantId, logoUrl, bannerUrl);
+    // Con símbolo solo, el logo NO se guarda aquí: el Estudio le pone el nombre y lo guarda.
+    // Si eso fallara, la tienda muestra su nombre en texto (no un símbolo suelto sin nombre).
+    await saveLogoAndBanner(supabase, tenantId, logoSymbolOnly ? null : logoUrl, bannerUrl);
 
     // 5. Insertar categorías (excluyendo duplicados con la 'General' del bootstrap)
     const categoriesToInsert = aiResult.categories

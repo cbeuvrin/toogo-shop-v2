@@ -92,7 +92,7 @@ export const AIQuickSetupModal = ({ open, onOpenChange, onComplete }: AIQuickSet
     try {
       const clean = await cleanLogoFile(file);
       const ext = clean.name.split('.').pop() || 'png';
-      const path = `user-uploaded/${currentTenantId}/logo_${Date.now()}.${ext}`;
+      const path = `${currentTenantId}/logo_${Date.now()}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from('logos')
         .upload(path, clean, { contentType: clean.type, upsert: false });

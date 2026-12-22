@@ -44,7 +44,7 @@ async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | n
   try {
     const blob = await cleanLogoBlob(await (await fetch(dataUrl)).blob());
     const ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg').replace('svg+xml', 'svg') || 'png';
-    const path = `user-uploaded/${tenantId}/logo_${Date.now()}.${ext}`;
+    const path = `${tenantId}/logo_${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from('logos').upload(path, blob, { contentType: blob.type, upsert: false });
     if (error) throw error;
     return supabase.storage.from('logos').getPublicUrl(path).data.publicUrl;
@@ -59,7 +59,7 @@ async function uploadLogo(tenantId: string, dataUrl: string): Promise<string | n
 // por lo ancho que es, para que en el celular no se encime con los íconos.
 async function saveStudioLogo(tenantId: string, logo: MadeLogo): Promise<boolean> {
   try {
-    const path = `user-uploaded/${tenantId}/logo_studio_${Date.now()}.png`;
+    const path = `${tenantId}/logo_studio_${Date.now()}.png`;
     const { error } = await supabase.storage.from('logos').upload(path, dataUrlToBlob(logo.dataUrl), { contentType: 'image/png', upsert: false });
     if (error) throw error;
     const url = supabase.storage.from('logos').getPublicUrl(path).data.publicUrl;
@@ -76,12 +76,17 @@ async function saveStudioLogo(tenantId: string, logo: MadeLogo): Promise<boolean
 }
 
 async function makeAndSaveLogo(tenantId: string, spec: LogoSpec, symbolUrl?: string | null): Promise<boolean> {
+  let logo: MadeLogo;
   try {
-    return await saveStudioLogo(tenantId, await makeLogo(spec, symbolUrl));
+    logo = await makeLogo(spec, symbolUrl);
   } catch (e) {
     console.error('[Estudio] no pude hacer el logo:', e);
     return false;
   }
+  // Un reintento: una falla de red al subir dejaba la tienda sin su logo.
+  if (await saveStudioLogo(tenantId, logo)) return true;
+  await new Promise((r) => setTimeout(r, 1200));
+  return saveStudioLogo(tenantId, logo);
 }
 
 // Solo el negocio y el nombre. Antes se le agregaba el estilo con su descripción

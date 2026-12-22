@@ -22,6 +22,9 @@ interface LogoDisplayProps {
   disableFetch?: boolean;
 }
 
+/** Lo más alto que llega el logo de la barra al crecer en monitores grandes (px). */
+const LOGO_GROW_MAX = 76;
+
 export const LogoDisplay = ({
   className = '',
   fallbackText = 'LOGO',
@@ -79,10 +82,17 @@ export const LogoDisplay = ({
   // hasta 1.6x: con altura fija se veía diminuto en una pantalla de 32".
   // Solo el logo de la barra (el que trae logoSize); en el editor (forceDevice),
   // con customSize, en el pie o en el checkout se respeta el tamaño exacto.
+  // Al crecer no pasa de LOGO_GROW_MAX: hay barras de alto fijo (Pacífico y Premium
+  // Brand miden 80 px) y logos encima de la barra; un logo de 80 px crecía a 128 y se
+  // salía. Si ya mide más que eso, se queda como está (no crece).
   const logoHeight = useMemo(() => {
     if (!propLogoSize || customSize || forceDevice || vw <= 1440) return baseHeight;
-    return Math.round(baseHeight * Math.min(1.6, vw / 1440));
+    const grown = Math.round(baseHeight * Math.min(1.6, vw / 1440));
+    return Math.min(grown, Math.max(baseHeight, LOGO_GROW_MAX));
   }, [baseHeight, propLogoSize, customSize, forceDevice, vw]);
+
+  const device = forceDevice ?? (vw < 768 ? 'mobile' : vw < 1024 ? 'tablet' : 'desktop');
+  const logoMaxWidth = device === 'mobile' ? (forceDevice ? '156px' : 'min(40vw, 160px)') : 'min(58vw, 420px)';
 
   if (isLoading && shouldFetchSettings) {
     return (
@@ -109,7 +119,9 @@ export const LogoDisplay = ({
           // Logos anchos (horizontales o solo texto): con la altura fija se salían del
           // encabezado en el celular. Con max-width + object-contain se encogen; los
           // cuadrados no llegan a ese ancho y se ven igual que antes.
-          style={{ height: `${logoHeight}px`, maxWidth: 'min(58vw, 420px)' }}
+          // En el celular, máximo 40vw (~156 px): en los diseños con el logo al centro y
+          // íconos a los dos lados, más ancho se encimaba con la búsqueda.
+          style={{ height: `${logoHeight}px`, maxWidth: logoMaxWidth }}
           className={`w-auto object-contain ${subtleShadow ? 'drop-shadow-sm' : ''} ${className}`}
           onError={(e) => {
             const target = e.target as HTMLImageElement;

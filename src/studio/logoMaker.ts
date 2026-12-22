@@ -397,15 +397,19 @@ export async function makeLogo(spec: LogoSpec, symbolUrl?: string | null): Promi
 }
 
 /**
- * Altura del logo en la barra (rem, como tenant_settings.logo_size) según lo ancho que
- * es: que en el celular no pase de ~150 px de ancho (en los diseños con el logo al
- * centro, el menú a un lado y búsqueda + carrito al otro, más ancho se encima con los
- * íconos) y en escritorio de ~320 px.
+ * Altura del logo en la barra según lo ancho que es, en rem ENTEROS (las columnas
+ * logo_size* de tenant_settings son integer: 1 rem = 16 px). Escritorio hasta ~320 px
+ * de ancho; en el celular 32 px (logos anchos) o 48 px (casi cuadrados): el ancho lo
+ * limita LogoDisplay (40vw), que es lo que evita que se encime con los íconos.
  */
 export function logoSizes(width: number, height: number): { desktop: number; tablet: number; mobile: number } {
   const a = Math.max(0.5, width / Math.max(1, height));
-  const h = (maxW: number, min: number, max: number) => Math.round(Math.max(min, Math.min(max, maxW / a)) / 16 * 100) / 100;
-  return { desktop: h(320, 28, 64), tablet: h(240, 24, 52), mobile: h(150, 18, 44) };
+  const rem = (px: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(px / 16)));
+  return {
+    desktop: rem(Math.min(64, 320 / a), 2, 4),
+    tablet: rem(Math.min(52, 240 / a), 2, 3),
+    mobile: a >= 2.2 ? 2 : 3,
+  };
 }
 
 export function dataUrlToBlob(dataUrl: string): Blob {
