@@ -281,7 +281,7 @@ export const MinimalTemplate = (props: any) => {
                     <div className="scale-75 md:scale-100 origin-center cursor-pointer" onClick={() => setSelectedCategory(null)}>
                         <LogoDisplay
                             logoUrl={settings?.logo_url}
-                            logoSize={settings?.logo_size || 'md'}
+                            logoSize={settings?.logo_size}
                             fallbackText={settings?.store_name || 'LOGO'}
                             disableFetch={true}
                             className="text-2xl md:text-3xl font-serif font-bold tracking-tighter"

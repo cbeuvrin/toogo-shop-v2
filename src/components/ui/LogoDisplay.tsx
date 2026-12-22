@@ -50,7 +50,7 @@ export const LogoDisplay = ({
 
   // Pick the right size for the current device. forceDevice (editor preview)
   // overrides the actual window width; otherwise we read window.innerWidth.
-  const logoHeight = useMemo(() => {
+  const baseHeight = useMemo(() => {
     if (customSize) return customSize;
     const device = forceDevice
       ?? (vw < 768 ? 'mobile' : vw < 1024 ? 'tablet' : 'desktop');
@@ -74,6 +74,15 @@ export const LogoDisplay = ({
     const defaultHeights = { sm: 32, md: 48, lg: 64 };
     return defaultHeights[size];
   }, [settings?.logo_size, (settings as any)?.logo_size_mobile, (settings as any)?.logo_size_tablet, propLogoSize, logoSizeMobile, logoSizeTablet, forceDevice, vw, size, customSize, shouldFetchSettings]);
+
+  // En monitores grandes (más de 1440 px de ancho) el logo crece con la pantalla,
+  // hasta 1.6x: con altura fija se veía diminuto en una pantalla de 32".
+  // Solo el logo de la barra (el que trae logoSize); en el editor (forceDevice),
+  // con customSize, en el pie o en el checkout se respeta el tamaño exacto.
+  const logoHeight = useMemo(() => {
+    if (!propLogoSize || customSize || forceDevice || vw <= 1440) return baseHeight;
+    return Math.round(baseHeight * Math.min(1.6, vw / 1440));
+  }, [baseHeight, propLogoSize, customSize, forceDevice, vw]);
 
   if (isLoading && shouldFetchSettings) {
     return (
