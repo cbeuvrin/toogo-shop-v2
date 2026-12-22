@@ -51,6 +51,8 @@ import { MinimalTemplate } from "@/templates/layouts/MinimalTemplate/MinimalTemp
 import { CyberTemplate } from "@/templates/layouts/CyberTemplate/CyberTemplate";
 import { BauhausTemplate } from "@/templates/layouts/BauhausTemplate/BauhausTemplate";
 import { ProductDetailModal } from "@/templates/productDetail/ProductDetailModal";
+import { useToogoStore } from "@/hooks/store/useToogoStore";
+import { TemplateRenderer } from "@/pages/Tienda";
 
 interface Product {
   id: string;
@@ -89,6 +91,11 @@ const Catalogo = () => {
   const { products, isLoading: productsLoading } = useProducts();
   const { categories, isLoading: categoriesLoading } = useCategories();
   const { settings: tenantSettings } = useTenantSettings();
+  // Los mismos datos que la portada (anuncio, cinta, estilos y fondos editados, banners
+  // por dispositivo, menú…): las plantillas se pintan con TemplateRenderer igual que en
+  // /tienda. Antes el catálogo armaba sus props a mano y se le olvidaban: sin anuncio,
+  // Pacífico mostraba su texto de ejemplo y Nature «envío gratis…» inventado.
+  const store = useToogoStore();
   // Settings from the public RPC (anonymous-visitor friendly). Fall back to the
   // private hook settings for authenticated admin views (they're identical shape).
   const [publicSettings, setPublicSettings] = useState<any>(null);
@@ -794,7 +801,7 @@ const Catalogo = () => {
     </Card>
   );
 
-  if (loading) {
+  if (loading || store.isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -819,6 +826,11 @@ const Catalogo = () => {
       effectiveSettings={settings}
     />
   );
+  // Encabezado del catálogo: el nombre de la categoría elegida (no el título de la portada).
+  const selectedCat = selectedCategory === 'all' ? null : categories.find((cat: any) =>
+    cat.slug === selectedCategory || cat.id === selectedCategory || cat.name?.toLowerCase() === selectedCategory);
+  const catalogTitle = selectedCat?.name || (searchTerm.trim() ? `Resultados para «${searchTerm.trim()}»` : 'Catálogo');
+
   const commonTemplateProps: any = {
     storeData: { settings, tenant: { id: tenantId } },
     products: filteredProducts,
@@ -835,54 +847,25 @@ const Catalogo = () => {
     onProductClick: setSelectedProduct,
   };
 
-  if (templateId === 'simple_live') {
-    return (<><SimpleLiveTemplate {...commonTemplateProps} featuredProducts={[]} />{catalogModal}</>);
-  }
-
-  if (templateId === 'fashion_hero') {
+  // Las 10 plantillas: mismo render que la portada, en modo catálogo, con los productos
+  // filtrados y el nombre de la categoría para su encabezado. (La plantilla propia
+  // «custom» aún no tiene vista de catálogo: sigue con el catálogo genérico de abajo.)
+  const TEMPLATE_IDS = ['default', 'simple_live', 'sidebar', 'fashion_hero', 'trendy_fashion', 'nature', 'premium_brand', 'fashion', 'cyber', 'bauhaus', 'minimal'];
+  if (TEMPLATE_IDS.includes(templateId) && store.effectiveSettings) {
     return (<>
-      <FashionHeroTemplate
-        {...commonTemplateProps}
+      <TemplateRenderer
+        {...store}
+        effectiveSettings={{ ...store.effectiveSettings, template_id: templateId }}
+        view="catalog"
+        products={filteredProducts}
+        categories={categories}
         featuredProducts={[]}
-        cta1Label={heroData?.cta1Label}
-        cta2Label={heroData?.cta2Label}
-        eyebrowText={heroData?.eyebrowText}
-        heroStyles={heroData?.styles}
-        sectionBg={heroData?.sectionBg}
-        hamburgerCount={heroData?.hamburgerCount}
-        hamburgerThickness={heroData?.hamburgerThickness}
-        hamburgerSize={heroData?.hamburgerSize}
+        catalogTitle={catalogTitle}
+        catalogCount={filteredProducts.length}
+        onProductClick={setSelectedProduct}
       />
       {catalogModal}
     </>);
-  }
-
-  if (templateId === 'trendy_fashion') {
-    return (<><TrendyFashionTemplate {...commonTemplateProps} heroShape={heroData?.shape} heroShapeScale={heroData?.scale} />{catalogModal}</>);
-  }
-
-  if (templateId === 'nature') {
-    return (<><NatureTemplate {...commonTemplateProps} />{catalogModal}</>);
-  }
-
-  if (templateId === 'premium_brand') {
-    return (<><PremiumBrandTemplate {...commonTemplateProps} />{catalogModal}</>);
-  }
-
-  if (templateId === 'fashion') {
-    return (<><FashionTemplate {...commonTemplateProps} />{catalogModal}</>);
-  }
-
-  if (templateId === 'cyber') {
-    return (<><CyberTemplate {...commonTemplateProps} />{catalogModal}</>);
-  }
-
-  if (templateId === 'bauhaus') {
-    return (<><BauhausTemplate {...commonTemplateProps} />{catalogModal}</>);
-  }
-
-  if (templateId === 'minimal') {
-    return (<><MinimalTemplate {...commonTemplateProps} />{catalogModal}</>);
   }
 
   return (
@@ -1005,7 +988,7 @@ const Catalogo = () => {
         </div>
       </header>
 
-      {/* Hero Section - Same as Home */}
+      {/* Encabezado del catálogo: dice la categoría (antes repetía el título de la portada) */}
       {banners.length > 0 && (
         <div className="relative w-full aspect-[4/3] md:aspect-[21/9] bg-gray-200 overflow-hidden mb-8">
           <img
@@ -1015,10 +998,10 @@ const Catalogo = () => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-8 md:p-16">
             <h1 className="text-white text-3xl md:text-5xl font-extrabold uppercase mb-2 max-w-2xl leading-tight">
-              {heroData?.title || settings?.welcome_title || "Catálogo"}
+              {catalogTitle}
             </h1>
             <p className="text-white/90 text-sm md:text-lg max-w-xl font-medium">
-              {heroData?.message || settings?.welcome_message || "Explora nuestros productos"}
+              {filteredProducts.length === 1 ? '1 producto' : `${filteredProducts.length} productos`}
             </p>
           </div>
         </div>

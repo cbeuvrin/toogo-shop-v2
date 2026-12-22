@@ -212,7 +212,7 @@ export const BauhausTemplate = (props: any) => {
                     <div>
                         <div className="text-sm font-bold tracking-widest uppercase mb-2" style={{ color: bauhausRed }}>02 — Catálogo</div>
                         <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter" style={styleFor('sectionTitle1')}>
-                            {isCatalog ? 'Productos' : (els?.sectionTitle1?.text || 'Selección')}
+                            {isCatalog ? (props.catalogTitle || 'Productos') : (els?.sectionTitle1?.text || 'Selección')}
                         </h2>
                     </div>
                     {!isCatalog && (

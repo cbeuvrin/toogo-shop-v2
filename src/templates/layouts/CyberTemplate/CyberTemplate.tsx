@@ -298,7 +298,7 @@ export const CyberTemplate = (props: any) => {
                 <div className="flex items-end justify-between mb-12">
                     <div>
                         <div className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: cyberNeon, ...styleFor('sectionEyebrow1') }}>{els?.sectionEyebrow1?.text || 'PRODUCTS'}</div>
-                        <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight" style={styleFor('sectionTitle1')}>{isCatalog ? 'Catálogo' : elText('sectionTitle1', 'Drops activos')}</h2>
+                        <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight" style={styleFor('sectionTitle1')}>{isCatalog ? (props.catalogTitle || 'Catálogo') : elText('sectionTitle1', 'Drops activos')}</h2>
                     </div>
                     {!isCatalog && (
                         <button

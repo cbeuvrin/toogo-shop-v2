@@ -372,7 +372,7 @@ export const FashionTemplate = (props: any) => {
                         })}
                     </div>
 
-                    <h1 className="text-3xl font-black uppercase tracking-tighter mb-8">Catálogo</h1>
+                    <h1 className="text-3xl font-black uppercase tracking-tighter mb-8">{props.catalogTitle || 'Catálogo'}</h1>
 
                     {displayProducts.length > 0 ? (
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-8 md:gap-y-16">

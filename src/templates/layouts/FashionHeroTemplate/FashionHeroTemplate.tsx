@@ -174,7 +174,8 @@ export const FashionHeroTemplate = (props: any) => {
                   // Nav stays mounted so ResizeObserver can keep measuring it. When
                   // navOverflows is true we visually hide it (visibility:hidden, not display:none)
                   // and show the hamburger in its place.
-                  const showNavVisible = !isCatalog && !navOverflows;
+                  // También en el catálogo: antes se quitaba y el menú desaparecía al entrar a una categoría.
+                  const showNavVisible = !navOverflows;
                   return (
                 <div className="w-full px-6 min-h-16 py-3 grid items-center gap-4" style={{ gridTemplateColumns: '1fr auto 1fr' }}>
 
@@ -191,22 +192,25 @@ export const FashionHeroTemplate = (props: any) => {
                         className={`${showNavVisible ? 'md:hidden' : 'md:block'}`}
                       />
                       {/* Visible desktop nav when there is room */}
-                      {!isCatalog && showNavVisible && (
+                      {showNavVisible && (
                           <nav className="hidden md:flex gap-7 text-sm font-medium text-gray-600 whitespace-nowrap">
-                              {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
-                                  <button
-                                      key={cat.id}
-                                      onClick={() => handleNavigate('/catalogo', { category: cat.name.toLowerCase() })}
-                                      className="hover:text-black transition-colors uppercase tracking-wider text-xs flex-shrink-0"
-                                      style={navInline}
-                                  >
-                                      {cat.name}
-                                  </button>
-                              ))}
+                              {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => {
+                                  const isActive = isCatalog && !!activeCategory && (activeCategory === cat.slug || activeCategory === cat.id || activeCategory === cat.name?.toLowerCase());
+                                  return (
+                                      <button
+                                          key={cat.id}
+                                          onClick={() => handleNavigate('/catalogo', { category: cat.name.toLowerCase() })}
+                                          className={`hover:text-black transition-colors uppercase tracking-wider text-xs flex-shrink-0 ${isActive ? 'underline underline-offset-8 decoration-2' : ''}`}
+                                          style={navInline}
+                                      >
+                                          {cat.name}
+                                      </button>
+                                  );
+                              })}
                           </nav>
                       )}
                       {/* Off-screen measurer — same content/styles so we know the intrinsic width */}
-                      {!isCatalog && (
+                      {(
                         <div
                           ref={navMeasurerRef}
                           aria-hidden="true"
@@ -440,7 +444,7 @@ export const FashionHeroTemplate = (props: any) => {
                     </div>
 
                     <div className="container mx-auto px-6 py-6 min-h-[50vh]">
-                        <h2 className="text-2xl font-black uppercase mb-6 tracking-tighter">Catálogo</h2>
+                        <h2 className="text-2xl font-black uppercase mb-6 tracking-tighter">{props.catalogTitle || 'Catálogo'}</h2>
                         {displayProducts.length > 0 ? (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
                                 {displayProducts.map((product: any) => (

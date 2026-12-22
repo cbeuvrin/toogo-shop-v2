@@ -116,6 +116,19 @@ export const DefaultTemplate = (props: any) => {
         };
     }) || [];
 
+    // Vista de catálogo (/catalogo): misma barra y menú que la portada, sin el banner
+    // de la portada; título con la categoría, filtros y la cuadrícula de productos.
+    const isCatalog = props.view === 'catalog';
+    const urlCategory = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') : null;
+    const isActiveCat = (cat: any) => !!urlCategory && (urlCategory === cat.slug || urlCategory === cat.id || urlCategory === cat.name?.toLowerCase());
+    const goCatalog = (cat?: any) => {
+        const p = new URLSearchParams();
+        const host = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('host') : null;
+        if (host) p.set('host', host);
+        if (cat) p.set('category', cat.slug || cat.name.toLowerCase());
+        navigate(`/catalogo${p.toString() ? `?${p}` : ''}`);
+    };
+
     // "Más vendidos": hand-picked featured products when chosen in the editor,
     // otherwise the first 8 products as fallback.
     const featuredIds = props.featuredProducts;
@@ -251,7 +264,7 @@ export const DefaultTemplate = (props: any) => {
                 </Button>
             </div>
 
-            {banners && banners.length > 0 && <section className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[8/3] overflow-hidden bg-gray-100">
+            {!isCatalog && banners && banners.length > 0 && <section className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[8/3] overflow-hidden bg-gray-100">
                 <div className="relative w-full h-full">
                     {banners.map((banner: any, index: number) => <div key={banner.id} className={`absolute inset-0 transition-opacity duration-500 bg-no-repeat bg-center bg-cover ${index === currentBanner ? "opacity-100" : "opacity-0"}`} style={{ backgroundImage: `url(${banner.image})`, backgroundPosition: banner.position || 'center' }} />)}
                 </div>
@@ -262,7 +275,32 @@ export const DefaultTemplate = (props: any) => {
             </section>}
 
             {/* Products area — background editable via sectionBg.section1 */}
-            <div style={{ backgroundColor: props.sectionBg?.section1 || undefined }}>
+            {isCatalog && <div style={{ backgroundColor: props.sectionBg?.section1 || undefined }}>
+                <main className="container mx-auto px-4 py-8 md:py-12 min-h-[60vh]">
+                    <h1 className="text-3xl md:text-4xl font-bold mb-2" style={styleFor('sectionTitle1')}>{props.catalogTitle || 'Catálogo'}</h1>
+                    <p className="text-sm text-gray-500 mb-6">{formattedProducts.length === 1 ? '1 producto' : `${formattedProducts.length} productos`}</p>
+                    <div className="flex flex-wrap gap-2 mb-8">
+                        <button onClick={() => goCatalog()} className={`rounded-full border px-4 py-1.5 text-sm transition ${!urlCategory ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-500'}`}>Todos</button>
+                        {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
+                            <button key={cat.id} onClick={() => goCatalog(cat)} className={`rounded-full border px-4 py-1.5 text-sm transition ${isActiveCat(cat) ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-500'}`}>{cat.name}</button>
+                        ))}
+                    </div>
+                    {formattedProducts.length > 0 ? (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                            {formattedProducts.map((product: any) => (
+                                <ProductCard key={product.id} product={product} onProductClick={openProductModalLocal} onToggleFavorite={toggleFavorite} favorites={favorites} hoverColor={effectiveSettings?.product_card_hover_color} cardBgColor={effectiveSettings?.product_card_bg_color} />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center py-20 text-gray-500">
+                            <p className="text-lg">No se encontraron productos.</p>
+                            <button onClick={() => goCatalog()} className="mt-2 text-sm underline">Ver todo el catálogo</button>
+                        </div>
+                    )}
+                </main>
+            </div>}
+
+            {!isCatalog && <div style={{ backgroundColor: props.sectionBg?.section1 || undefined }}>
                 {bestSellers.length > 0 && <div className="relative -mt-8 md:-mt-20 z-10 w-full px-4 pt-8 pb-4">
                     <AutoCarousel title="Más vendidos" products={bestSellers} isBestSellers={true} onProductClick={openProductModalLocal} onToggleFavorite={toggleFavorite} favorites={favorites} hoverColor={effectiveSettings?.product_card_hover_color} cardBgColor={effectiveSettings?.product_card_bg_color} />
                 </div>}
@@ -270,7 +308,7 @@ export const DefaultTemplate = (props: any) => {
                 <main className="container mx-auto px-4 py-8 space-y-12">
                     {categoriesWithProducts.map(category => <AutoCarousel key={category.name} title={els?.[`sectionTitle_${category.id}`]?.text || category.name} products={category.products} onProductClick={openProductModalLocal} onViewMore={() => navigate(`/catalogo?category=${category.slug || category.name}`)} onToggleFavorite={toggleFavorite} favorites={favorites} hoverColor={effectiveSettings?.product_card_hover_color} cardBgColor={effectiveSettings?.product_card_bg_color} titleStyle={styleFor(`sectionTitle_${category.id}`)} viewMoreText={els?.viewMore?.text || undefined} viewMoreStyle={styleFor('viewMore')} />)}
                 </main>
-            </div>
+            </div>}
 
             {/* Modals */}
             <Dialog open={productModalOpen} onOpenChange={closeProductModalLocal}>

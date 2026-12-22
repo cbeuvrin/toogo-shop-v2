@@ -10,6 +10,7 @@ import { useCart } from "@/contexts/CartContext";
 import { LogoDisplay } from "@/components/ui/LogoDisplay";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
@@ -181,6 +182,28 @@ export const MinimalTemplate = (props: any) => {
 
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
+
+    // En el catálogo la categoría viene de la URL (/catalogo?category=…): la pestaña activa
+    // es esa y al tocar otra se navega (los productos ya llegan filtrados por categoría;
+    // antes «Todo» quedaba marcado y filtrar aquí no encontraba nada).
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const isCatalog = view === 'catalog';
+    const urlCategory = searchParams.get('category');
+    const urlCat = isCatalog && urlCategory
+        ? categories?.find((c: any) => c.slug === urlCategory || c.id === urlCategory || c.name?.toLowerCase() === urlCategory)
+        : null;
+    useEffect(() => {
+        if (isCatalog) setSelectedCategory(urlCat?.id ?? null);
+    }, [isCatalog, urlCat?.id]);
+    const pickCategory = (cat: any | null) => {
+        if (!isCatalog) return setSelectedCategory(cat?.id ?? null);
+        const p = new URLSearchParams();
+        const host = searchParams.get('host');
+        if (host) p.set('host', host);
+        if (cat) p.set('category', cat.name.toLowerCase());
+        navigate(`/catalogo${p.toString() ? `?${p}` : ''}`);
+    };
     const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     // Cart Logic from Context (using context for state, but props for add)
@@ -352,13 +375,13 @@ export const MinimalTemplate = (props: any) => {
             <div className="container mx-auto px-4 md:px-6 mb-12 overflow-x-auto">
                 <ul className="flex flex-nowrap md:flex-wrap items-center justify-start md:justify-center gap-8 text-sm uppercase tracking-widest text-gray-500 font-medium min-w-max md:min-w-0 pb-4 md:pb-0">
                     <li>
-                        <button onClick={() => setSelectedCategory(null)} className={`hover:text-black transition-colors ${selectedCategory === null ? 'text-black border-b border-black' : ''}`}>
+                        <button onClick={() => pickCategory(null)} className={`hover:text-black transition-colors ${selectedCategory === null ? 'text-black border-b border-black' : ''}`}>
                             Todo
                         </button>
                     </li>
                     {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
                         <li key={cat.id}>
-                            <button onClick={() => setSelectedCategory(cat.id)} className={`hover:text-black transition-colors ${selectedCategory === cat.id ? 'text-black border-b border-black' : ''}`}>
+                            <button onClick={() => pickCategory(cat)} className={`hover:text-black transition-colors ${selectedCategory === cat.id ? 'text-black border-b border-black' : ''}`}>
                                 {cat.name}
                             </button>
                         </li>
@@ -369,10 +392,10 @@ export const MinimalTemplate = (props: any) => {
             {/* Main Content */}
             <main id="products" className="px-4 md:px-6 pb-20 min-h-[60vh]" style={{ backgroundColor: props.sectionBg?.section1 || undefined }}>
               <div className="container mx-auto">
-                {selectedCategory && (
+                {(selectedCategory || isCatalog) && (
                     <div className="text-center mb-12">
                         <h2 className="text-3xl font-serif mb-2">
-                            {categories?.find((c: any) => c.id === selectedCategory)?.name}
+                            {isCatalog ? (props.catalogTitle || 'Catálogo') : categories?.find((c: any) => c.id === selectedCategory)?.name}
                         </h2>
                         <div className="w-12 h-0.5 bg-black mx-auto"></div>
                     </div>

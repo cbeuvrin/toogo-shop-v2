@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ShoppingCart, Heart, Search, Menu, X, User, ChevronRight, Play } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,27 @@ export const SimpleLiveTemplate = (props: any) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [showMobileSearch, setShowMobileSearch] = useState(false);
+
+    // El menú de escritorio va a la izquierda del logo centrado: con varias categorías
+    // (o pantallas de 1280-1440 px) se encimaba con el logo. Si no cabe, se esconde y
+    // queda el botón de menú, como en el celular.
+    const headerRowRef = useRef<HTMLDivElement>(null);
+    const navRef = useRef<HTMLElement>(null);
+    const logoWrapRef = useRef<HTMLDivElement>(null);
+    const [navFits, setNavFits] = useState(true);
+    useEffect(() => {
+        const row = headerRowRef.current, nav = navRef.current, logo = logoWrapRef.current;
+        if (!row || !nav || !logo || typeof ResizeObserver === 'undefined') return;
+        const check = () => {
+            const start = row.getBoundingClientRect().left + 24; // px-6
+            const room = logo.getBoundingClientRect().left - start - 24;
+            setNavFits(nav.scrollWidth <= room);
+        };
+        check();
+        const ro = new ResizeObserver(check);
+        ro.observe(row); ro.observe(logo); ro.observe(nav);
+        return () => ro.disconnect();
+    }, [categories]);
 
     const handleNavigate = (path: string, params: Record<string, string> = {}) => {
         const newParams = new URLSearchParams();
@@ -165,35 +186,33 @@ export const SimpleLiveTemplate = (props: any) => {
 
             {/* Header */}
             <header className={`sticky top-0 z-50 border-b border-transparent transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${hideNav ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`} style={{ backgroundColor: props.sectionBg?.navbar || settings?.navbar_bg_color || '#ffffff' }}>
-                <div className="w-full px-6 h-20 flex items-center justify-between">
+                <div ref={headerRowRef} className="w-full px-6 h-20 flex items-center justify-between">
 
 
 
-                    {/* Left Nav (Desktop) - Only on Home View */}
-                    {!isCatalog ? (
-                        <nav className="hidden md:flex gap-8 text-sm font-semibold text-gray-700" style={styleFor('navMenu')}>
-                            {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => (
+                    {/* Left Nav (Desktop) — también en el catálogo (antes se quitaba y el menú desaparecía al entrar a una categoría) */}
+                    <nav ref={navRef} className={`hidden md:flex gap-8 text-sm font-semibold text-gray-700 whitespace-nowrap ${navFits ? '' : 'absolute invisible pointer-events-none'}`} aria-hidden={!navFits} style={styleFor('navMenu')}>
+                        {categories?.filter((cat: any) => !cat.parent_id && cat.show_on_home !== false).map((cat: any) => {
+                            const isActive = isCatalog && !!activeCategory && (activeCategory === cat.slug || activeCategory === cat.id || activeCategory === cat.name?.toLowerCase());
+                            return (
                                 <button
                                     key={cat.id}
                                     onClick={() => handleNavigate('/catalogo', { category: cat.name.toLowerCase() })}
-                                    className="hover:text-black transition-colors uppercase"
+                                    className={`hover:text-black transition-colors uppercase ${isActive ? 'underline underline-offset-8 decoration-2' : ''}`}
                                 >
                                     {cat.name}
                                 </button>
-                            ))}
-                        </nav>
-                    ) : (
-                        // Placeholder to keep Right Icons on the right
-                        <div className="hidden md:block w-px" />
-                    )}
+                            );
+                        })}
+                    </nav>
 
                     {/* Mobile Menu Button */}
-                    <button className="md:hidden" onClick={() => setIsMenuOpen(true)}>
+                    <button className={navFits ? 'md:hidden' : ''} onClick={() => setIsMenuOpen(true)}>
                         <Menu className="w-6 h-6" style={{ color: headerIconColor }} />
                     </button>
 
                     {/* Logo (Center) */}
-                    <div className="absolute left-1/2 -translate-x-1/2 cursor-pointer" onClick={() => handleNavigate('/tienda')}>
+                    <div ref={logoWrapRef} className="absolute left-1/2 -translate-x-1/2 cursor-pointer" onClick={() => handleNavigate('/tienda')}>
                         <LogoDisplay
                             logoUrl={settings?.logo_url}
                             fallbackText={settings?.store_name || 'LOGO'}
@@ -266,7 +285,7 @@ export const SimpleLiveTemplate = (props: any) => {
                 transform y un elemento fixed adentro se mediría contra él, no
                 contra la pantalla (el panel blanco se cortaba a su altura). */}
             {isMenuOpen && (
-                <div className="fixed inset-0 z-[60] bg-black/50 md:hidden" onClick={() => setIsMenuOpen(false)}>
+                <div className={`fixed inset-0 z-[60] bg-black/50 ${navFits ? 'md:hidden' : ''}`} onClick={() => setIsMenuOpen(false)}>
                     <div className="fixed right-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between p-6 border-b">
                             <span className="font-bold uppercase tracking-widest text-gray-900">Menú</span>
@@ -286,7 +305,8 @@ export const SimpleLiveTemplate = (props: any) => {
 
             {/* Hero Section */}
             {/* En celular: alto mínimo y crece con el texto (antes 4:3 fijo cortaba el título arriba). */}
-            <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[21/9] bg-gray-200 flex flex-col justify-end" >
+            {/* En el catálogo: más bajo y con el nombre de la categoría (no el título de la portada). */}
+            <div className={`relative w-full bg-gray-200 flex flex-col justify-end ${isCatalog ? 'min-h-[220px] md:min-h-[300px]' : 'min-h-[480px] md:min-h-0 md:aspect-[21/9]'}`} >
                 <img
                     src={mainBanner?.imageUrl || mainBanner?.image || "/placeholder.svg"}
                     alt="Hero"
@@ -295,12 +315,14 @@ export const SimpleLiveTemplate = (props: any) => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                 <div className="relative flex flex-col justify-end px-6 pt-24 pb-10 md:p-16">
                     <h1 className="text-white text-[2.5rem] md:text-6xl font-extrabold uppercase mb-4 max-w-2xl leading-[1.05] whitespace-pre-line break-words" style={styleFor('title')}>
-                        {props.welcomeTitle || settings?.welcome_title || "Para Nuestros Atletas Híbridos"}
+                        {isCatalog ? (props.catalogTitle || 'Catálogo') : (props.welcomeTitle || settings?.welcome_title || "Para Nuestros Atletas Híbridos")}
                     </h1>
-                    <p className="text-white/90 text-sm md:text-lg mb-8 max-w-xl font-medium" style={styleFor('message')}>
-                        {props.welcomeMessage || settings?.welcome_message || "Cuando lo das todo, tu equipo también debería hacerlo. Echa un vistazo a nuestros estilos más queridos."}
+                    <p className={`text-white/90 text-sm md:text-lg max-w-xl font-medium ${isCatalog ? '' : 'mb-8'}`} style={styleFor('message')}>
+                        {isCatalog
+                            ? `${displayProducts.length} ${displayProducts.length === 1 ? 'producto' : 'productos'}`
+                            : (props.welcomeMessage || settings?.welcome_message || "Cuando lo das todo, tu equipo también debería hacerlo. Echa un vistazo a nuestros estilos más queridos.")}
                     </p>
-                    {(els?.cta1?.enabled !== false) && (
+                    {!isCatalog && (els?.cta1?.enabled !== false) && (
                         <div className="flex gap-4">
                             <Button
                                 className="bg-white text-black hover:bg-gray-100 font-bold rounded-full px-10 py-6 text-base border-2 border-white uppercase tracking-wider"
@@ -346,7 +368,6 @@ export const SimpleLiveTemplate = (props: any) => {
                 isCatalog ? (
                     <div style={{ backgroundColor: props.sectionBg?.section1 || undefined }}>
                     <div className="container mx-auto px-6 py-12 min-h-[60vh]">
-                        <h1 className="text-3xl font-extrabold uppercase mb-8">Catálogo</h1>
                         {displayProducts.length > 0 ? (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
                                 {displayProducts.map((product: any) => (

@@ -293,7 +293,7 @@ export const NatureTemplate = (props: any) => {
                 )}
 
                 {isCatalog && (
-                    <h1 className="text-3xl md:text-4xl font-serif font-bold mb-8 text-[#142642]">Catálogo</h1>
+                    <h1 className="text-3xl md:text-4xl font-serif font-bold mb-8 text-[#142642]">{props.catalogTitle || 'Catálogo'}</h1>
                 )}
 
                 {(isCatalog ? displayProducts : tabFilteredProducts).length > 0 ? (
