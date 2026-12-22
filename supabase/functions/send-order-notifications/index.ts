@@ -139,9 +139,12 @@ serve(async (req) => {
 
     // Send vendor notification email
     logStep('Sending vendor email', { to: vendorUser.user.email });
+    // Remitentes en mail.toogo.store: es el dominio verificado en Resend. Con
+    // @toogo.store Resend rechazaba el envío (y el SDK no lanza, solo devuelve error).
     const vendorEmailResult = await resend.emails.send({
-      from: 'Toogo <orders@toogo.store>',
+      from: 'Toogo Pedidos <pedidos@mail.toogo.store>',
       to: [vendorUser.user.email],
+      ...(requestBody.customer_email ? { replyTo: requestBody.customer_email } : {}),
       subject: processedVendorTemplate.subject,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -165,9 +168,11 @@ serve(async (req) => {
 
     // Send customer confirmation email
     logStep('Sending customer email', { to: requestBody.customer_email });
+    const senderName = String(tenant.name || 'Tienda').replace(/["<>]/g, '').trim() || 'Tienda';
     const customerEmailResult = await resend.emails.send({
-      from: `${tenant.name} <orders@toogo.store>`,
+      from: `"${senderName}" <pedidos@mail.toogo.store>`,
       to: [requestBody.customer_email],
+      replyTo: vendorUser.user.email,
       subject: processedCustomerTemplate.subject,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -195,9 +200,11 @@ serve(async (req) => {
       `,
     });
 
-    logStep('Emails sent successfully', {
+    logStep('Emails sent', {
       vendorEmailId: vendorEmailResult.data?.id,
-      customerEmailId: customerEmailResult.data?.id
+      customerEmailId: customerEmailResult.data?.id,
+      vendorError: vendorEmailResult.error?.message,
+      customerError: customerEmailResult.error?.message,
     });
 
     // Send WhatsApp notification if enabled

@@ -120,8 +120,9 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Toogo <noreply@toogo.store>',
+        from: 'Toogo <noreply@mail.toogo.store>',
         to: [email],
+        reply_to: 'soporte@toogo.store',
         subject: `🎉 Configura tu dominio ${domain} - Instrucciones DNS`,
         html: htmlContent,
       }),

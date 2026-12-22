@@ -30,9 +30,9 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send email to support
     const supportEmail = await resend.emails.send({
-      from: "TOOGO Soporte <soporte@toogo.store>",
+      from: "TOOGO Soporte <soporte@mail.toogo.store>",
       to: ["soporte@toogo.store"],
-      replyTo: email,
+      reply_to: email, // resend@2 usa reply_to (replyTo se ignoraba)
       subject: `[Soporte] ${subject}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -65,8 +65,9 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send confirmation to user
     const confirmationEmail = await resend.emails.send({
-      from: "TOOGO Soporte <soporte@toogo.store>",
+      from: "TOOGO Soporte <soporte@mail.toogo.store>",
       to: [email],
+      reply_to: "soporte@toogo.store",
       subject: "Hemos recibido tu mensaje - TOOGO Soporte",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

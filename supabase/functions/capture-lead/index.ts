@@ -50,7 +50,7 @@ serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'TOOGO Leads <soporte@toogo.store>',
+            from: 'TOOGO Leads <soporte@mail.toogo.store>',
             to: [NOTIFY_TO],
             reply_to: cleanEmail,
             subject: `Nuevo lead en toogo.store: ${cleanEmail}`,
