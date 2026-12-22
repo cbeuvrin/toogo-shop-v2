@@ -50,6 +50,17 @@ export interface DesignProposal extends ThemeProposal {
   categories: string[];
   products: SampleProduct[];
   emoji: string;
+  /** 'ia' = dirección creativa de studio-directions; sin valor = motor local. */
+  source?: 'ia' | 'local';
+  /** Id de la dirección del catálogo (minimalista, editorial, lujo…). */
+  direction?: string;
+  directionLabel?: string;
+  /** Brief, concepto de logo y dirección fotográfica: ai-quick-setup los usa al crear la tienda. */
+  creative?: {
+    brand: { audience: string; personality: string[]; positioning: string; tone: string };
+    logo: { mark: string; layout: string; concept: string; typography: string; reason: string };
+    photo: { setting: string; lighting: string; mood: string; composition: string; banner_scene: string };
+  };
 }
 
 export type DashboardLayout = 'toogi-lado' | 'clasico';

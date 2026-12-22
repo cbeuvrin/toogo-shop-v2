@@ -162,3 +162,8 @@ verify_jwt = true
 verify_jwt = true
 # Toogi contesta dudas en el Estudio (/crear). Lo usan visitantes sin cuenta con la llave anon;
 # la función limita origen, largo de mensajes y peticiones por IP.
+
+[functions.studio-directions]
+verify_jwt = true
+# Director creativo del Estudio (/crear): brief + direcciones creativas. Lo usan visitantes sin
+# cuenta con la llave anon; la función limita origen, largo de los datos y peticiones por IP.

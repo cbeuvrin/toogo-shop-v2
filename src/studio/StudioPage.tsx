@@ -9,6 +9,7 @@ import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, pale
 import { extractLogoColors } from './logoColors';
 import { accentHex } from './dashboardDesign';
 import { bump, type StudioDesignMeta } from './designMeta';
+import { directionsKey, directionToProposal, fetchDirections } from './aiDirections';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
@@ -68,6 +69,14 @@ const STORAGE_KEY = 'toogo-studio:v1';
 // navegación en la misma pestaña.
 const LOGO_STASH_KEY = 'toogo-studio:logo';
 
+// Estilo de la entrevista → dirección creativa equivalente (mismo mapa que studio-directions).
+const STYLE_DIRECTION: Record<string, string> = {
+  minimalista: 'minimalista', elegante: 'lujo', divertido: 'colorida', natural: 'artesanal', atrevido: 'urbana', editorial: 'editorial',
+};
+
+// «Otro diseño» con la IA: cuántas direcciones nuevas por sesión (después, el motor local).
+const MAX_REGENERATIONS = 5;
+
 interface Saved {
   step: Step;
   brief: StudioBrief;
@@ -77,6 +86,8 @@ interface Saved {
   dashboard: DashboardDesign;
   /** Lo que Toogi leyó de su lista y aún no confirma. */
   productsDraft?: StudioProduct[] | null;
+  /** Direcciones creativas de la IA ya recibidas (para no pedirlas otra vez al recargar). */
+  ai?: { key: string; proposals: DesignProposal[] } | null;
 }
 
 function loadSaved(): Saved | null {
@@ -196,6 +207,15 @@ const StudioPage = () => {
   const tweakSeed = useRef(0);
   // Conteo de ajustes del paso Diseño (analítica, sin datos personales).
   const designLog = useRef<{ tweaks: Record<string, number>; manual: Record<string, number> }>({ tweaks: {}, manual: {} });
+  // Direcciones creativas de la IA (studio-directions). Se piden en segundo plano desde
+  // el paso Cobros; si no llegan, el Estudio sigue con las propuestas del motor local.
+  const [ai, setAi] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; proposals: DesignProposal[] } | null>(
+    saved?.ai ? { ...saved.ai, status: 'ready' } : null,
+  );
+  const aiApplied = useRef<string | null>(saved?.ai?.key ?? null);
+  const aiInFlight = useRef<string | null>(null);
+  const regenerated = useRef<string[]>([]);
+  const [regenerating, setRegenerating] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const typingTimers = useRef<number[]>([]);
   const typingUntil = useRef(0);
@@ -208,9 +228,53 @@ const StudioPage = () => {
     if (canUseGoogleHere()) isGoogleAuthEnabled();
   }, []);
 
+  // Direcciones creativas: se piden al llegar a Cobros (para que estén listas en Diseño)
+  // y otra vez si cambian la idea, el nombre, el estilo, el logo o los productos.
+  useEffect(() => {
+    if (!['cobros', 'diseno', 'panel', 'cuenta'].includes(step)) return;
+    if (!brief.idea.trim() || !brief.storeName) return;
+    const key = directionsKey(brief);
+    if (ai?.key === key || aiInFlight.current === key) return;
+    aiInFlight.current = key;
+    setAi({ key, status: 'loading', proposals: [] });
+    fetchDirections(brief, { count: 3 }).then((res) => {
+      if (!res) {
+        setAi((prev) => (prev?.key === key ? { ...prev, status: 'error' } : prev));
+        return;
+      }
+      const local = buildProposals(brief);
+      const list = res.directions.map((d, i) => directionToProposal(d, res.brief, local[i] ?? local[0]));
+      // El ambiente que eligió en la entrevista siempre está entre las 3: si la IA no lo
+      // incluyó, la tercera pasa a ser la propuesta local de ese estilo.
+      const wanted = brief.style ? STYLE_DIRECTION[brief.style] : null;
+      if (wanted && !list.some((p) => p.direction === wanted) && local[0]) {
+        list.splice(Math.min(2, list.length), 1, { ...local[0], direction: wanted });
+      }
+      // Si la IA mandó menos de 3, se completan con las del motor local.
+      for (const p of local) if (list.length < 3 && !list.some((q) => q.templateId === p.templateId)) list.push(p);
+      setAi((prev) => (prev?.key === key ? { key, status: 'ready', proposals: list } : prev));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, brief]);
+
+  // Cuando llegan, reemplazan a las propuestas locales, salvo que el vendedor ya haya
+  // ajustado la que está viendo (no se le cambia lo que eligió).
+  useEffect(() => {
+    if (ai?.status !== 'ready' || aiApplied.current === ai.key || ai.key !== directionsKey(brief)) return;
+    const touched = Object.keys(designLog.current.tweaks).length > 0 || Object.keys(designLog.current.manual).length > 0;
+    aiApplied.current = ai.key;
+    if (touched) return;
+    setProposals(proposalsFor(brief));
+    setSelected(0);
+    if (step === 'diseno') {
+      say('toogi', `Ya tengo 3 direcciones pensadas para ${brief.storeName}: ${ai.proposals.map((p) => p.name).join(', ')}. Arriba las eliges; si ninguna te convence, pídeme «otro diseño».`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ai, step]);
+
   // Guardar el avance para que un recargar no borre la plática.
   useEffect(() => {
-    const data: Saved = { step, brief, messages, proposals, selected, dashboard, productsDraft };
+    const data: Saved = { step, brief, messages, proposals, selected, dashboard, productsDraft, ai: ai?.status === 'ready' ? { key: ai.key, proposals: ai.proposals } : null };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
@@ -219,7 +283,7 @@ const StudioPage = () => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, brief: { ...brief, logoDataUrl: null } }));
       } catch { /* sin espacio: no pasa nada */ }
     }
-  }, [step, brief, messages, proposals, selected, dashboard, productsDraft]);
+  }, [step, brief, messages, proposals, selected, dashboard, productsDraft, ai]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -283,8 +347,18 @@ const StudioPage = () => {
   const brandColor = revealed ? current?.colors.primary ?? TOOGI_BLUE : brief.palette?.primary ?? TOOGI_BLUE;
   const host = brief.subdomain ? `${brief.subdomain}.toogo.store` : 'tutienda.toogo.store';
 
+  // Las 3 propuestas para este brief: las de la IA si ya llegaron para estos mismos
+  // datos (la barra de anuncio se toma del motor local, que sabe la forma de cobro).
+  const proposalsFor = (b: StudioBrief): DesignProposal[] => {
+    const local = buildProposals(b);
+    if (ai?.status === 'ready' && ai.key === directionsKey(b) && ai.proposals.length) {
+      return ai.proposals.map((p) => ({ ...p, announcementText: local[0]?.announcementText ?? p.announcementText }));
+    }
+    return local;
+  };
+
   const refreshProposals = (b: StudioBrief, keepSelected = false) => {
-    setProposals(buildProposals(b));
+    setProposals(proposalsFor(b));
     if (!keepSelected) setSelected(0);
   };
 
@@ -403,6 +477,11 @@ const StudioPage = () => {
   // `quiet`: vino de una duda que Toogi ya contestó; solo se avisa si cambió el diseño.
   const tweak = (t: Tweak, said?: string, quiet = false) => {
     if (!current) return;
+    // «Otro diseño» con la IA: una dirección creativa nueva, no solo otra plantilla.
+    if (t === 'otra-plantilla' && current.source === 'ia' && regenerated.current.length < MAX_REGENERATIONS && !regenerating) {
+      anotherDirection(current, said, quiet);
+      return;
+    }
     tweakSeed.current += 1;
     bump(designLog.current.tweaks, t);
     const next = applyTweak(current, t, tweakSeed.current);
@@ -426,6 +505,31 @@ const StudioPage = () => {
     );
   };
 
+  const anotherDirection = (from: DesignProposal, said?: string, quiet = false) => {
+    bump(designLog.current.tweaks, 'otra-plantilla');
+    if (!quiet) say('user', said ?? TWEAK_LABEL['otra-plantilla']);
+    say('toogi', 'Te armo otra dirección, distinta a las que viste…');
+    setRegenerating(true);
+    const idx = selected;
+    const exclude = Array.from(new Set([...bases, ...proposals].map((p) => p.direction).concat(regenerated.current).filter(Boolean) as string[]));
+    fetchDirections(brief, { count: 1, exclude, excludeTemplates: [from.templateId], avoidColors: proposals.map((p) => p.colors.primary) }).then((res) => {
+      setRegenerating(false);
+      if (!res) {
+        tweakSeed.current += 1;
+        const next = applyTweak(from, 'otra-plantilla', tweakSeed.current);
+        setProposals((prev) => prev.map((p, i) => (i === idx ? next : p)));
+        say('toogi', `No pude armar otra dirección ahora; te puse el diseño ${templateLabel(next.templateId)}.`);
+        return;
+      }
+      const base = buildProposals(brief)[0] ?? from;
+      const next = directionToProposal(res.directions[0], res.brief, { ...base, announcementText: from.announcementText });
+      if (next.direction) regenerated.current.push(next.direction);
+      setProposals((prev) => prev.map((p, i) => (i === idx ? next : p)));
+      setView('tienda');
+      say('toogi', `Otra dirección: ${next.name}.${next.rationale ? ` ${next.rationale}` : ''}`);
+    });
+  };
+
   // Cambios desde la tarjeta de diseño (flechas, paletas, letra): se aplican a la propuesta elegida.
   const patchCurrent = (fn: (p: DesignProposal) => DesignProposal, kind?: string) => {
     if (kind) bump(designLog.current.manual, kind);
@@ -434,7 +538,8 @@ const StudioPage = () => {
   };
 
   // Los 3 sugeridos originales: tocar uno lo deja como se propuso (deshace la personalización).
-  const bases = useMemo(() => (brief.style ? buildProposals(brief) : []), [brief]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bases = useMemo(() => (brief.style || ai?.status === 'ready' ? proposalsFor(brief) : []), [brief, ai]);
   const pickSuggested = (i: number) => {
     setProposals((prev) => prev.map((p, j) => (j === i && bases[i] ? bases[i] : p)));
     setSelected(i);
@@ -495,6 +600,10 @@ const StudioPage = () => {
         final_font: current.heroTitleFont ?? null,
         tweaks: designLog.current.tweaks,
         manual: designLog.current.manual,
+        engine: bases.some((b) => b.source === 'ia') || current.source === 'ia' ? 'ia' : 'local',
+        directions: [...bases.map((b) => b.direction ?? 'local'), ...regenerated.current],
+        final_direction: current.direction ?? null,
+        regenerations: regenerated.current.length,
       };
       const res = await createStoreFromStudio(brief, current, dashboard, (p) =>
         setProgress((prev) => ({ ...prev, [p.step]: p })),
@@ -799,6 +908,7 @@ const StudioPage = () => {
             onCustomColor={(hex) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))), 'custom_color')}
             onFont={(token) => patchCurrent((p) => withFont(p, token), 'font')}
             onConfirm={confirmDesign}
+            aiLoading={ai?.status === 'loading'}
           />
         ) : null;
       case 'panel':

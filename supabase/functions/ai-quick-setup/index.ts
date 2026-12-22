@@ -68,6 +68,10 @@ function sanitizeStudioMeta(raw: any): Record<string, unknown> | null {
     final_font: id(raw.final_font),
     tweaks: counts(raw.tweaks),
     manual: counts(raw.manual),
+    engine: raw.engine === 'ia' ? 'ia' : 'local',
+    directions: Array.isArray(raw.directions) ? raw.directions.slice(0, 12).map(id) : [],
+    final_direction: id(raw.final_direction),
+    regenerations: n(raw.regenerations),
   };
 }
 
@@ -84,7 +88,7 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta, creative: rawCreative } = await req.json();
     // Del Estudio: los colores que el vendedor eligió (el logo y las fotos se hacen con
     // esos, no con los que proponga la IA) y su preferencia de ambiente.
     const brandColors = sanitizeBrandColors(rawBrandColors);
@@ -175,7 +179,10 @@ serve(async (req) => {
 
     // 1. Llamar a Gemini (con logo opcional para extracción de paleta)
     const aiResult = await callGemini(googleApiKey, buildPrompt(description, !!uploadedLogoUrl, ownProducts, { stylePreference, brandColors }), uploadedLogoUrl);
-    const creative = sanitizeCreative(aiResult);
+    // Si el vendedor eligió una dirección creativa en el Estudio, el logo y las fotos
+    // salen de esa (la que vio); si no, de la que decidió la IA en esta llamada.
+    const creativeFromStudio = !!(rawCreative && typeof rawCreative === 'object' && rawCreative.logo);
+    const creative = sanitizeCreative(creativeFromStudio ? rawCreative : aiResult);
     const colors: BrandColors = brandColors ?? {
       primary: aiResult.primary_color, secondary: aiResult.secondary_color, background: aiResult.background_color,
     };
@@ -409,6 +416,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
         // el vendedor en el Estudio. Sirve para aprender qué estilos funcionan por giro.
         creative: { logo_mark: creative.logo.mark, logo_layout: creative.logo.layout, personality: creative.brand.personality, tone: creative.brand.tone },
         brand_colors_from_studio: !!brandColors,
+        creative_from_studio: creativeFromStudio,
         studio: studioMeta,
       },
     });

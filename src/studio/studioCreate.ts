@@ -144,6 +144,8 @@ export async function createStoreFromStudio(
         brandColors: { primary: proposal.colors.primary, secondary: proposal.colors.secondary, background: proposal.colors.background },
         stylePreference: brief.style ? styleById(brief.style).label : undefined,
         studioMeta: designMeta,
+        // Dirección creativa elegida: el logo y el banner salen de esa.
+        creative: proposal.creative,
       },
     });
     if (error) throw new Error(await fnError(error));
@@ -178,6 +180,10 @@ export async function createStoreFromStudio(
     await applyAnnouncementColors(tenantId, proposal);
     // ai-quick-setup renombra la tienda con lo que propuso la IA: se respeta el nombre elegido.
     await supabase.from('tenants').update({ name: brief.storeName }).eq('id', tenantId);
+    // Con dirección creativa, la portada lleva los textos que el vendedor vio en la vista previa.
+    if (proposal.source === 'ia') {
+      await mergeVisual(tenantId, 'hero', 'main_hero', { title: proposal.heroTitle, message: proposal.heroMessage });
+    }
     await removeDefaultBanner(tenantId);
   }
   await saveDashboardDesign(tenantId, dashboard, proposal.colors.primary);

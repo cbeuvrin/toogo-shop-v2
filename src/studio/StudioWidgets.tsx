@@ -307,7 +307,10 @@ export const DesignsWidget = ({
   onCustomColor,
   onFont,
   onConfirm,
+  aiLoading = false,
 }: {
+  /** La IA está preparando direcciones creativas (se muestran las locales mientras). */
+  aiLoading?: boolean;
   /** Los 3 diseños sugeridos tal como se propusieron (para poder regresar a ellos). */
   bases: DesignProposal[];
   selected: number;
@@ -344,6 +347,13 @@ export const DesignsWidget = ({
             </button>
           ))}
         </div>
+        {current.source === 'ia' && current.rationale ? (
+          <p className="mt-2 text-xs leading-relaxed text-gray-500">
+            <span className="font-medium text-gray-700">{current.directionLabel}.</span> {current.rationale}
+          </p>
+        ) : aiLoading ? (
+          <p className="mt-2 text-xs text-gray-400">Toogi está pensando direcciones para tu marca…</p>
+        ) : null}
       </div>
 
       <div>
