@@ -24,10 +24,11 @@ export const useIsDesktop = () => {
 // Botón fijo debajo de la barra de avance: no tapa el chat (el chat se recorre
 // un poco) y sube la vista previa completa.
 export const MobilePreviewButton = ({ onOpen, label = 'Mira cómo va tu tienda' }: { onOpen: () => void; label?: string }) => (
-  <div className="relative px-4 pt-2">
+  <div className="relative px-4 pb-3 pt-2">
     <button
       onClick={onOpen}
-      className="flex h-10 w-full items-center justify-center rounded-full border border-black/10 bg-white/90 text-sm font-medium text-gray-900 shadow-sm backdrop-blur active:scale-[0.99]"
+      className="flex h-11 w-full items-center justify-center rounded-full text-sm font-semibold text-white shadow-md active:scale-[0.99]"
+      style={{ backgroundColor: '#2671DE' }} // azul de Toogi
     >
       {label}
     </button>

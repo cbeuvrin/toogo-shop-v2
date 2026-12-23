@@ -58,6 +58,7 @@ const STEPPER: { id: Step; label: string }[] = [
 // Sin paso «Panel»: el panel es de Toogo, siempre azul y con Toogi a un lado.
 const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'productos', 'cobros', 'diseno', 'cuenta', 'creando', 'listo'];
 const DASHBOARD: DashboardDesign = { layout: 'toogi-lado', accent: 'toogo' };
+const MOBILE_PREVIEW_TIP = 'Prueba colores y diseños, y cuando quieras mira cómo va tu tienda en el botón azul de arriba.';
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
@@ -204,6 +205,7 @@ const StudioPage = () => {
   const [productsDraft, setProductsDraft] = useState<StudioProduct[] | null>(saved?.productsDraft ?? null);
   const [listOpen, setListOpen] = useState(false);
   const isDesktop = useIsDesktop();
+  const previewTipShown = useRef(false);
   // Toogi está contestando una duda (función studio-toogi)
   const [asking, setAsking] = useState(false);
   const questionsAsked = useRef(0);
@@ -322,6 +324,11 @@ const StudioPage = () => {
       setListOpen(false);
     }
     say('toogi', text ?? QUESTIONS[next](b), true);
+    // Celular: la tienda no se ve junto al chat; la primera vez se avisa del botón.
+    if (next === 'diseno' && !isDesktop && !previewTipShown.current) {
+      previewTipShown.current = true;
+      say('toogi', MOBILE_PREVIEW_TIP, true);
+    }
   };
 
   // La plática va siempre en orden, como cualquier chat. Si el vendedor escribe
