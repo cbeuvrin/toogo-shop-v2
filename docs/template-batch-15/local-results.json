@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "design": "aurora",
+      "desktop": true,
+      "mobile": true,
+      "ipad": true,
+      "catalog": true
+    },
+    {
+      "design": "terracota",
+      "desktop": true,
+      "mobile": true,
+      "ipad": true,
+      "catalog": true
+    },
+    {
+      "design": "orbita",
+      "desktop": true,
+      "mobile": true,
+      "ipad": true,
+      "catalog": true
+    },
+    {
+      "design": "bazar",
+      "desktop": true,
+      "mobile": true,
+      "ipad": true,
+      "catalog": true
+    },
+    {
+      "design": "glow",
+      "desktop": true,
+      "mobile": true,
+      "ipad": true,
+      "catalog": true
+    }
+  ],
+  "errors": []
+}

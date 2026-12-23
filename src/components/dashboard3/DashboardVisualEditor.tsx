@@ -29,6 +29,7 @@ import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TemplateSelector } from "./TemplateSelector";
+import { TEMPLATES } from "@/lib/templatesCatalog";
 import { MyTemplatesTab } from "./MyTemplatesTab";
 
 // Visual editor product interface for compatibility
@@ -142,7 +143,7 @@ export interface EditorData {
   testimonials?: any;
 }
 type EditModalType = 'logo' | 'banners' | 'contact' | 'all-colors' | 'announcement' | 'ticker' | 'text_banner' | 'featured_products' | 'testimonials' | 'hero_shape' | 'hero_element' | 'section_bg' | 'hamburger_style' | null;
-type SectionBgKey = 'hero' | 'section1' | 'section2' | 'footer';
+type SectionBgKey = 'navbar' | 'hero' | 'section1' | 'section2' | 'footer';
 // Keys for every individually editable text node in Indico — hero, mid-page
 // section headers, footer column headers. Each stores text + style in
 // editorData.hero.styles[key].
@@ -154,7 +155,8 @@ type HeroElementKey =
   | 'footerHeading1' | 'footerHeading2' | 'footerHeading3' // Contacto / Ubicación / Síguenos
   | 'navMenu'                           // Header nav menu (categories) — font/size/color
   | 'productCardCta'                    // Hover "Agregar +" button on product cards
-  | 'menuDrawerTitle';                   // Title shown at the top of the hamburger drawer
+  | 'menuDrawerTitle'
+  | 'featureTitle' | 'featureDescription' | 'footerAbout';
 
 // Template Demo data for preloading
 const getDemoTemplate = (): EditorData => ({
@@ -1017,7 +1019,7 @@ export const DashboardVisualEditor = () => {
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Galería de 10 plantillas</p>
+                    <p>Galería de {TEMPLATES.length} plantillas</p>
                   </TooltipContent>
                 </Tooltip>
 

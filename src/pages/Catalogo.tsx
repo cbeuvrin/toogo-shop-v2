@@ -53,6 +53,7 @@ import { BauhausTemplate } from "@/templates/layouts/BauhausTemplate/BauhausTemp
 import { ProductDetailModal } from "@/templates/productDetail/ProductDetailModal";
 import { useToogoStore } from "@/hooks/store/useToogoStore";
 import { TemplateRenderer } from "@/pages/Tienda";
+import { TEMPLATES } from "@/lib/templatesCatalog";
 
 interface Product {
   id: string;
@@ -847,10 +848,10 @@ const Catalogo = () => {
     onProductClick: setSelectedProduct,
   };
 
-  // Las 10 plantillas: mismo render que la portada, en modo catálogo, con los productos
+  // Las plantillas del catálogo: mismo render que la portada, en modo catálogo, con los productos
   // filtrados y el nombre de la categoría para su encabezado. (La plantilla propia
   // «custom» aún no tiene vista de catálogo: sigue con el catálogo genérico de abajo.)
-  const TEMPLATE_IDS = ['default', 'simple_live', 'sidebar', 'fashion_hero', 'trendy_fashion', 'nature', 'premium_brand', 'fashion', 'cyber', 'bauhaus', 'minimal'];
+  const TEMPLATE_IDS = [...TEMPLATES.map((template) => template.id), 'sidebar', 'minimal'];
   if (TEMPLATE_IDS.includes(templateId) && store.effectiveSettings) {
     return (<>
       <TemplateRenderer

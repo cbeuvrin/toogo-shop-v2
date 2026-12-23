@@ -1,0 +1,345 @@
+{
+  "results": [
+    {
+      "name": "aurora/desktop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: título y productos",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: título y productos",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: título y productos",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: título y productos",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: título y productos",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: título y productos",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: imágenes válidas",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: lote de 15",
+      "passed": true
+    },
+    {
+      "name": "aurora: producto abre detalle",
+      "passed": true
+    },
+    {
+      "name": "aurora: compra rápida respeta oferta e imagen",
+      "passed": true
+    },
+    {
+      "name": "aurora: carrito compartido abre con imagen",
+      "passed": true
+    },
+    {
+      "name": "aurora: CTA conserva tienda y diseño",
+      "passed": true
+    },
+    {
+      "name": "aurora: búsqueda usa contrato del catálogo",
+      "passed": true
+    },
+    {
+      "name": "aurora: Todo limpia búsqueda",
+      "passed": true
+    },
+    {
+      "name": "aurora: categoría usa slug conservando host",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "aurora: menú se adapta al contenedor",
+      "passed": true
+    },
+    {
+      "name": "aurora/mobile: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "aurora: vista previa del panel abre producto",
+      "passed": true
+    },
+    {
+      "name": "aurora: nombre largo no desborda móvil",
+      "passed": true
+    },
+    {
+      "name": "terracota: producto abre detalle",
+      "passed": true
+    },
+    {
+      "name": "terracota: compra rápida respeta oferta e imagen",
+      "passed": true
+    },
+    {
+      "name": "terracota: carrito compartido abre con imagen",
+      "passed": true
+    },
+    {
+      "name": "terracota: CTA conserva tienda y diseño",
+      "passed": true
+    },
+    {
+      "name": "terracota: búsqueda usa contrato del catálogo",
+      "passed": true
+    },
+    {
+      "name": "terracota: Todo limpia búsqueda",
+      "passed": true
+    },
+    {
+      "name": "terracota: categoría usa slug conservando host",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "terracota: menú se adapta al contenedor",
+      "passed": true
+    },
+    {
+      "name": "terracota/mobile: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "terracota: vista previa del panel abre producto",
+      "passed": true
+    },
+    {
+      "name": "terracota: nombre largo no desborda móvil",
+      "passed": true
+    },
+    {
+      "name": "orbita: producto abre detalle",
+      "passed": true
+    },
+    {
+      "name": "orbita: compra rápida respeta oferta e imagen",
+      "passed": true
+    },
+    {
+      "name": "orbita: carrito compartido abre con imagen",
+      "passed": true
+    },
+    {
+      "name": "orbita: CTA conserva tienda y diseño",
+      "passed": true
+    },
+    {
+      "name": "orbita: búsqueda usa contrato del catálogo",
+      "passed": true
+    },
+    {
+      "name": "orbita: Todo limpia búsqueda",
+      "passed": true
+    },
+    {
+      "name": "orbita: categoría usa slug conservando host",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: editor sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: editor conserva foto",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: editor aplica tamaño y visibilidad",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: editor aplica fondo",
+      "passed": true
+    },
+    {
+      "name": "orbita: menú se adapta al contenedor",
+      "passed": true
+    },
+    {
+      "name": "orbita/mobile: título abre edición correcta",
+      "passed": true
+    },
+    {
+      "name": "orbita: vista previa del panel abre producto",
+      "passed": true
+    },
+    {
+      "name": "orbita: nombre largo no desborda móvil",
+      "passed": true
+    },
+    {
+      "name": "No hubo errores de ejecución",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

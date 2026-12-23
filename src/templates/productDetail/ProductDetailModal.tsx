@@ -132,7 +132,7 @@ export const ProductDetailModal = ({
         <DialogTitle className="sr-only">{product.title}</DialogTitle>
         <DialogClose asChild>
           <button
-            className={`absolute top-3 right-3 z-20 w-8 h-8 ${theme.buttonRadius} ${theme.surfaceBg} hover:opacity-80 flex items-center justify-center`}
+            className={`absolute top-3 right-3 z-20 h-11 w-11 ${theme.buttonRadius} ${theme.surfaceBg} hover:opacity-80 flex items-center justify-center`}
             aria-label="Cerrar"
           >
             <X className={`w-4 h-4 ${theme.textPrimary}`} />

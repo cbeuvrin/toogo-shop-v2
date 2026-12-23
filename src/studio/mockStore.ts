@@ -40,7 +40,7 @@ const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // detrás del título: ahí la imagen se recorta al centro, así que el dibujo va
 // centrado. En las demás el título va encima a la izquierda y el dibujo, a la
 // derecha.
-const CENTERED_BANNER = new Set(['bauhaus', 'fashion', 'fashion_hero', 'trendy_fashion', 'cyber']);
+const CENTERED_BANNER = new Set(['bauhaus', 'fashion', 'fashion_hero', 'trendy_fashion', 'cyber', 'aurora', 'terracota', 'orbita', 'bazar', 'glow']);
 
 // Hero de las plantillas con el título encima de la imagen. En celular la caja
 // es angosta y el texto ocupa casi todo el ancho, así que el dibujo de la

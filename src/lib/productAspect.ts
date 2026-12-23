@@ -11,6 +11,7 @@ const PORTRAIT_KEYS = ["simple_live", "minimal", "fashion", "trendy", "nature"];
 /** Devuelve el aspect ratio numérico (ancho/alto) de la card de producto de la plantilla. */
 export function getProductAspectRatio(templateId?: string | null): number {
   const t = (templateId || "default").toLowerCase();
+  if (t === "terracota" || t === "bazar") return 4 / 5;
   // "fashion" cubre fashion, fashion_hero; "trendy" cubre trendy_fashion
   if (PORTRAIT_KEYS.some((k) => t.includes(k))) return 3 / 4; // 0.75 vertical
   return 1; // cuadrado: default, premium_brand, bauhaus, cyber
@@ -18,5 +19,6 @@ export function getProductAspectRatio(templateId?: string | null): number {
 
 /** Etiqueta legible del formato, para mostrar al usuario en el cropper. */
 export function getProductAspectLabel(templateId?: string | null): string {
-  return getProductAspectRatio(templateId) === 1 ? "Cuadrada (1:1)" : "Vertical (3:4)";
+  const ratio = getProductAspectRatio(templateId);
+  return ratio === 1 ? "Cuadrada (1:1)" : ratio === 4 / 5 ? "Vertical (4:5)" : "Vertical (3:4)";
 }

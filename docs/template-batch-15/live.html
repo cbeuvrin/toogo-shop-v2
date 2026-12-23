@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinco diseños · Toogo local</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#172033;background:#edf0f5}header{background:white;border-bottom:1px solid #dde2eb;padding:14px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}a{color:inherit;text-decoration:none}.back{font-size:14px;font-weight:600}.designs,.devices{display:flex;gap:6px;flex-wrap:wrap}.designs a,button{border:1px solid #dde2eb;background:white;border-radius:9px;padding:10px 14px;font:inherit;font-size:13px;cursor:pointer}.designs a[aria-current],button[aria-pressed=true]{background:#165df5;color:white;border-color:#165df5}.devices{margin-left:auto}.note{margin:0;padding:10px 20px;text-align:center;color:#596579;font-size:12px}.stage{padding:0 16px 18px;overflow:auto;height:calc(100dvh - 120px);min-height:400px}iframe{display:block;width:100%;height:100%;min-height:600px;border:0;background:white;box-shadow:0 8px 35px #192b4a13;margin:auto;border-radius:8px}@media(max-width:900px){header{gap:12px;padding:12px}.devices{margin-left:0}.stage{height:calc(100dvh - 200px)}.designs a,button{padding:9px 10px}}
+  </style>
+</head>
+<body>
+  <header><a class="back" href="local.html">← Los cinco diseños</a><nav class="designs" aria-label="Diseños"></nav><div class="devices" role="group" aria-label="Tamaño de pantalla"><button data-width="full" aria-pressed="true">Ordenador</button><button data-width="820" aria-pressed="false">iPad</button><button data-width="390" aria-pressed="false">Celular</button></div></header>
+  <p class="note">Vista local interactiva · Fotos y productos de muestra</p>
+  <main class="stage"><iframe title="Vista del diseño" src="about:blank"></iframe></main>
+  <script>
+    const designs=[['aurora','Aurora'],['terracota','Terracota'],['orbita','Órbita'],['bazar','Bazar'],['glow','Glow']];
+    const params=new URLSearchParams(location.search),design=designs.some(([id])=>id===params.get('design'))?params.get('design'):'aurora';
+    const nav=document.querySelector('.designs');
+    for(const[id,label]of designs){const a=document.createElement('a');a.href='live.html?design='+id;a.textContent=label;if(id===design)a.setAttribute('aria-current','page');nav.append(a);}
+    const frame=document.querySelector('iframe');frame.src='store.html?design='+design+'&host=preview-'+design+'.example.test';document.title=designs.find(([id])=>id===design)[1]+' · Toogo local';
+    for(const button of document.querySelectorAll('[data-width]'))button.addEventListener('click',()=>{for(const b of document.querySelectorAll('[data-width]'))b.setAttribute('aria-pressed',String(b===button));frame.style.width=button.dataset.width==='full'?'100%':button.dataset.width+'px';});
+  </script>
+</body>
+</html>

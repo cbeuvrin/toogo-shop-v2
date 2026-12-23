@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diseño local · Toogo</title>
+<script>
+  // This standalone development preview uses isolated sample data and storage.
+  const savedStorage=window.localStorage,prefix='toogo-five-template-preview:';
+  Object.defineProperty(window,'localStorage',{value:{getItem:key=>savedStorage.getItem(prefix+key),setItem:(key,value)=>savedStorage.setItem(prefix+key,value),removeItem:key=>savedStorage.removeItem(prefix+key)}});
+  const originalFetch=window.fetch.bind(window);
+  window.fetch=(input,init)=>{const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);if(url.origin!==location.origin)return Promise.resolve(new Response(JSON.stringify(url.pathname.includes('/auth/')?{}:[]),{status:200,headers:{'Content-Type':'application/json'}}));return originalFetch(input,init);};
+</script></head><body style="margin:0"><div id="root"></div><script type="module" src="./store.tsx"></script></body></html>

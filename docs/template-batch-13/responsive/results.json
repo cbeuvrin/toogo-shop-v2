@@ -1,0 +1,5098 @@
+{
+  "deviceMatrix": [
+    [
+      "phone-small",
+      320,
+      568,
+      true
+    ],
+    [
+      "phone-375",
+      375,
+      812,
+      true
+    ],
+    [
+      "phone",
+      390,
+      844,
+      true
+    ],
+    [
+      "phone-large",
+      430,
+      932,
+      true
+    ],
+    [
+      "phone-landscape",
+      844,
+      390,
+      true
+    ],
+    [
+      "ipad-mini",
+      768,
+      1024,
+      true
+    ],
+    [
+      "ipad-air",
+      820,
+      1180,
+      true
+    ],
+    [
+      "ipad-pro",
+      1024,
+      1366,
+      true
+    ],
+    [
+      "ipad-landscape",
+      1024,
+      768,
+      true
+    ],
+    [
+      "ipad-air-landscape",
+      1180,
+      820,
+      true
+    ],
+    [
+      "ipad-pro-landscape",
+      1366,
+      1024,
+      true
+    ],
+    [
+      "laptop",
+      1280,
+      800,
+      false
+    ],
+    [
+      "desktop",
+      1440,
+      900,
+      false
+    ],
+    [
+      "wide",
+      1920,
+      1080,
+      false
+    ]
+  ],
+  "measurements": [
+    {
+      "design": "aurora",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 32.15625,
+        "y": 489.578125,
+        "width": 255.671875,
+        "height": 143.8125,
+        "right": 287.828125,
+        "bottom": 633.390625
+      },
+      "copy": {
+        "x": 24,
+        "y": 122,
+        "width": 272,
+        "height": 325.578125,
+        "right": 296,
+        "bottom": 447.578125
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 87.015625,
+        "height": 40,
+        "right": 109.015625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 166,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 298,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 87,
+        "width": 87
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1016.96875,
+        "width": 129,
+        "height": 44,
+        "right": 152,
+        "bottom": 1060.96875
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "terracota",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 70.21875,
+        "y": 590.140625,
+        "width": 212.171875,
+        "height": 265.203125,
+        "right": 282.390625,
+        "bottom": 855.34375
+      },
+      "copy": {
+        "x": 24,
+        "y": 124,
+        "width": 272,
+        "height": 428.140625,
+        "right": 296,
+        "bottom": 552.140625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 125.5625,
+        "height": 40,
+        "right": 147.5625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 166,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 298,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 126,
+        "width": 126
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1329.671875,
+        "width": 129,
+        "height": 44,
+        "right": 152,
+        "bottom": 1373.671875
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "orbita",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 605.140625,
+        "width": 284,
+        "height": 284,
+        "right": 302,
+        "bottom": 889.140625
+      },
+      "copy": {
+        "x": 45,
+        "y": 135,
+        "width": 230,
+        "height": 418.140625,
+        "right": 275,
+        "bottom": 553.140625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 77.328125,
+        "height": 40,
+        "right": 99.328125,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 166,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 298,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 77,
+        "width": 77
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1265.71875,
+        "width": 129,
+        "height": 44,
+        "right": 152,
+        "bottom": 1309.71875
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "aurora",
+      "device": "phone-375",
+      "width": 375,
+      "height": 812,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 33.8125,
+        "y": 489.578125,
+        "width": 307.375,
+        "height": 172.890625,
+        "right": 341.1875,
+        "bottom": 662.46875
+      },
+      "copy": {
+        "x": 24,
+        "y": 122,
+        "width": 327,
+        "height": 325.578125,
+        "right": 351,
+        "bottom": 447.578125
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 87.015625,
+        "height": 40,
+        "right": 109.015625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 221,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 353,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 87,
+        "width": 87
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1053.953125,
+        "width": 156.5,
+        "height": 44,
+        "right": 179.5,
+        "bottom": 1097.953125
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "terracota",
+      "device": "phone-375",
+      "width": 375,
+      "height": 812,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 79.578125,
+        "y": 497.265625,
+        "width": 255.0625,
+        "height": 318.828125,
+        "right": 334.640625,
+        "bottom": 816.09375
+      },
+      "copy": {
+        "x": 24,
+        "y": 124,
+        "width": 327,
+        "height": 335.265625,
+        "right": 351,
+        "bottom": 459.265625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 125.5625,
+        "height": 40,
+        "right": 147.5625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 221,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 353,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 126,
+        "width": 126
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1305.203125,
+        "width": 156.5,
+        "height": 44,
+        "right": 179.5,
+        "bottom": 1349.203125
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "orbita",
+      "device": "phone-375",
+      "width": 375,
+      "height": 812,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 499.765625,
+        "width": 339,
+        "height": 339,
+        "right": 357,
+        "bottom": 838.765625
+      },
+      "copy": {
+        "x": 45,
+        "y": 135,
+        "width": 285,
+        "height": 312.765625,
+        "right": 330,
+        "bottom": 447.765625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 77.328125,
+        "height": 40,
+        "right": 99.328125,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 221,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 353,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 77,
+        "width": 77
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1197.65625,
+        "width": 156.5,
+        "height": 44,
+        "right": 179.5,
+        "bottom": 1241.65625
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "aurora",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 34.265625,
+        "y": 489.578125,
+        "width": 321.46875,
+        "height": 180.8125,
+        "right": 355.734375,
+        "bottom": 670.390625
+      },
+      "copy": {
+        "x": 24,
+        "y": 122,
+        "width": 342,
+        "height": 325.578125,
+        "right": 366,
+        "bottom": 447.578125
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 87.015625,
+        "height": 40,
+        "right": 109.015625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 236,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 368,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 87,
+        "width": 87
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1069.375,
+        "width": 164,
+        "height": 44,
+        "right": 187,
+        "bottom": 1113.375
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "terracota",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 82.125,
+        "y": 433.265625,
+        "width": 266.765625,
+        "height": 333.453125,
+        "right": 348.890625,
+        "bottom": 766.71875
+      },
+      "copy": {
+        "x": 24,
+        "y": 124,
+        "width": 342,
+        "height": 271.265625,
+        "right": 366,
+        "bottom": 395.265625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 125.5625,
+        "height": 40,
+        "right": 147.5625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 236,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 368,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 126,
+        "width": 126
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1239.609375,
+        "width": 164,
+        "height": 44,
+        "right": 187,
+        "bottom": 1283.609375
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "orbita",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 499.765625,
+        "width": 354,
+        "height": 354,
+        "right": 372,
+        "bottom": 853.765625
+      },
+      "copy": {
+        "x": 45,
+        "y": 135,
+        "width": 300,
+        "height": 312.765625,
+        "right": 345,
+        "bottom": 447.765625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 77.328125,
+        "height": 40,
+        "right": 99.328125,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 236,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 368,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 77,
+        "width": 77
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1220.15625,
+        "width": 164,
+        "height": 44,
+        "right": 187,
+        "bottom": 1264.15625
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "aurora",
+      "device": "phone-large",
+      "width": 430,
+      "height": 932,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 35.453125,
+        "y": 425.578125,
+        "width": 359.078125,
+        "height": 201.96875,
+        "right": 394.53125,
+        "bottom": 627.546875
+      },
+      "copy": {
+        "x": 24,
+        "y": 122,
+        "width": 382,
+        "height": 261.578125,
+        "right": 406,
+        "bottom": 383.578125
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 87.015625,
+        "height": 40,
+        "right": 109.015625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 276,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 408,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 87,
+        "width": 87
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1020.9375,
+        "width": 184,
+        "height": 44,
+        "right": 207,
+        "bottom": 1064.9375
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "terracota",
+      "device": "phone-large",
+      "width": 430,
+      "height": 932,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 88.921875,
+        "y": 433.265625,
+        "width": 297.96875,
+        "height": 372.453125,
+        "right": 386.890625,
+        "bottom": 805.71875
+      },
+      "copy": {
+        "x": 24,
+        "y": 124,
+        "width": 382,
+        "height": 271.265625,
+        "right": 406,
+        "bottom": 395.265625
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 125.5625,
+        "height": 40,
+        "right": 147.5625,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 276,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 408,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 126,
+        "width": 126
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1303.609375,
+        "width": 184,
+        "height": 44,
+        "right": 207,
+        "bottom": 1347.609375
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "orbita",
+      "device": "phone-large",
+      "width": 430,
+      "height": 932,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 501.421875,
+        "width": 394,
+        "height": 394,
+        "right": 412,
+        "bottom": 895.421875
+      },
+      "copy": {
+        "x": 45,
+        "y": 135,
+        "width": 340,
+        "height": 314.421875,
+        "right": 385,
+        "bottom": 449.421875
+      },
+      "logo": {
+        "x": 22,
+        "y": 19,
+        "width": 77.328125,
+        "height": 40,
+        "right": 99.328125,
+        "bottom": 59
+      },
+      "tools": {
+        "x": 276,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 408,
+        "bottom": 61
+      },
+      "logoText": {
+        "scroll": 77,
+        "width": 77
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1281.8125,
+        "width": 184,
+        "height": 44,
+        "right": 207,
+        "bottom": 1325.8125
+      },
+      "grid": 2,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "25% 75%"
+    },
+    {
+      "design": "aurora",
+      "device": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 88.109375,
+        "y": 499.0625,
+        "width": 667.78125,
+        "height": 375.625,
+        "right": 755.890625,
+        "bottom": 874.6875
+      },
+      "copy": {
+        "x": 33.75,
+        "y": 150,
+        "width": 776.5,
+        "height": 294.0625,
+        "right": 810.25,
+        "bottom": 444.0625
+      },
+      "logo": {
+        "x": 33.75,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 156.921875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 678.25,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 810.25,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 34.75,
+        "y": 1373.65625,
+        "width": 244.828125,
+        "height": 44,
+        "right": 279.578125,
+        "bottom": 1417.65625
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "terracota",
+      "device": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 495.90625,
+        "y": 155,
+        "width": 314.34375,
+        "height": 392.921875,
+        "right": 810.25,
+        "bottom": 547.921875
+      },
+      "copy": {
+        "x": 33.75,
+        "y": 234.09375,
+        "width": 357.1875,
+        "height": 284.71875,
+        "right": 390.9375,
+        "bottom": 518.8125
+      },
+      "logo": {
+        "x": 33.75,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 210.671875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 678.25,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 810.25,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 34.75,
+        "y": 1159.265625,
+        "width": 242.15625,
+        "height": 44,
+        "right": 276.90625,
+        "bottom": 1203.265625
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "orbita",
+      "device": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 447.140625,
+        "y": 134.140625,
+        "width": 363.109375,
+        "height": 363.109375,
+        "right": 810.25,
+        "bottom": 497.25
+      },
+      "copy": {
+        "x": 61.75,
+        "y": 151,
+        "width": 343.390625,
+        "height": 329.40625,
+        "right": 405.140625,
+        "bottom": 480.40625
+      },
+      "logo": {
+        "x": 33.75,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 142.5,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 678.25,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 810.25,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 34.75,
+        "y": 1007.375,
+        "width": 244.828125,
+        "height": 44,
+        "right": 279.578125,
+        "bottom": 1051.375
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 80.171875,
+        "y": 490.0625,
+        "width": 607.640625,
+        "height": 341.796875,
+        "right": 687.8125,
+        "bottom": 831.859375
+      },
+      "copy": {
+        "x": 30.71875,
+        "y": 150,
+        "width": 706.5625,
+        "height": 285.0625,
+        "right": 737.28125,
+        "bottom": 435.0625
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 153.890625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 605.28125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 737.28125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 1307.515625,
+        "width": 221.515625,
+        "height": 44,
+        "right": 253.234375,
+        "bottom": 1351.515625
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 451.25,
+        "y": 155,
+        "width": 286.03125,
+        "height": 357.53125,
+        "right": 737.28125,
+        "bottom": 512.53125
+      },
+      "copy": {
+        "x": 30.71875,
+        "y": 184.40625,
+        "width": 325.015625,
+        "height": 348.71875,
+        "right": 355.734375,
+        "bottom": 533.125
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 207.640625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 605.28125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 737.28125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 1094.734375,
+        "width": 218.84375,
+        "height": 44,
+        "right": 250.5625,
+        "bottom": 1138.734375
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 407.484375,
+        "y": 148.328125,
+        "width": 329.796875,
+        "height": 329.796875,
+        "right": 737.28125,
+        "bottom": 478.125
+      },
+      "copy": {
+        "x": 58.71875,
+        "y": 151,
+        "width": 306.765625,
+        "height": 324.46875,
+        "right": 365.484375,
+        "bottom": 475.46875
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 139.46875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 605.28125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 737.28125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 979.125,
+        "width": 221.515625,
+        "height": 44,
+        "right": 253.234375,
+        "bottom": 1023.125
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 85.609375,
+        "y": 496.1875,
+        "width": 648.78125,
+        "height": 364.9375,
+        "right": 734.390625,
+        "bottom": 861.125
+      },
+      "copy": {
+        "x": 32.796875,
+        "y": 150,
+        "width": 754.40625,
+        "height": 291.1875,
+        "right": 787.203125,
+        "bottom": 441.1875
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 155.96875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 655.203125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 787.203125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 1352.734375,
+        "width": 237.46875,
+        "height": 44,
+        "right": 271.265625,
+        "bottom": 1396.734375
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 481.8125,
+        "y": 155,
+        "width": 305.390625,
+        "height": 381.734375,
+        "right": 787.203125,
+        "bottom": 536.734375
+      },
+      "copy": {
+        "x": 32.796875,
+        "y": 228.5,
+        "width": 347.03125,
+        "height": 284.71875,
+        "right": 379.828125,
+        "bottom": 513.21875
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 209.71875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 655.203125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 787.203125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 1138.859375,
+        "width": 234.796875,
+        "height": 44,
+        "right": 268.59375,
+        "bottom": 1182.859375
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 434.625,
+        "y": 138.265625,
+        "width": 352.578125,
+        "height": 352.578125,
+        "right": 787.203125,
+        "bottom": 490.84375
+      },
+      "copy": {
+        "x": 60.796875,
+        "y": 151,
+        "width": 331.828125,
+        "height": 327.125,
+        "right": 392.625,
+        "bottom": 478.125
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 141.546875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 655.203125,
+        "y": 25,
+        "width": 132,
+        "height": 44,
+        "right": 787.203125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 997.734375,
+        "width": 237.46875,
+        "height": 44,
+        "right": 271.265625,
+        "bottom": 1041.734375
+      },
+      "grid": 3,
+      "titleFont": 14,
+      "priceFont": 14,
+      "crop": "60% 30%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-pro",
+      "width": 1024,
+      "height": 1366,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 106.90625,
+        "y": 531.78125,
+        "width": 810.1875,
+        "height": 455.71875,
+        "right": 917.09375,
+        "bottom": 987.5
+      },
+      "copy": {
+        "x": 122,
+        "y": 165,
+        "width": 780,
+        "height": 311.78125,
+        "right": 902,
+        "bottom": 476.78125
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 164.125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1466.78125,
+        "width": 215.515625,
+        "height": 44,
+        "right": 257.46875,
+        "bottom": 1510.78125
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-pro",
+      "width": 1024,
+      "height": 1366,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 601.671875,
+        "y": 175,
+        "width": 381.375,
+        "height": 476.71875,
+        "right": 983.046875,
+        "bottom": 651.71875
+      },
+      "copy": {
+        "x": 40.953125,
+        "y": 290.09375,
+        "width": 433.359375,
+        "height": 296.53125,
+        "right": 474.3125,
+        "bottom": 586.625
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 217.875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1359,
+        "width": 288.03125,
+        "height": 44,
+        "right": 329.984375,
+        "bottom": 1403
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-pro",
+      "width": 1024,
+      "height": 1366,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 543.953125,
+        "y": 123,
+        "width": 439.09375,
+        "height": 439.09375,
+        "right": 983.046875,
+        "bottom": 562.09375
+      },
+      "copy": {
+        "x": 81.90625,
+        "y": 198.984375,
+        "width": 340,
+        "height": 287.125,
+        "right": 421.90625,
+        "bottom": 486.109375
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 149.703125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1041.375,
+        "width": 215.515625,
+        "height": 44,
+        "right": 257.46875,
+        "bottom": 1085.375
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-landscape",
+      "width": 1024,
+      "height": 768,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 106.90625,
+        "y": 531.78125,
+        "width": 810.1875,
+        "height": 455.71875,
+        "right": 917.09375,
+        "bottom": 987.5
+      },
+      "copy": {
+        "x": 122,
+        "y": 165,
+        "width": 780,
+        "height": 311.78125,
+        "right": 902,
+        "bottom": 476.78125
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 164.125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1466.78125,
+        "width": 215.515625,
+        "height": 44,
+        "right": 257.46875,
+        "bottom": 1510.78125
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-landscape",
+      "width": 1024,
+      "height": 768,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 601.671875,
+        "y": 175,
+        "width": 381.375,
+        "height": 476.71875,
+        "right": 983.046875,
+        "bottom": 651.71875
+      },
+      "copy": {
+        "x": 40.953125,
+        "y": 290.09375,
+        "width": 433.359375,
+        "height": 296.53125,
+        "right": 474.3125,
+        "bottom": 586.625
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 217.875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1359,
+        "width": 288.03125,
+        "height": 44,
+        "right": 329.984375,
+        "bottom": 1403
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-landscape",
+      "width": 1024,
+      "height": 768,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 543.953125,
+        "y": 123,
+        "width": 439.09375,
+        "height": 439.09375,
+        "right": 983.046875,
+        "bottom": 562.09375
+      },
+      "copy": {
+        "x": 81.90625,
+        "y": 198.984375,
+        "width": 340,
+        "height": 287.125,
+        "right": 421.90625,
+        "bottom": 486.109375
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 149.703125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 41.953125,
+        "y": 1041.375,
+        "width": 215.515625,
+        "height": 44,
+        "right": 257.46875,
+        "bottom": 1085.375
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-air-landscape",
+      "width": 1180,
+      "height": 820,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 123.1875,
+        "y": 550.28125,
+        "width": 933.625,
+        "height": 525.15625,
+        "right": 1056.8125,
+        "bottom": 1075.4375
+      },
+      "copy": {
+        "x": 200,
+        "y": 165,
+        "width": 780,
+        "height": 330.28125,
+        "right": 980,
+        "bottom": 495.28125
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 170.359375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1035.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1132.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1594.59375,
+        "width": 251.40625,
+        "height": 44,
+        "right": 299.59375,
+        "bottom": 1638.59375
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-air-landscape",
+      "width": 1180,
+      "height": 820,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 693.34375,
+        "y": 175,
+        "width": 439.46875,
+        "height": 549.328125,
+        "right": 1132.8125,
+        "bottom": 724.328125
+      },
+      "copy": {
+        "x": 47.1875,
+        "y": 318.296875,
+        "width": 499.390625,
+        "height": 312.71875,
+        "right": 546.578125,
+        "bottom": 631.015625
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 224.109375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1035.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1132.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1496.421875,
+        "width": 335.875,
+        "height": 44,
+        "right": 384.0625,
+        "bottom": 1540.421875
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-air-landscape",
+      "width": 1180,
+      "height": 820,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 625.359375,
+        "y": 123,
+        "width": 507.453125,
+        "height": 507.453125,
+        "right": 1132.8125,
+        "bottom": 630.453125
+      },
+      "copy": {
+        "x": 94.375,
+        "y": 225.515625,
+        "width": 372.859375,
+        "height": 302.40625,
+        "right": 467.234375,
+        "bottom": 527.921875
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 155.9375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1035.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1132.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1149.609375,
+        "width": 251.40625,
+        "height": 44,
+        "right": 299.59375,
+        "bottom": 1193.609375
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-pro-landscape",
+      "width": 1366,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 142.59375,
+        "y": 572.3125,
+        "width": 1080.796875,
+        "height": 607.9375,
+        "right": 1223.390625,
+        "bottom": 1180.25
+      },
+      "copy": {
+        "x": 293,
+        "y": 165,
+        "width": 780,
+        "height": 352.3125,
+        "right": 1073,
+        "bottom": 517.3125
+      },
+      "logo": {
+        "x": 54.625,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 177.796875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1214.375,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1311.375,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 55.625,
+        "y": 1748.1875,
+        "width": 294.1875,
+        "height": 44,
+        "right": 349.8125,
+        "bottom": 1792.1875
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-pro-landscape",
+      "width": 1366,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 802.625,
+        "y": 175,
+        "width": 508.75,
+        "height": 635.9375,
+        "right": 1311.375,
+        "bottom": 810.9375
+      },
+      "copy": {
+        "x": 54.625,
+        "y": 351.984375,
+        "width": 578.109375,
+        "height": 331.96875,
+        "right": 632.734375,
+        "bottom": 683.953125
+      },
+      "logo": {
+        "x": 54.625,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 231.546875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1214.375,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1311.375,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 55.625,
+        "y": 1660.328125,
+        "width": 392.90625,
+        "height": 44,
+        "right": 448.53125,
+        "bottom": 1704.328125
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-pro-landscape",
+      "width": 1366,
+      "height": 1024,
+      "touch": true,
+      "overflow": 0,
+      "photo": {
+        "x": 722.4375,
+        "y": 123,
+        "width": 588.9375,
+        "height": 588.9375,
+        "right": 1311.375,
+        "bottom": 711.9375
+      },
+      "copy": {
+        "x": 109.25,
+        "y": 257.15625,
+        "width": 429.28125,
+        "height": 320.625,
+        "right": 538.53125,
+        "bottom": 577.78125
+      },
+      "logo": {
+        "x": 54.625,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 163.375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1214.375,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1311.375,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 55.625,
+        "y": 1279.875,
+        "width": 294.1875,
+        "height": 44,
+        "right": 349.8125,
+        "bottom": 1323.875
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 133.625,
+        "y": 562.09375,
+        "width": 1012.75,
+        "height": 569.671875,
+        "right": 1146.375,
+        "bottom": 1131.765625
+      },
+      "copy": {
+        "x": 250,
+        "y": 165,
+        "width": 780,
+        "height": 342.09375,
+        "right": 1030,
+        "bottom": 507.09375
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 174.359375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1131.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1228.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1676.921875,
+        "width": 274.40625,
+        "height": 44,
+        "right": 326.59375,
+        "bottom": 1720.921875
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 752.09375,
+        "y": 175,
+        "width": 476.71875,
+        "height": 595.890625,
+        "right": 1228.8125,
+        "bottom": 770.890625
+      },
+      "copy": {
+        "x": 51.1875,
+        "y": 336.40625,
+        "width": 541.703125,
+        "height": 323.0625,
+        "right": 592.890625,
+        "bottom": 659.46875
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 228.109375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1131.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1228.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1584.3125,
+        "width": 366.53125,
+        "height": 44,
+        "right": 418.71875,
+        "bottom": 1628.3125
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 677.5625,
+        "y": 123,
+        "width": 551.25,
+        "height": 551.25,
+        "right": 1228.8125,
+        "bottom": 674.25
+      },
+      "copy": {
+        "x": 102.375,
+        "y": 242.515625,
+        "width": 403.203125,
+        "height": 312.21875,
+        "right": 505.578125,
+        "bottom": 554.734375
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 159.9375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1131.8125,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1228.8125,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1219.40625,
+        "width": 274.40625,
+        "height": 44,
+        "right": 326.59375,
+        "bottom": 1263.40625
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "desktop",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 155.84375,
+        "y": 581.09375,
+        "width": 1128.3125,
+        "height": 634.671875,
+        "right": 1284.15625,
+        "bottom": 1215.765625
+      },
+      "copy": {
+        "x": 330,
+        "y": 165,
+        "width": 780,
+        "height": 361.09375,
+        "right": 1110,
+        "bottom": 526.09375
+      },
+      "logo": {
+        "x": 57.59375,
+        "y": 19,
+        "width": 123.171875,
+        "height": 56,
+        "right": 180.765625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1285.40625,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1382.40625,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 123,
+        "width": 123
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 58.59375,
+        "y": 1802.71875,
+        "width": 311.203125,
+        "height": 44,
+        "right": 369.796875,
+        "bottom": 1846.71875
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "desktop",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 844.890625,
+        "y": 175,
+        "width": 531.109375,
+        "height": 663.875,
+        "right": 1376,
+        "bottom": 838.875
+      },
+      "copy": {
+        "x": 64,
+        "y": 362.109375,
+        "width": 603.515625,
+        "height": 339.65625,
+        "right": 667.515625,
+        "bottom": 701.765625
+      },
+      "logo": {
+        "x": 57.59375,
+        "y": 19,
+        "width": 176.921875,
+        "height": 56,
+        "right": 234.515625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1285.40625,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1382.40625,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 177,
+        "width": 177
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 58.59375,
+        "y": 1718.625,
+        "width": 415.59375,
+        "height": 44,
+        "right": 474.1875,
+        "bottom": 1762.625
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "desktop",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 760.75,
+        "y": 123,
+        "width": 615.25,
+        "height": 615.25,
+        "right": 1376,
+        "bottom": 738.25
+      },
+      "copy": {
+        "x": 121.59375,
+        "y": 266.6875,
+        "width": 451.640625,
+        "height": 327.875,
+        "right": 573.234375,
+        "bottom": 594.5625
+      },
+      "logo": {
+        "x": 57.59375,
+        "y": 19,
+        "width": 108.75,
+        "height": 56,
+        "right": 166.34375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1285.40625,
+        "y": 25,
+        "width": 97,
+        "height": 44,
+        "right": 1382.40625,
+        "bottom": 69
+      },
+      "logoText": {
+        "scroll": 109,
+        "width": 109
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 58.59375,
+        "y": 1325.203125,
+        "width": 311.203125,
+        "height": 44,
+        "right": 369.796875,
+        "bottom": 1369.203125
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "aurora",
+      "device": "wide",
+      "width": 1920,
+      "height": 1080,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 395.84375,
+        "y": 600.25,
+        "width": 1128.3125,
+        "height": 634.671875,
+        "right": 1524.15625,
+        "bottom": 1234.921875
+      },
+      "copy": {
+        "x": 570,
+        "y": 176,
+        "width": 780,
+        "height": 369.25,
+        "right": 1350,
+        "bottom": 545.25
+      },
+      "logo": {
+        "x": 304,
+        "y": 15,
+        "width": 161.9375,
+        "height": 75,
+        "right": 465.9375,
+        "bottom": 90
+      },
+      "tools": {
+        "x": 1519,
+        "y": 30.5,
+        "width": 97,
+        "height": 44,
+        "right": 1616,
+        "bottom": 74.5
+      },
+      "logoText": {
+        "scroll": 162,
+        "width": 162
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1819.671875,
+        "width": 308,
+        "height": 44,
+        "right": 613,
+        "bottom": 1863.671875
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "terracota",
+      "device": "wide",
+      "width": 1920,
+      "height": 1080,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 1084.890625,
+        "y": 186,
+        "width": 531.109375,
+        "height": 663.875,
+        "right": 1616,
+        "bottom": 849.875
+      },
+      "copy": {
+        "x": 304,
+        "y": 370,
+        "width": 603.515625,
+        "height": 345.875,
+        "right": 907.515625,
+        "bottom": 715.875
+      },
+      "logo": {
+        "x": 304,
+        "y": 15,
+        "width": 234,
+        "height": 75,
+        "right": 538,
+        "bottom": 90
+      },
+      "tools": {
+        "x": 1519,
+        "y": 30.5,
+        "width": 97,
+        "height": 44,
+        "right": 1616,
+        "bottom": 74.5
+      },
+      "logoText": {
+        "scroll": 234,
+        "width": 234
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1724.296875,
+        "width": 411.328125,
+        "height": 44,
+        "right": 716.328125,
+        "bottom": 1768.296875
+      },
+      "grid": 3,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    },
+    {
+      "design": "orbita",
+      "device": "wide",
+      "width": 1920,
+      "height": 1080,
+      "touch": false,
+      "overflow": 0,
+      "photo": {
+        "x": 1000.75,
+        "y": 134,
+        "width": 615.25,
+        "height": 615.25,
+        "right": 1616,
+        "bottom": 749.25
+      },
+      "copy": {
+        "x": 364,
+        "y": 273.765625,
+        "width": 475.6875,
+        "height": 335.71875,
+        "right": 839.6875,
+        "bottom": 609.484375
+      },
+      "logo": {
+        "x": 304,
+        "y": 15,
+        "width": 142.875,
+        "height": 75,
+        "right": 446.875,
+        "bottom": 90
+      },
+      "tools": {
+        "x": 1519,
+        "y": 30.5,
+        "width": 97,
+        "height": 44,
+        "right": 1616,
+        "bottom": 74.5
+      },
+      "logoText": {
+        "scroll": 143,
+        "width": 143
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1334,
+        "width": 308,
+        "height": 44,
+        "right": 613,
+        "bottom": 1378
+      },
+      "grid": 4,
+      "titleFont": 13,
+      "priceFont": 12,
+      "crop": "50% 35%"
+    }
+  ],
+  "results": [
+    {
+      "name": "aurora/phone-small: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-375: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-375: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-375: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-large: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-large: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-large: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-mini: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-mini: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-mini: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: producto y precio legibles",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: menú táctil abre",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: buscador legible y táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-pro-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-pro-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-pro-landscape: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/desktop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/desktop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/desktop: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "aurora/wide: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "terracota/wide: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: sin desplazamiento horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: logo y controles separados",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: nombre de muestra completo",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: imagen conserva proporción",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: columnas según espacio",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: controles de al menos44px",
+      "passed": true
+    },
+    {
+      "name": "orbita/wide: recorte de imagen por dispositivo",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-768: no desborda",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-768: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-768: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-820: no desborda",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-820: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-820: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-1024: no desborda",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-1024: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "aurora/editor-1024: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-768: no desborda",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-768: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-768: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-820: no desborda",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-820: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-820: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-1024: no desborda",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-1024: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "terracota/editor-1024: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-768: no desborda",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-768: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-768: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-820: no desborda",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-820: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-820: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-1024: no desborda",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-1024: fuente y recorte de tablet",
+      "passed": true
+    },
+    {
+      "name": "orbita/editor-1024: fotografía conserva forma",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-small: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-small: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-small: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/phone-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/phone-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/phone-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/ipad-air-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/ipad-air-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/ipad-air-landscape: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "aurora/laptop: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "terracota/laptop: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: seis productos en carrito",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: pago visible dentro de pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: carrito no desborda horizontal",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: lista permite desplazarse cuando hace falta",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: detalle contenido en pantalla",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: detalle con esquinas moderadas",
+      "passed": true
+    },
+    {
+      "name": "orbita/laptop: cerrar detalle es táctil",
+      "passed": true
+    },
+    {
+      "name": "Sin errores de ejecución",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

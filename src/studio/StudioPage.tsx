@@ -23,6 +23,7 @@ import { askStudioToogi, isQuestion, MAX_QUESTIONS_PER_SESSION, type ToogiAnswer
 import { looksLikeList, MAX_PRODUCTS_FREE, previewProducts, readProductList } from './productList';
 import type { DashboardDesign, DesignProposal, PaymentsChoice, StudioBrief, StudioProduct, StyleId } from './types';
 import { ToogoFont } from '@/components/ToogoFont';
+import { TEMPLATES } from '@/lib/templatesCatalog';
 
 // /crear — el Estudio: crear la tienda platicando con Toogi (estilo Lovable).
 // Izquierda: la conversación con preguntas y respuestas rápidas.
@@ -145,7 +146,7 @@ const QUESTIONS: Record<Step, (b: StudioBrief) => string> = {
     return `${lead ? `${lead}\n\n` : ''}¿Cómo quieres cobrar?`;
   },
   diseno: (b) =>
-    `Listo. Te dejo 10 diseños a elegir para ${b.storeName}: con las flechas los recorres, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nEsos mismos diseños los tienes en tu panel: lo cambias cuando quieras, desde ahí o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño a la medida de tu marca.`,
+    `Listo. Te dejo ${TEMPLATES.length} diseños a elegir para ${b.storeName}: con las flechas los recorres, y abajo eliges el color y la letra. También puedes pedírmelo aquí: «azul marino», «más oscuro»…\n\nEsos mismos diseños los tienes en tu panel: lo cambias cuando quieras, desde ahí o pidiéndomelo. Y si te suscribes a cualquier plan, puedes crear tu propio diseño a la medida de tu marca.`,
   panel: () =>
     '¡Excelente elección! Ahora tu panel: ahí vas a subir productos, ver tus pedidos y platicar conmigo.\n\nY no solo desde el panel: también vas a poder hablarme por WhatsApp. Me mandas la foto de un producto o una nota de voz y yo lo publico, o me preguntas cómo van tus pedidos. Eso lo activas después del registro, desde tu panel.\n\n¿Cómo quieres tu panel?',
   cuenta: (b) => `Todo listo para crear ${b.storeName}. Solo falta tu cuenta para guardarla.`,

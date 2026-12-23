@@ -42,6 +42,11 @@ const TEMPLATE_TAGS: Record<string, string> = {
   premium_brand: 'premium, café, oscuro',
   bauhaus: 'editorial, arte, geométrico',
   cyber: 'tech, dark, neón',
+  aurora: 'belleza, bienestar, suave, título centrado, fotografía amplia',
+  terracota: 'artesanal, hogar, cálido, serif, fotografías asimétricas',
+  orbita: 'creativo, colorido, moderno, tipografía grande, bloques redondeados',
+  bazar: 'moda, vintage, segunda mano, rojo intenso, fotografía editorial en blanco y negro',
+  glow: 'papelería, creativo, rosa, amarillo, formas orgánicas, categorías de color',
 };
 
 export function buildInspirationPrompt(description?: string): string {

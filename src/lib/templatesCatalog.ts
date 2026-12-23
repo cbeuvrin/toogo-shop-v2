@@ -91,4 +91,44 @@ export const TEMPLATES: TemplateInfo[] = [
         tags: ['Tech', 'Dark', 'Neón'],
         requires: []
     },
+    {
+        id: 'aurora',
+        name: 'Aurora',
+        description: 'Calma visual con tonos suaves, títulos centrados y fotografías amplias. Ideal para belleza, bienestar y cuidado personal.',
+        thumbnail: '/assets/templates/aurora.svg',
+        tags: ['Belleza', 'Bienestar', 'Suave'],
+        requires: []
+    },
+    {
+        id: 'terracota',
+        name: 'Terracota',
+        description: 'Tipografía serif, tonos cálidos y fotografías en una composición asimétrica. Para artesanías, decoración y objetos para el hogar.',
+        thumbnail: '/assets/templates/terracota.svg',
+        tags: ['Artesanal', 'Hogar', 'Cálido'],
+        requires: []
+    },
+    {
+        id: 'orbita',
+        name: 'Órbita',
+        description: 'Color, tipografía de gran tamaño y bloques redondeados. Un diseño expresivo para marcas creativas, papelería y accesorios.',
+        thumbnail: '/assets/templates/orbita.svg',
+        tags: ['Creativo', 'Colorido', 'Moderno'],
+        requires: []
+    },
+    {
+        id: 'bazar',
+        name: 'Bazar Segunda Vida',
+        description: 'Rojo intenso, titulares grandes y fotografía editorial en blanco y negro. Un diseño directo para moda, vintage y prendas de segunda mano.',
+        thumbnail: '/assets/templates/bazar.webp',
+        tags: ['Moda', 'Vintage', 'Editorial'],
+        requires: []
+    },
+    {
+        id: 'glow',
+        name: 'Glow',
+        description: 'Rosa, amarillo y formas orgánicas con categorías en tarjetas de color. Para papelería, regalos y marcas creativas.',
+        thumbnail: '/assets/templates/glow.webp',
+        tags: ['Papelería', 'Colorido', 'Creativo'],
+        requires: []
+    },
 ];

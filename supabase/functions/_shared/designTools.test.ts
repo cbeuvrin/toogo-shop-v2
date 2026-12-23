@@ -262,3 +262,61 @@ Deno.test('set_section_background: rechaza section y bgColor inválidos sin escr
   assertEq(r2.success, false, 'bgColor inválido');
   assertEq(writes.length, 0, 'ninguna escritura');
 });
+
+Deno.test('plantillas nuevas: herramientas y estado incluyen sus posiciones reales', async () => {
+  const expected: Record<string, { name: string; slots: number[] }> = {
+    aurora: { name: 'Aurora', slots: [0] },
+    terracota: { name: 'Terracota', slots: [0, 1] },
+    orbita: { name: 'Órbita', slots: [0] },
+    bazar: { name: 'Bazar Segunda Vida', slots: [0] },
+    glow: { name: 'Glow', slots: [0] },
+  };
+  const schema = DESIGN_TOOLS.find(t => t.function.name === 'set_template')!.function.parameters as any;
+  assertEq(schema.properties.templateId.enum, [...TEMPLATE_IDS], 'schema y catálogo deben coincidir');
+  assertEq(new Set(TEMPLATE_IDS).size, TEMPLATE_IDS.length, 'ids repetidos');
+  for (const [templateId, info] of Object.entries(expected)) {
+    assertTrue(schema.properties.templateId.enum.includes(templateId), `schema no admite ${templateId}`);
+    const { client, writes } = makeMock({ settings: { template_id: templateId } });
+    const changed = await executeDesignTool(client, 't1', 'set_template', { templateId });
+    assertEq(changed.success, true, `no aplica ${templateId}`);
+    assertEq(writes[0].payload, { template_id: templateId }, 'debe guardar el id elegido');
+    assertEq(writes[0].filters, { tenant_id: 't1' }, 'debe conservar el alcance de tienda');
+    const state = await executeDesignTool(client, 't1', 'get_design_state', {});
+    assertEq(state.template.nombre, info.name, 'nombre incorrecto');
+    assertEq(state.template.capacidades.bannerSlots.map((slot: any) => slot.sort), info.slots, 'posiciones incorrectas');
+    assertEq(state.template.capacidades.unsupportedBlocks, ['ticker', 'text_banner', 'testimonials'], 'bloques no disponibles');
+  }
+});
+
+Deno.test('plantillas nuevas: IA guarda textos editoriales con el formato del editor', async () => {
+  for (const element of ['featureTitle', 'featureDescription', 'footerAbout', 'sectionTitle2']) {
+    const { client, writes } = makeMock({ elements: {
+      'hero/main_hero': { title: 'Conservar título', styles: { [element]: { fontFamily: 'serif' } } },
+    } });
+    const result = await executeDesignTool(client, 't1', 'update_hero_text', {
+      element, text: 'Texto actualizado', color: '#69508A', fontSize: 28,
+    });
+    assertEq(result.success, true, `no edita ${element}`);
+    const saved = writes[0].payload.data;
+    assertEq(saved.title, 'Conservar título', 'no debe pisar el título principal');
+    assertEq(saved.styles[element], { fontFamily: 'serif', color: '#69508A', fontSize: 28, text: 'Texto actualizado' }, 'formato incompatible con editor');
+  }
+});
+
+Deno.test('plantillas nuevas: IA modifica el fondo de navbar sin pisar otros fondos', async () => {
+  const { client, writes } = makeMock({ elements: {
+    'hero/main_hero': { sectionBg: { footer: '#FFFFFF' }, title: 'Mi colección' },
+  } });
+  const result = await executeDesignTool(client, 't1', 'set_section_background', { section: 'navbar', bgColor: '#E5DAF0' });
+  assertEq(result.success, true, 'debe admitir navbar');
+  assertEq(writes[0].payload.data.sectionBg, { footer: '#FFFFFF', navbar: '#E5DAF0' }, 'merge incorrecto de fondos');
+  assertEq(writes[0].payload.data.title, 'Mi colección', 'no debe pisar textos');
+});
+
+Deno.test('Glow: IA admite Fraunces y conserva el texto al cambiar la fuente', async () => {
+  const { client, writes } = makeMock({ elements: { 'hero/main_hero': { title: 'Dale color', styles: {} } } });
+  const result = await executeDesignTool(client, 't1', 'update_hero_text', { element: 'title', fontFamily: 'fraunces' });
+  assertEq(result.success, true, 'Fraunces debe estar permitida');
+  assertEq(writes[0].payload.data.title, 'Dale color', 'debe conservar el título');
+  assertEq(writes[0].payload.data.styles.title.fontFamily, 'fraunces', 'token incorrecto');
+});

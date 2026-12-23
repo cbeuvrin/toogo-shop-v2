@@ -5,8 +5,8 @@
  * render (StorePreview's heroStyleFontFamily) so the preview always matches
  * what the customer sees. Add a font here and it shows up in both places.
  *
- * The named families (Poppins, Oswald, …) are loaded from Google Fonts in
- * index.html — keep that <link> in sync with FONT_OPTIONS.
+ * Most named families are loaded from Google Fonts in index.html. Fraunces
+ * is served locally by reference-fonts.css, imported in the global stylesheet.
  */
 
 export interface HeroFontOption {
@@ -27,6 +27,7 @@ export const HERO_FONT_OPTIONS: HeroFontOption[] = [
   { value: "oswald", label: "Oswald (condensada)", css: "'Oswald', sans-serif" },
   { value: "bebas", label: "Bebas Neue (titular)", css: "'Bebas Neue', sans-serif" },
   { value: "playfair", label: "Playfair Display (elegante)", css: "'Playfair Display', serif" },
+  { value: "fraunces", label: "Fraunces (expresiva)", css: "'Fraunces', Georgia, serif" },
   { value: "lobster", label: "Lobster (script)", css: "'Lobster', cursive" },
 ];
 

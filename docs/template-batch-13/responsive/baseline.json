@@ -1,0 +1,1656 @@
+{
+  "measurements": [
+    {
+      "design": "aurora",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "photo": {
+        "x": 32.15625,
+        "y": 490.359375,
+        "width": 255.671875,
+        "height": 143.8125,
+        "right": 287.828125,
+        "bottom": 634.171875
+      },
+      "copy": {
+        "x": 24,
+        "y": 130,
+        "width": 272,
+        "height": 318.359375,
+        "right": 296,
+        "bottom": 448.359375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 87,
+        "right": 320,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 148.28125,
+        "height": 56,
+        "right": 170.28125,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 196,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 298,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1001.265625,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 1016.265625
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "terracota",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "photo": {
+        "x": 70.21875,
+        "y": 590.921875,
+        "width": 212.171875,
+        "height": 265.203125,
+        "right": 282.390625,
+        "bottom": 856.125
+      },
+      "copy": {
+        "x": 24,
+        "y": 132,
+        "width": 272,
+        "height": 420.921875,
+        "right": 296,
+        "bottom": 552.921875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 87,
+        "right": 320,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 159,
+        "height": 56,
+        "right": 181,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 196,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 298,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1313.96875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 1328.96875
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "orbita",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 590.671875,
+        "width": 284,
+        "height": 284,
+        "right": 302,
+        "bottom": 874.671875
+      },
+      "copy": {
+        "x": 45,
+        "y": 143,
+        "width": 230,
+        "height": 395.671875,
+        "right": 275,
+        "bottom": 538.671875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 87,
+        "right": 320,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 100.390625,
+        "height": 56,
+        "right": 122.390625,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 196,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 298,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1234.765625,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 1249.765625
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "aurora",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "photo": {
+        "x": 34.265625,
+        "y": 426.359375,
+        "width": 321.46875,
+        "height": 180.8125,
+        "right": 355.734375,
+        "bottom": 607.171875
+      },
+      "copy": {
+        "x": 24,
+        "y": 130,
+        "width": 342,
+        "height": 254.359375,
+        "right": 366,
+        "bottom": 384.359375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 87,
+        "right": 390,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 148.28125,
+        "height": 56,
+        "right": 170.28125,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 266,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 368,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 978.921875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 993.921875
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "terracota",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "photo": {
+        "x": 82.125,
+        "y": 434.046875,
+        "width": 266.765625,
+        "height": 333.453125,
+        "right": 348.890625,
+        "bottom": 767.5
+      },
+      "copy": {
+        "x": 24,
+        "y": 132,
+        "width": 342,
+        "height": 264.046875,
+        "right": 366,
+        "bottom": 396.046875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 87,
+        "right": 390,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 214.515625,
+        "height": 56,
+        "right": 236.515625,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 266,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 368,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1237.75,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 1252.75
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "orbita",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "photo": {
+        "x": 18,
+        "y": 506.421875,
+        "width": 354,
+        "height": 354,
+        "right": 372,
+        "bottom": 860.421875
+      },
+      "copy": {
+        "x": 45,
+        "y": 143,
+        "width": 300,
+        "height": 311.421875,
+        "right": 345,
+        "bottom": 454.421875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 87,
+        "right": 390,
+        "bottom": 87
+      },
+      "logo": {
+        "x": 22,
+        "y": 15,
+        "width": 100.390625,
+        "height": 56,
+        "right": 122.390625,
+        "bottom": 71
+      },
+      "tools": {
+        "x": 266,
+        "y": 24,
+        "width": 102,
+        "height": 38,
+        "right": 368,
+        "bottom": 62
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 34,
+          "height": 38,
+          "display": "grid"
+        }
+      ],
+      "quick": {
+        "x": 23,
+        "y": 1225.171875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 127.890625,
+        "bottom": 1240.171875
+      },
+      "titleFont": "12px",
+      "priceFont": "11px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "photo": {
+        "x": 80.171875,
+        "y": 486.4375,
+        "width": 607.640625,
+        "height": 341.796875,
+        "right": 687.8125,
+        "bottom": 828.234375
+      },
+      "copy": {
+        "x": 30.71875,
+        "y": 150,
+        "width": 706.5625,
+        "height": 281.4375,
+        "right": 737.28125,
+        "bottom": 431.4375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 95,
+        "right": 768,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 148.28125,
+        "height": 56,
+        "right": 179,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 648.28125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 737.28125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 1300.5,
+        "width": 104.890625,
+        "height": 15,
+        "right": 136.609375,
+        "bottom": 1315.5
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "photo": {
+        "x": 451.25,
+        "y": 155,
+        "width": 286.03125,
+        "height": 357.53125,
+        "right": 737.28125,
+        "bottom": 512.53125
+      },
+      "copy": {
+        "x": 30.71875,
+        "y": 218.21875,
+        "width": 325.015625,
+        "height": 281.09375,
+        "right": 355.734375,
+        "bottom": 499.3125
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 95,
+        "right": 768,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 214.59375,
+        "height": 56,
+        "right": 245.3125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 648.28125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 737.28125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 1091.328125,
+        "width": 104.890625,
+        "height": 15,
+        "right": 136.609375,
+        "bottom": 1106.328125
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "photo": {
+        "x": 407.484375,
+        "y": 123,
+        "width": 329.796875,
+        "height": 389.25,
+        "right": 737.28125,
+        "bottom": 512.25
+      },
+      "copy": {
+        "x": 58.71875,
+        "y": 151,
+        "width": 306.765625,
+        "height": 333.25,
+        "right": 365.484375,
+        "bottom": 484.25
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 95,
+        "right": 768,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 19,
+        "width": 100.390625,
+        "height": 56,
+        "right": 131.109375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 648.28125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 737.28125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 31.71875,
+        "y": 984.515625,
+        "width": 104.890625,
+        "height": 15,
+        "right": 136.609375,
+        "bottom": 999.515625
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "12px"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "overflow": 0,
+      "photo": {
+        "x": 85.609375,
+        "y": 492.5625,
+        "width": 648.78125,
+        "height": 364.9375,
+        "right": 734.390625,
+        "bottom": 857.5
+      },
+      "copy": {
+        "x": 32.796875,
+        "y": 150,
+        "width": 754.40625,
+        "height": 287.5625,
+        "right": 787.203125,
+        "bottom": 437.5625
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 820,
+        "height": 95,
+        "right": 820,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 148.28125,
+        "height": 56,
+        "right": 181.078125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 698.203125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 787.203125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 1345.71875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 138.6875,
+        "bottom": 1360.71875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "overflow": 0,
+      "photo": {
+        "x": 481.8125,
+        "y": 155,
+        "width": 305.390625,
+        "height": 381.734375,
+        "right": 787.203125,
+        "bottom": 536.734375
+      },
+      "copy": {
+        "x": 32.796875,
+        "y": 230.3125,
+        "width": 347.03125,
+        "height": 281.09375,
+        "right": 379.828125,
+        "bottom": 511.40625
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 820,
+        "height": 95,
+        "right": 820,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 214.59375,
+        "height": 56,
+        "right": 247.390625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 698.203125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 787.203125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 1135.46875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 138.6875,
+        "bottom": 1150.46875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-air",
+      "width": 820,
+      "height": 1180,
+      "overflow": 0,
+      "photo": {
+        "x": 434.625,
+        "y": 123,
+        "width": 352.578125,
+        "height": 352.578125,
+        "right": 787.203125,
+        "bottom": 475.578125
+      },
+      "copy": {
+        "x": 60.796875,
+        "y": 160.65625,
+        "width": 331.828125,
+        "height": 277.25,
+        "right": 392.625,
+        "bottom": 437.90625
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 820,
+        "height": 95,
+        "right": 820,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 19,
+        "width": 100.390625,
+        "height": 56,
+        "right": 133.1875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 698.203125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 787.203125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 33.796875,
+        "y": 963.796875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 138.6875,
+        "bottom": 978.796875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "12px"
+    },
+    {
+      "design": "aurora",
+      "device": "ipad-landscape",
+      "width": 1180,
+      "height": 820,
+      "overflow": 0,
+      "photo": {
+        "x": 123.1875,
+        "y": 550.28125,
+        "width": 933.625,
+        "height": 525.15625,
+        "right": 1056.8125,
+        "bottom": 1075.4375
+      },
+      "copy": {
+        "x": 200,
+        "y": 165,
+        "width": 780,
+        "height": 330.28125,
+        "right": 980,
+        "bottom": 495.28125
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1180,
+        "height": 95,
+        "right": 1180,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 148.28125,
+        "height": 56,
+        "right": 195.46875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1043.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1132.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1596.59375,
+        "width": 104.890625,
+        "height": 15,
+        "right": 153.078125,
+        "bottom": 1611.59375
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "terracota",
+      "device": "ipad-landscape",
+      "width": 1180,
+      "height": 820,
+      "overflow": 0,
+      "photo": {
+        "x": 693.34375,
+        "y": 175,
+        "width": 439.46875,
+        "height": 549.328125,
+        "right": 1132.8125,
+        "bottom": 724.328125
+      },
+      "copy": {
+        "x": 47.1875,
+        "y": 318.296875,
+        "width": 499.390625,
+        "height": 312.71875,
+        "right": 546.578125,
+        "bottom": 631.015625
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1180,
+        "height": 95,
+        "right": 1180,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 214.59375,
+        "height": 56,
+        "right": 261.78125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1043.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1132.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1498.421875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 153.078125,
+        "bottom": 1513.421875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "orbita",
+      "device": "ipad-landscape",
+      "width": 1180,
+      "height": 820,
+      "overflow": 0,
+      "photo": {
+        "x": 625.359375,
+        "y": 123,
+        "width": 507.453125,
+        "height": 507.453125,
+        "right": 1132.8125,
+        "bottom": 630.453125
+      },
+      "copy": {
+        "x": 94.375,
+        "y": 225.515625,
+        "width": 372.859375,
+        "height": 302.40625,
+        "right": 467.234375,
+        "bottom": 527.921875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1180,
+        "height": 95,
+        "right": 1180,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 19,
+        "width": 100.390625,
+        "height": 56,
+        "right": 147.578125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1043.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1132.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 48.1875,
+        "y": 1151.609375,
+        "width": 104.890625,
+        "height": 15,
+        "right": 153.078125,
+        "bottom": 1166.609375
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "aurora",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "photo": {
+        "x": 133.625,
+        "y": 562.09375,
+        "width": 1012.75,
+        "height": 569.671875,
+        "right": 1146.375,
+        "bottom": 1131.765625
+      },
+      "copy": {
+        "x": 250,
+        "y": 165,
+        "width": 780,
+        "height": 342.09375,
+        "right": 1030,
+        "bottom": 507.09375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 95,
+        "right": 1280,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 148.28125,
+        "height": 56,
+        "right": 199.46875,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1139.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1228.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1678.921875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 157.078125,
+        "bottom": 1693.921875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "terracota",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "photo": {
+        "x": 752.09375,
+        "y": 175,
+        "width": 476.71875,
+        "height": 595.890625,
+        "right": 1228.8125,
+        "bottom": 770.890625
+      },
+      "copy": {
+        "x": 51.1875,
+        "y": 336.40625,
+        "width": 541.703125,
+        "height": 323.0625,
+        "right": 592.890625,
+        "bottom": 659.46875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 95,
+        "right": 1280,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 214.59375,
+        "height": 56,
+        "right": 265.78125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1139.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1228.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1586.296875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 157.078125,
+        "bottom": 1601.296875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "orbita",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "photo": {
+        "x": 677.5625,
+        "y": 123,
+        "width": 551.25,
+        "height": 551.25,
+        "right": 1228.8125,
+        "bottom": 674.25
+      },
+      "copy": {
+        "x": 102.375,
+        "y": 242.515625,
+        "width": 403.203125,
+        "height": 312.21875,
+        "right": 505.578125,
+        "bottom": 554.734375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 95,
+        "right": 1280,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 19,
+        "width": 100.390625,
+        "height": 56,
+        "right": 151.578125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1139.8125,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1228.8125,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 52.1875,
+        "y": 1221.40625,
+        "width": 104.890625,
+        "height": 15,
+        "right": 157.078125,
+        "bottom": 1236.40625
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "13px"
+    },
+    {
+      "design": "aurora",
+      "device": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "photo": {
+        "x": 395.84375,
+        "y": 589.25,
+        "width": 1128.3125,
+        "height": 634.671875,
+        "right": 1524.15625,
+        "bottom": 1223.921875
+      },
+      "copy": {
+        "x": 570,
+        "y": 165,
+        "width": 780,
+        "height": 369.25,
+        "right": 1350,
+        "bottom": 534.25
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 95,
+        "right": 1920,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 304,
+        "y": 19,
+        "width": 148.28125,
+        "height": 56,
+        "right": 452.28125,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1527,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1616,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1810.671875,
+        "width": 104.890625,
+        "height": 15,
+        "right": 409.890625,
+        "bottom": 1825.671875
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "terracota",
+      "device": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "photo": {
+        "x": 1084.890625,
+        "y": 175,
+        "width": 531.109375,
+        "height": 663.875,
+        "right": 1616,
+        "bottom": 838.875
+      },
+      "copy": {
+        "x": 304,
+        "y": 359,
+        "width": 603.515625,
+        "height": 345.875,
+        "right": 907.515625,
+        "bottom": 704.875
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 95,
+        "right": 1920,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 304,
+        "y": 19,
+        "width": 214.59375,
+        "height": 56,
+        "right": 518.59375,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1527,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1616,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1715.828125,
+        "width": 104.890625,
+        "height": 15,
+        "right": 409.890625,
+        "bottom": 1730.828125
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "14px"
+    },
+    {
+      "design": "orbita",
+      "device": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "photo": {
+        "x": 1000.75,
+        "y": 123,
+        "width": 615.25,
+        "height": 615.25,
+        "right": 1616,
+        "bottom": 738.25
+      },
+      "copy": {
+        "x": 364,
+        "y": 262.765625,
+        "width": 475.6875,
+        "height": 335.71875,
+        "right": 839.6875,
+        "bottom": 598.484375
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 95,
+        "right": 1920,
+        "bottom": 95
+      },
+      "logo": {
+        "x": 304,
+        "y": 19,
+        "width": 100.390625,
+        "height": 56,
+        "right": 404.390625,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 1527,
+        "y": 27,
+        "width": 89,
+        "height": 40,
+        "right": 1616,
+        "bottom": 67
+      },
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 40,
+          "height": 40,
+          "display": "grid"
+        },
+        {
+          "label": "Abrir menú",
+          "width": 0,
+          "height": 0,
+          "display": "none"
+        }
+      ],
+      "quick": {
+        "x": 305,
+        "y": 1325,
+        "width": 104.890625,
+        "height": 15,
+        "right": 409.890625,
+        "bottom": 1340
+      },
+      "titleFont": "13px",
+      "priceFont": "12px",
+      "bodyFont": "13px"
+    }
+  ],
+  "cart": {
+    "panel": {
+      "width": 390,
+      "height": 844
+    },
+    "scrollHeight": 1018,
+    "viewport": 844,
+    "checkout": {
+      "top": 974,
+      "bottom": 1018
+    },
+    "items": 6
+  },
+  "errors": []
+}

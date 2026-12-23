@@ -30,6 +30,7 @@ import { EditorData } from "./DashboardVisualEditor";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { getHeroShapeRadius as sharedHeroShapeRadius } from "@/lib/heroShapes";
+import { CollectionTemplate, type CollectionVariant } from "@/templates/layouts/CollectionTemplates/CollectionTemplate";
 
 // Hero font tokens resolve via the shared picker (see src/lib/heroFonts.ts)
 // so the editor preview and the live store always render the same family.
@@ -3376,7 +3377,48 @@ export const StorePreview = ({
   return (
     <CardStyleContext.Provider value={{ style: _cardStyle, isEditorMode, onEditText: () => onEditElement('hero_element', 'productCardText') }}>
     <>
-      {templateId === 'cyber' ? (
+      {['aurora', 'terracota', 'orbita', 'bazar', 'glow'].includes(templateId) ? (
+        <CollectionTemplate
+          variant={templateId as CollectionVariant}
+          previewOnly
+          deviceMode={deviceMode}
+          storeData={{ tenant: { name: data.logo?.alt || settings?.store_name } }}
+          effectiveSettings={{
+            ...settings,
+            logo_url: data.logo?.url || settings?.logo_url,
+            store_name: data.logo?.alt || settings?.store_name,
+            store_background_color: backgroundColor || settings?.store_background_color,
+            navbar_bg_color: navbarBgColor || settings?.navbar_bg_color,
+            footer_bg_color: footerBgColor || settings?.footer_bg_color,
+            product_card_bg_color: productCardBgColor || settings?.product_card_bg_color,
+            product_card_hover_color: productCardHoverColor || settings?.product_card_hover_color,
+          }}
+          products={data.products}
+          categories={data.categories.map(category => ({ ...category, show_on_home: category.showOnHome }))}
+          banners={banners}
+          contactData={data.contact}
+          announcement={data.announcement}
+          featuredProducts={featuredProducts}
+          welcomeTitle={data.hero?.title || welcomeTitle}
+          welcomeMessage={data.hero?.message || welcomeMessage}
+          cta1Label={data.hero?.cta1Label}
+          cta2Label={data.hero?.cta2Label}
+          eyebrowText={data.hero?.eyebrowText}
+          heroStyles={Object.fromEntries(Object.entries(data.hero?.styles || {}).map(([key, value]) => [key, { ...value, fontSize: pickFontSize(value, deviceMode) }]))}
+          sectionBg={data.hero?.sectionBg}
+          onProductClick={isEditorMode ? undefined : openProductModal}
+          renderEditable={(kind, id, node) => (
+            <EditableElement
+              type={kind === 'hero_element' ? 'texto' : kind === 'section_bg' ? 'fondo sección' : kind}
+              className={`collection-edit-${kind}${id !== undefined ? `-${id}` : ''}`}
+              isEditorMode={isEditorMode}
+              onEdit={() => onEditElement(kind, id)}
+            >
+              {node}
+            </EditableElement>
+          )}
+        />
+      ) : templateId === 'cyber' ? (
         <CyberLayoutPreview />
       ) : templateId === 'bauhaus' ? (
         <BauhausLayoutPreview />

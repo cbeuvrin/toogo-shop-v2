@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900" role="img" aria-labelledby="title desc">
+  <title id="title">Terracota</title>
+  <desc id="desc">Tienda artesanal con serif, tonos tierra y composición de objetos de cerámica.</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E5D4BB"/><stop offset="1" stop-color="#C8B295"/></linearGradient>
+    <linearGradient id="clay" x1="0" x2="1"><stop stop-color="#9F4D34"/><stop offset=".45" stop-color="#CB8965"/><stop offset="1" stop-color="#AB5C3D"/></linearGradient>
+    <linearGradient id="vase" x1="0" x2="1"><stop stop-color="#C4B39B"/><stop offset=".45" stop-color="#F1E8D6"/><stop offset="1" stop-color="#C2B198"/></linearGradient>
+  </defs>
+  <rect width="800" height="900" fill="#FAF5EC"/>
+  <text x="40" y="52" font-family="Georgia,serif" font-size="28" fill="#3C2D25">terracota</text>
+  <g font-family="Arial,sans-serif" font-size="11" fill="#786557"><text x="324" y="48">Objetos</text><text x="410" y="48">Colección</text><text x="513" y="48">Contacto</text></g>
+  <path d="M732 36h17v18h-17zM736 36v-3a4 4 0 0 1 9 0v3M40 80h720" fill="none" stroke="#3C2D25" stroke-width="1.2"/>
+  <text x="40" y="146" font-family="Arial,sans-serif" font-size="9" letter-spacing="3" fill="#A34F35">PIEZAS PARA TU HOGAR</text>
+  <g font-family="Georgia,serif" font-size="56" letter-spacing="-2" fill="#3C2D25"><text x="40" y="219">Objetos</text><text x="40" y="281">con alma.</text><text x="40" y="343" font-style="italic" fill="#A34F35">Espacios</text><text x="40" y="405" font-style="italic" fill="#A34F35">con vida.</text></g>
+  <text x="40" y="449" font-family="Arial,sans-serif" font-size="12" fill="#786557">Una colección para habitar tu espacio</text><text x="40" y="468" font-family="Arial,sans-serif" font-size="12" fill="#786557">a tu manera.</text>
+  <rect x="40" y="495" width="166" height="41" fill="#A34F35"/><text x="123" y="521" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#FFF9F0">Descubrir piezas  ↗</text>
+  <rect x="440" y="116" width="320" height="400" fill="url(#wall)"/>
+  <path d="M440 401L760 343V516H440Z" fill="#D7C4A9"/><ellipse cx="608" cy="469" rx="91" ry="13" fill="#786557" opacity=".17"/>
+  <path d="M588 246h38l-3 45c0 28 57 48 57 107 0 45-33 65-72 65s-72-20-72-65c0-59 55-79 55-107z" fill="url(#vase)"/><ellipse cx="607" cy="247" rx="19" ry="5" fill="#AA997E"/>
+  <path d="M609 249C598 205 636 195 628 154M610 229C619 200 589 182 593 158M617 199L653 175" fill="none" stroke="#675D45" stroke-width="2"/><g fill="#8B926F"><ellipse cx="626" cy="164" rx="8" ry="19" transform="rotate(18 626 164)"/><ellipse cx="595" cy="176" rx="7" ry="18" transform="rotate(-30 595 176)"/><ellipse cx="644" cy="182" rx="7" ry="18" transform="rotate(50 644 182)"/></g>
+  <rect x="382" y="356" width="181" height="200" fill="#B17451" stroke="#FAF5EC" stroke-width="9"/>
+  <ellipse cx="472" cy="514" rx="64" ry="11" fill="#7E4631" opacity=".3"/><path d="M424 449c0 44 10 65 47 65s48-21 48-65z" fill="#E7D7BD"/><ellipse cx="471" cy="448" rx="47" ry="12" fill="#F6EBD7"/><ellipse cx="471" cy="449" rx="37" ry="7" fill="#BBA587"/>
+  <path d="M40 598h720" stroke="#DCCBB6"/>
+  <text x="40" y="651" font-family="Georgia,serif" font-size="32" fill="#3C2D25">La selección del taller</text>
+  <text x="760" y="646" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#A34F35">Ver todas las piezas  ↗</text>
+  <rect x="40" y="681" width="224" height="162" fill="#E9DFCF"/><rect x="288" y="681" width="224" height="162" fill="#E1D2BB"/><rect x="536" y="681" width="224" height="162" fill="#ECE1D3"/>
+  <path d="M134 714h35v18c0 17 26 24 26 54 0 24-19 37-43 37s-43-13-43-37c0-30 25-37 25-54z" fill="url(#clay)"/><ellipse cx="151" cy="714" rx="17" ry="4" fill="#78422D"/>
+  <path d="M350 769c0 35 15 48 50 48s50-13 50-48z" fill="#AE714D"/><ellipse cx="400" cy="770" rx="50" ry="12" fill="#D69C73"/><ellipse cx="400" cy="770" rx="40" ry="8" fill="#A26646"/>
+  <path d="M603 745h77v56h-77z" fill="#E9D9BD"/><ellipse cx="642" cy="745" rx="39" ry="10" fill="#F6ECD9"/><path d="M680 756c36-10 36 43 0 32" fill="none" stroke="#D8C7AA" stroke-width="10"/>
+  <g font-family="Arial,sans-serif" font-size="11" fill="#3C2D25"><text x="40" y="868">Jarrón de barro</text><text x="288" y="868">Cuenco de mesa</text><text x="536" y="868">Taza de cerámica</text></g>
+</svg>

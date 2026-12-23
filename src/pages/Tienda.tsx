@@ -9,6 +9,7 @@ import { NatureTemplate } from "@/templates/layouts/NatureTemplate/NatureTemplat
 import { PremiumBrandTemplate } from "@/templates/layouts/PremiumBrandTemplate/PremiumBrandTemplate";
 import { BauhausTemplate } from "@/templates/layouts/BauhausTemplate/BauhausTemplate";
 import { CyberTemplate } from "@/templates/layouts/CyberTemplate/CyberTemplate";
+import { CollectionTemplate } from "@/templates/layouts/CollectionTemplates/CollectionTemplate";
 import { CustomTemplate } from "@/templates/custom/CustomTemplate";
 import { StoreNotFound } from "./StoreNotFound";
 import { ProductDetailModal } from "@/templates/productDetail/ProductDetailModal";
@@ -20,7 +21,7 @@ import { useState } from "react";
 import { useFavicon } from "@/hooks/useFavicon";
 import { StoreLoader } from "@/components/ui/LoadingScreen";
 
-// Template Switcher Component — 10 templates available
+// Template Switcher Component — shared by the storefront and Studio preview.
 export const TemplateRenderer = (props: any) => {
   const { effectiveSettings } = props;
   const templateId = effectiveSettings?.template_id || 'default';
@@ -85,6 +86,12 @@ export const TemplateRenderer = (props: any) => {
       return <BauhausTemplate {...props} {...editable} banners={resolvedBanners} contactData={props.contact} announcement={props.announcement} ticker={props.ticker} />;
     case 'cyber':
       return <CyberTemplate {...props} {...editable} banners={resolvedBanners} contactData={props.contact} announcement={props.announcement} ticker={props.ticker} textBanner={props.textBanner} featuredProducts={props.featuredProducts} featuredProducts2={props.featuredProducts2} />;
+    case 'aurora':
+    case 'terracota':
+    case 'orbita':
+    case 'bazar':
+    case 'glow':
+      return <CollectionTemplate {...props} {...editable} variant={templateId} contactData={props.contactData || props.contact} />;
     case 'custom':
       // Plantilla propia ("Mis plantillas"): la receta viene en customTemplate
       // (fila custom_template/active de visual_editor_data, o la vista previa).

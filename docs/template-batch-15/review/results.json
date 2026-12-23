@@ -1,0 +1,4673 @@
+{
+  "deviceMatrix": [
+    [
+      "phone-small",
+      320,
+      568,
+      true
+    ],
+    [
+      "phone-375",
+      375,
+      812,
+      true
+    ],
+    [
+      "mobile",
+      390,
+      844,
+      true
+    ],
+    [
+      "phone-large",
+      430,
+      932,
+      true
+    ],
+    [
+      "phone-landscape",
+      844,
+      390,
+      true
+    ],
+    [
+      "ipad-mini",
+      768,
+      1024,
+      true
+    ],
+    [
+      "ipad",
+      820,
+      1180,
+      true
+    ],
+    [
+      "ipad-pro",
+      1024,
+      1366,
+      true
+    ],
+    [
+      "ipad-landscape",
+      1024,
+      768,
+      true
+    ],
+    [
+      "ipad-air-landscape",
+      1180,
+      820,
+      true
+    ],
+    [
+      "ipad-pro-landscape",
+      1366,
+      1024,
+      true
+    ],
+    [
+      "laptop",
+      1280,
+      800,
+      false
+    ],
+    [
+      "desktop",
+      1440,
+      1000,
+      false
+    ],
+    [
+      "wide",
+      1920,
+      1080,
+      false
+    ]
+  ],
+  "measurements": [
+    {
+      "design": "bazar",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 320,
+        "height": 436.1875,
+        "right": 320,
+        "bottom": 515.1875
+      },
+      "copy": {
+        "x": 0,
+        "y": 299.6875,
+        "width": 320,
+        "height": 215.5,
+        "right": 320,
+        "bottom": 515.1875
+      },
+      "photo": {
+        "x": 0,
+        "y": 79,
+        "width": 320,
+        "height": 220.6875,
+        "right": 320,
+        "bottom": 299.6875
+      },
+      "titleBox": {
+        "x": 24,
+        "y": 321.6875,
+        "width": 215.234375,
+        "height": 91.5,
+        "right": 239.234375,
+        "bottom": 413.1875
+      },
+      "titleScroll": 215,
+      "titleWidth": 215,
+      "cta": {
+        "x": 24,
+        "y": 437.1875,
+        "width": 212.359375,
+        "height": 50,
+        "right": 236.359375,
+        "bottom": 487.1875
+      },
+      "logo": {
+        "x": 22,
+        "y": 23.328125,
+        "width": 102.34375,
+        "height": 31.34375,
+        "right": 124.34375,
+        "bottom": 54.671875
+      },
+      "tools": {
+        "x": 166,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 298,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "phone-small",
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 320,
+        "height": 467.0625,
+        "right": 320,
+        "bottom": 546.0625
+      },
+      "copy": {
+        "x": 30,
+        "y": 109,
+        "width": 260,
+        "height": 207.0625,
+        "right": 290,
+        "bottom": 316.0625
+      },
+      "photo": {
+        "x": 96,
+        "y": 286.0625,
+        "width": 224,
+        "height": 260,
+        "right": 320,
+        "bottom": 546.0625
+      },
+      "titleBox": {
+        "x": 30,
+        "y": 109,
+        "width": 260,
+        "height": 80.0625,
+        "right": 290,
+        "bottom": 189.0625
+      },
+      "titleScroll": 260,
+      "titleWidth": 260,
+      "cta": {
+        "x": 30,
+        "y": 268.0625,
+        "width": 190,
+        "height": 48,
+        "right": 220,
+        "bottom": 316.0625
+      },
+      "logo": {
+        "x": 134,
+        "y": 26,
+        "width": 52,
+        "height": 26,
+        "right": 186,
+        "bottom": 52
+      },
+      "tools": {
+        "x": 210,
+        "y": 17,
+        "width": 88,
+        "height": 44,
+        "right": 298,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 1,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "phone-375",
+      "width": 375,
+      "height": 812,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 375,
+        "height": 483.578125,
+        "right": 375,
+        "bottom": 562.578125
+      },
+      "copy": {
+        "x": 0,
+        "y": 337.609375,
+        "width": 375,
+        "height": 224.96875,
+        "right": 375,
+        "bottom": 562.578125
+      },
+      "photo": {
+        "x": 0,
+        "y": 79,
+        "width": 375,
+        "height": 258.609375,
+        "right": 375,
+        "bottom": 337.609375
+      },
+      "titleBox": {
+        "x": 24,
+        "y": 359.609375,
+        "width": 237.453125,
+        "height": 100.96875,
+        "right": 261.453125,
+        "bottom": 460.578125
+      },
+      "titleScroll": 237,
+      "titleWidth": 237,
+      "cta": {
+        "x": 24,
+        "y": 484.578125,
+        "width": 212.359375,
+        "height": 50,
+        "right": 236.359375,
+        "bottom": 534.578125
+      },
+      "logo": {
+        "x": 22,
+        "y": 20.625,
+        "width": 119.90625,
+        "height": 36.75,
+        "right": 141.90625,
+        "bottom": 57.375
+      },
+      "tools": {
+        "x": 221,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 353,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "phone-375",
+      "width": 375,
+      "height": 812,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 375,
+        "height": 471.4375,
+        "right": 375,
+        "bottom": 550.4375
+      },
+      "copy": {
+        "x": 30,
+        "y": 109,
+        "width": 315,
+        "height": 211.4375,
+        "right": 345,
+        "bottom": 320.4375
+      },
+      "photo": {
+        "x": 112.5,
+        "y": 290.4375,
+        "width": 262.5,
+        "height": 260,
+        "right": 375,
+        "bottom": 550.4375
+      },
+      "titleBox": {
+        "x": 30,
+        "y": 109,
+        "width": 315,
+        "height": 84.4375,
+        "right": 345,
+        "bottom": 193.4375
+      },
+      "titleScroll": 315,
+      "titleWidth": 315,
+      "cta": {
+        "x": 30,
+        "y": 272.4375,
+        "width": 190,
+        "height": 48,
+        "right": 220,
+        "bottom": 320.4375
+      },
+      "logo": {
+        "x": 157.5,
+        "y": 24,
+        "width": 60,
+        "height": 30,
+        "right": 217.5,
+        "bottom": 54
+      },
+      "tools": {
+        "x": 265,
+        "y": 17,
+        "width": 88,
+        "height": 44,
+        "right": 353,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 1,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 497.953125,
+        "right": 390,
+        "bottom": 576.953125
+      },
+      "copy": {
+        "x": 0,
+        "y": 347.953125,
+        "width": 390,
+        "height": 229,
+        "right": 390,
+        "bottom": 576.953125
+      },
+      "photo": {
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 268.953125,
+        "right": 390,
+        "bottom": 347.953125
+      },
+      "titleBox": {
+        "x": 24,
+        "y": 369.953125,
+        "width": 246.96875,
+        "height": 105,
+        "right": 270.96875,
+        "bottom": 474.953125
+      },
+      "titleScroll": 247,
+      "titleWidth": 247,
+      "cta": {
+        "x": 24,
+        "y": 498.953125,
+        "width": 212.359375,
+        "height": 50,
+        "right": 236.359375,
+        "bottom": 548.953125
+      },
+      "logo": {
+        "x": 22,
+        "y": 19.890625,
+        "width": 124.734375,
+        "height": 38.21875,
+        "right": 146.734375,
+        "bottom": 58.109375
+      },
+      "tools": {
+        "x": 236,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 368,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 473.78125,
+        "right": 390,
+        "bottom": 552.78125
+      },
+      "copy": {
+        "x": 30,
+        "y": 109,
+        "width": 330,
+        "height": 213.78125,
+        "right": 360,
+        "bottom": 322.78125
+      },
+      "photo": {
+        "x": 117,
+        "y": 292.78125,
+        "width": 273,
+        "height": 260,
+        "right": 390,
+        "bottom": 552.78125
+      },
+      "titleBox": {
+        "x": 30,
+        "y": 109,
+        "width": 330,
+        "height": 86.78125,
+        "right": 360,
+        "bottom": 195.78125
+      },
+      "titleScroll": 330,
+      "titleWidth": 330,
+      "cta": {
+        "x": 30,
+        "y": 274.78125,
+        "width": 190,
+        "height": 48,
+        "right": 220,
+        "bottom": 322.78125
+      },
+      "logo": {
+        "x": 163.796875,
+        "y": 23.390625,
+        "width": 62.40625,
+        "height": 31.203125,
+        "right": 226.203125,
+        "bottom": 54.59375
+      },
+      "tools": {
+        "x": 280,
+        "y": 17,
+        "width": 88,
+        "height": 44,
+        "right": 368,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 1,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "phone-large",
+      "width": 430,
+      "height": 932,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 430,
+        "height": 536.328125,
+        "right": 430,
+        "bottom": 615.328125
+      },
+      "copy": {
+        "x": 0,
+        "y": 375.546875,
+        "width": 430,
+        "height": 239.78125,
+        "right": 430,
+        "bottom": 615.328125
+      },
+      "photo": {
+        "x": 0,
+        "y": 79,
+        "width": 430,
+        "height": 296.546875,
+        "right": 430,
+        "bottom": 375.546875
+      },
+      "titleBox": {
+        "x": 24,
+        "y": 397.546875,
+        "width": 272.3125,
+        "height": 115.78125,
+        "right": 296.3125,
+        "bottom": 513.328125
+      },
+      "titleScroll": 272,
+      "titleWidth": 272,
+      "cta": {
+        "x": 24,
+        "y": 537.328125,
+        "width": 212.359375,
+        "height": 50,
+        "right": 236.359375,
+        "bottom": 587.328125
+      },
+      "logo": {
+        "x": 22,
+        "y": 17.921875,
+        "width": 137.53125,
+        "height": 42.15625,
+        "right": 159.53125,
+        "bottom": 60.078125
+      },
+      "tools": {
+        "x": 276,
+        "y": 17,
+        "width": 132,
+        "height": 44,
+        "right": 408,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "phone-large",
+      "width": 430,
+      "height": 932,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 79,
+        "width": 430,
+        "height": 483.53125,
+        "right": 430,
+        "bottom": 562.53125
+      },
+      "copy": {
+        "x": 30,
+        "y": 109,
+        "width": 370,
+        "height": 223.53125,
+        "right": 400,
+        "bottom": 332.53125
+      },
+      "photo": {
+        "x": 129,
+        "y": 302.53125,
+        "width": 301,
+        "height": 260,
+        "right": 430,
+        "bottom": 562.53125
+      },
+      "titleBox": {
+        "x": 30,
+        "y": 109,
+        "width": 370,
+        "height": 96.53125,
+        "right": 400,
+        "bottom": 205.53125
+      },
+      "titleScroll": 370,
+      "titleWidth": 370,
+      "cta": {
+        "x": 30,
+        "y": 284.53125,
+        "width": 190,
+        "height": 48,
+        "right": 220,
+        "bottom": 332.53125
+      },
+      "logo": {
+        "x": 183,
+        "y": 23,
+        "width": 64,
+        "height": 32,
+        "right": 247,
+        "bottom": 55
+      },
+      "tools": {
+        "x": 320,
+        "y": 17,
+        "width": 88,
+        "height": 44,
+        "right": 408,
+        "bottom": 61
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 1,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 844,
+        "height": 540,
+        "right": 844,
+        "bottom": 649
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 422,
+        "height": 540,
+        "right": 422,
+        "bottom": 649
+      },
+      "photo": {
+        "x": 422,
+        "y": 109,
+        "width": 422,
+        "height": 540,
+        "right": 844,
+        "bottom": 649
+      },
+      "titleBox": {
+        "x": 32,
+        "y": 262.875,
+        "width": 317.671875,
+        "height": 134.25,
+        "right": 349.671875,
+        "bottom": 397.125
+      },
+      "titleScroll": 318,
+      "titleWidth": 318,
+      "cta": {
+        "x": 32,
+        "y": 439.125,
+        "width": 215.359375,
+        "height": 56,
+        "right": 247.359375,
+        "bottom": 495.125
+      },
+      "logo": {
+        "x": 33.75,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 235.734375,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 678.25,
+        "y": 32,
+        "width": 132,
+        "height": 44,
+        "right": 810.25,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 844,
+        "height": 480,
+        "right": 844,
+        "bottom": 589
+      },
+      "copy": {
+        "x": 38,
+        "y": 208.953125,
+        "width": 407.875,
+        "height": 280.078125,
+        "right": 445.875,
+        "bottom": 489.03125
+      },
+      "photo": {
+        "x": 445.875,
+        "y": 109,
+        "width": 398.125,
+        "height": 480,
+        "right": 844,
+        "bottom": 589
+      },
+      "titleBox": {
+        "x": 38,
+        "y": 208.953125,
+        "width": 407.875,
+        "height": 112.984375,
+        "right": 445.875,
+        "bottom": 321.9375
+      },
+      "titleScroll": 408,
+      "titleWidth": 408,
+      "cta": {
+        "x": 38,
+        "y": 433.53125,
+        "width": 200,
+        "height": 55.5,
+        "right": 238,
+        "bottom": 489.03125
+      },
+      "logo": {
+        "x": 380,
+        "y": 33,
+        "width": 84,
+        "height": 42,
+        "right": 464,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 722.25,
+        "y": 32,
+        "width": 88,
+        "height": 44,
+        "right": 810.25,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 768,
+        "height": 540,
+        "right": 768,
+        "bottom": 649
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 384,
+        "height": 540,
+        "right": 384,
+        "bottom": 649
+      },
+      "photo": {
+        "x": 384,
+        "y": 109,
+        "width": 384,
+        "height": 540,
+        "right": 768,
+        "bottom": 649
+      },
+      "titleBox": {
+        "x": 32,
+        "y": 268.90625,
+        "width": 289.0625,
+        "height": 122.1875,
+        "right": 321.0625,
+        "bottom": 391.09375
+      },
+      "titleScroll": 289,
+      "titleWidth": 289,
+      "cta": {
+        "x": 32,
+        "y": 433.09375,
+        "width": 215.359375,
+        "height": 56,
+        "right": 247.359375,
+        "bottom": 489.09375
+      },
+      "logo": {
+        "x": 30.71875,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 232.703125,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 605.28125,
+        "y": 32,
+        "width": 132,
+        "height": 44,
+        "right": 737.28125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad-mini",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 768,
+        "height": 480,
+        "right": 768,
+        "bottom": 589
+      },
+      "copy": {
+        "x": 38,
+        "y": 213.953125,
+        "width": 367.734375,
+        "height": 270.09375,
+        "right": 405.734375,
+        "bottom": 484.046875
+      },
+      "photo": {
+        "x": 405.734375,
+        "y": 109,
+        "width": 362.265625,
+        "height": 480,
+        "right": 768,
+        "bottom": 589
+      },
+      "titleBox": {
+        "x": 38,
+        "y": 213.953125,
+        "width": 367.734375,
+        "height": 103,
+        "right": 405.734375,
+        "bottom": 316.953125
+      },
+      "titleScroll": 368,
+      "titleWidth": 368,
+      "cta": {
+        "x": 38,
+        "y": 428.546875,
+        "width": 200,
+        "height": 55.5,
+        "right": 238,
+        "bottom": 484.046875
+      },
+      "logo": {
+        "x": 342,
+        "y": 33,
+        "width": 84,
+        "height": 42,
+        "right": 426,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 649.28125,
+        "y": 32,
+        "width": 88,
+        "height": 44,
+        "right": 737.28125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad",
+      "width": 820,
+      "height": 1180,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 820,
+        "height": 540,
+        "right": 820,
+        "bottom": 649
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 410,
+        "height": 540,
+        "right": 410,
+        "bottom": 649
+      },
+      "photo": {
+        "x": 410,
+        "y": 109,
+        "width": 410,
+        "height": 540,
+        "right": 820,
+        "bottom": 649
+      },
+      "titleBox": {
+        "x": 32,
+        "y": 264.78125,
+        "width": 308.640625,
+        "height": 130.4375,
+        "right": 340.640625,
+        "bottom": 395.21875
+      },
+      "titleScroll": 309,
+      "titleWidth": 309,
+      "cta": {
+        "x": 32,
+        "y": 437.21875,
+        "width": 215.359375,
+        "height": 56,
+        "right": 247.359375,
+        "bottom": 493.21875
+      },
+      "logo": {
+        "x": 32.796875,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 234.78125,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 655.203125,
+        "y": 32,
+        "width": 132,
+        "height": 44,
+        "right": 787.203125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad",
+      "width": 820,
+      "height": 1180,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 820,
+        "height": 480,
+        "right": 820,
+        "bottom": 589
+      },
+      "copy": {
+        "x": 38,
+        "y": 210.53125,
+        "width": 395.203125,
+        "height": 276.921875,
+        "right": 433.203125,
+        "bottom": 487.453125
+      },
+      "photo": {
+        "x": 433.203125,
+        "y": 109,
+        "width": 386.796875,
+        "height": 480,
+        "right": 820,
+        "bottom": 589
+      },
+      "titleBox": {
+        "x": 38,
+        "y": 210.53125,
+        "width": 395.203125,
+        "height": 109.828125,
+        "right": 433.203125,
+        "bottom": 320.359375
+      },
+      "titleScroll": 395,
+      "titleWidth": 395,
+      "cta": {
+        "x": 38,
+        "y": 431.953125,
+        "width": 200,
+        "height": 55.5,
+        "right": 238,
+        "bottom": 487.453125
+      },
+      "logo": {
+        "x": 368,
+        "y": 33,
+        "width": 84,
+        "height": 42,
+        "right": 452,
+        "bottom": 75
+      },
+      "tools": {
+        "x": 699.203125,
+        "y": 32,
+        "width": 88,
+        "height": 44,
+        "right": 787.203125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir menú",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad-pro",
+      "width": 1024,
+      "height": 1366,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1024,
+        "height": 540,
+        "right": 1024,
+        "bottom": 649
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 512,
+        "height": 540,
+        "right": 512,
+        "bottom": 649
+      },
+      "photo": {
+        "x": 512,
+        "y": 109,
+        "width": 512,
+        "height": 540,
+        "right": 1024,
+        "bottom": 649
+      },
+      "titleBox": {
+        "x": 32,
+        "y": 248.546875,
+        "width": 385.421875,
+        "height": 162.90625,
+        "right": 417.421875,
+        "bottom": 411.453125
+      },
+      "titleScroll": 385,
+      "titleWidth": 385,
+      "cta": {
+        "x": 32,
+        "y": 453.453125,
+        "width": 215.359375,
+        "height": 56,
+        "right": 247.359375,
+        "bottom": 509.453125
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 242.9375,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad-pro",
+      "width": 1024,
+      "height": 1366,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1024,
+        "height": 480,
+        "right": 1024,
+        "bottom": 589
+      },
+      "copy": {
+        "x": 38,
+        "y": 196.625,
+        "width": 502.96875,
+        "height": 304.734375,
+        "right": 540.96875,
+        "bottom": 501.359375
+      },
+      "photo": {
+        "x": 540.96875,
+        "y": 109,
+        "width": 483.03125,
+        "height": 480,
+        "right": 1024,
+        "bottom": 589
+      },
+      "titleBox": {
+        "x": 38,
+        "y": 196.625,
+        "width": 502.96875,
+        "height": 137.640625,
+        "right": 540.96875,
+        "bottom": 334.265625
+      },
+      "titleScroll": 503,
+      "titleWidth": 503,
+      "cta": {
+        "x": 38,
+        "y": 445.859375,
+        "width": 200,
+        "height": 55.5,
+        "right": 238,
+        "bottom": 501.359375
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 140.953125,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad-landscape",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1024,
+        "height": 540,
+        "right": 1024,
+        "bottom": 649
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 512,
+        "height": 540,
+        "right": 512,
+        "bottom": 649
+      },
+      "photo": {
+        "x": 512,
+        "y": 109,
+        "width": 512,
+        "height": 540,
+        "right": 1024,
+        "bottom": 649
+      },
+      "titleBox": {
+        "x": 32,
+        "y": 248.546875,
+        "width": 385.421875,
+        "height": 162.90625,
+        "right": 417.421875,
+        "bottom": 411.453125
+      },
+      "titleScroll": 385,
+      "titleWidth": 385,
+      "cta": {
+        "x": 32,
+        "y": 453.453125,
+        "width": 215.359375,
+        "height": 56,
+        "right": 247.359375,
+        "bottom": 509.453125
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 242.9375,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad-landscape",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1024,
+        "height": 480,
+        "right": 1024,
+        "bottom": 589
+      },
+      "copy": {
+        "x": 38,
+        "y": 196.625,
+        "width": 502.96875,
+        "height": 304.734375,
+        "right": 540.96875,
+        "bottom": 501.359375
+      },
+      "photo": {
+        "x": 540.96875,
+        "y": 109,
+        "width": 483.03125,
+        "height": 480,
+        "right": 1024,
+        "bottom": 589
+      },
+      "titleBox": {
+        "x": 38,
+        "y": 196.625,
+        "width": 502.96875,
+        "height": 137.640625,
+        "right": 540.96875,
+        "bottom": 334.265625
+      },
+      "titleScroll": 503,
+      "titleWidth": 503,
+      "cta": {
+        "x": 38,
+        "y": 445.859375,
+        "width": 200,
+        "height": 55.5,
+        "right": 238,
+        "bottom": 501.359375
+      },
+      "logo": {
+        "x": 40.953125,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 140.953125,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 886.046875,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 983.046875,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad-air-landscape",
+      "width": 1180,
+      "height": 820,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1180,
+        "height": 519.1875,
+        "right": 1180,
+        "bottom": 628.1875
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 590,
+        "height": 519.1875,
+        "right": 590,
+        "bottom": 628.1875
+      },
+      "photo": {
+        "x": 590,
+        "y": 109,
+        "width": 590,
+        "height": 519.1875,
+        "right": 1180,
+        "bottom": 628.1875
+      },
+      "titleBox": {
+        "x": 47.1875,
+        "y": 224.234375,
+        "width": 444.125,
+        "height": 187.71875,
+        "right": 491.3125,
+        "bottom": 411.953125
+      },
+      "titleScroll": 444,
+      "titleWidth": 444,
+      "cta": {
+        "x": 47.1875,
+        "y": 453.953125,
+        "width": 249.453125,
+        "height": 59,
+        "right": 296.640625,
+        "bottom": 512.953125
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 249.171875,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 1035.8125,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1132.8125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad-air-landscape",
+      "width": 1180,
+      "height": 820,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1180,
+        "height": 465.9375,
+        "right": 1180,
+        "bottom": 574.9375
+      },
+      "copy": {
+        "x": 80.234375,
+        "y": 174,
+        "width": 543.15625,
+        "height": 335.9375,
+        "right": 623.390625,
+        "bottom": 509.9375
+      },
+      "photo": {
+        "x": 623.390625,
+        "y": 109,
+        "width": 556.609375,
+        "height": 465.9375,
+        "right": 1180,
+        "bottom": 574.9375
+      },
+      "titleBox": {
+        "x": 80.234375,
+        "y": 174,
+        "width": 543.15625,
+        "height": 158.15625,
+        "right": 623.390625,
+        "bottom": 332.15625
+      },
+      "titleScroll": 543,
+      "titleWidth": 543,
+      "cta": {
+        "x": 80.234375,
+        "y": 449.9375,
+        "width": 240,
+        "height": 60,
+        "right": 320.234375,
+        "bottom": 509.9375
+      },
+      "logo": {
+        "x": 47.1875,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 147.1875,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 1035.8125,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1132.8125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "ipad-pro-landscape",
+      "width": 1366,
+      "height": 1024,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1366,
+        "height": 601.03125,
+        "right": 1366,
+        "bottom": 710.03125
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 683,
+        "height": 601.03125,
+        "right": 683,
+        "bottom": 710.03125
+      },
+      "photo": {
+        "x": 683,
+        "y": 109,
+        "width": 683,
+        "height": 601.03125,
+        "right": 1366,
+        "bottom": 710.03125
+      },
+      "titleBox": {
+        "x": 54.625,
+        "y": 250.359375,
+        "width": 514.109375,
+        "height": 217.3125,
+        "right": 568.734375,
+        "bottom": 467.671875
+      },
+      "titleScroll": 514,
+      "titleWidth": 514,
+      "cta": {
+        "x": 54.625,
+        "y": 509.671875,
+        "width": 249.453125,
+        "height": 59,
+        "right": 304.078125,
+        "bottom": 568.671875
+      },
+      "logo": {
+        "x": 54.625,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 256.609375,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 1214.375,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1311.375,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "ipad-pro-landscape",
+      "width": 1366,
+      "height": 1024,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1366,
+        "height": 519.078125,
+        "right": 1366,
+        "bottom": 628.078125
+      },
+      "copy": {
+        "x": 92.875,
+        "y": 188.328125,
+        "width": 628.78125,
+        "height": 360.40625,
+        "right": 721.65625,
+        "bottom": 548.734375
+      },
+      "photo": {
+        "x": 721.65625,
+        "y": 109,
+        "width": 644.34375,
+        "height": 519.078125,
+        "right": 1366,
+        "bottom": 628.078125
+      },
+      "titleBox": {
+        "x": 92.875,
+        "y": 188.328125,
+        "width": 628.78125,
+        "height": 182.625,
+        "right": 721.65625,
+        "bottom": 370.953125
+      },
+      "titleScroll": 629,
+      "titleWidth": 629,
+      "cta": {
+        "x": 92.875,
+        "y": 488.734375,
+        "width": 240,
+        "height": 60,
+        "right": 332.875,
+        "bottom": 548.734375
+      },
+      "logo": {
+        "x": 54.625,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 154.625,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 1214.375,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1311.375,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1280,
+        "height": 563.1875,
+        "right": 1280,
+        "bottom": 672.1875
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 640,
+        "height": 563.1875,
+        "right": 640,
+        "bottom": 672.1875
+      },
+      "photo": {
+        "x": 640,
+        "y": 109,
+        "width": 640,
+        "height": 563.1875,
+        "right": 1280,
+        "bottom": 672.1875
+      },
+      "titleBox": {
+        "x": 51.1875,
+        "y": 238.265625,
+        "width": 481.765625,
+        "height": 203.65625,
+        "right": 532.953125,
+        "bottom": 441.921875
+      },
+      "titleScroll": 482,
+      "titleWidth": 482,
+      "cta": {
+        "x": 51.1875,
+        "y": 483.921875,
+        "width": 249.453125,
+        "height": 59,
+        "right": 300.640625,
+        "bottom": 542.921875
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 253.171875,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 1131.8125,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1228.8125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "laptop",
+      "width": 1280,
+      "height": 800,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1280,
+        "height": 486.390625,
+        "right": 1280,
+        "bottom": 595.390625
+      },
+      "copy": {
+        "x": 87.03125,
+        "y": 177.140625,
+        "width": 589.1875,
+        "height": 350.109375,
+        "right": 676.21875,
+        "bottom": 527.25
+      },
+      "photo": {
+        "x": 676.21875,
+        "y": 109,
+        "width": 603.78125,
+        "height": 486.390625,
+        "right": 1280,
+        "bottom": 595.390625
+      },
+      "titleBox": {
+        "x": 87.03125,
+        "y": 177.140625,
+        "width": 589.1875,
+        "height": 172.328125,
+        "right": 676.21875,
+        "bottom": 349.46875
+      },
+      "titleScroll": 589,
+      "titleWidth": 589,
+      "cta": {
+        "x": 87.03125,
+        "y": 467.25,
+        "width": 240,
+        "height": 60,
+        "right": 327.03125,
+        "bottom": 527.25
+      },
+      "logo": {
+        "x": 51.1875,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 151.1875,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 1131.8125,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1228.8125,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1440,
+        "height": 633.59375,
+        "right": 1440,
+        "bottom": 742.59375
+      },
+      "copy": {
+        "x": 0,
+        "y": 109,
+        "width": 720,
+        "height": 633.59375,
+        "right": 720,
+        "bottom": 742.59375
+      },
+      "photo": {
+        "x": 720,
+        "y": 109,
+        "width": 720,
+        "height": 633.59375,
+        "right": 1440,
+        "bottom": 742.59375
+      },
+      "titleBox": {
+        "x": 57.59375,
+        "y": 260.75,
+        "width": 541.984375,
+        "height": 229.09375,
+        "right": 599.578125,
+        "bottom": 489.84375
+      },
+      "titleScroll": 542,
+      "titleWidth": 542,
+      "cta": {
+        "x": 57.59375,
+        "y": 531.84375,
+        "width": 249.453125,
+        "height": 59,
+        "right": 307.046875,
+        "bottom": 590.84375
+      },
+      "logo": {
+        "x": 57.59375,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 259.578125,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 1285.40625,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1382.40625,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1440,
+        "height": 547.1875,
+        "right": 1440,
+        "bottom": 656.1875
+      },
+      "copy": {
+        "x": 97.90625,
+        "y": 197.515625,
+        "width": 662.84375,
+        "height": 370.140625,
+        "right": 760.75,
+        "bottom": 567.65625
+      },
+      "photo": {
+        "x": 760.75,
+        "y": 109,
+        "width": 679.25,
+        "height": 547.1875,
+        "right": 1440,
+        "bottom": 656.1875
+      },
+      "titleBox": {
+        "x": 97.90625,
+        "y": 197.515625,
+        "width": 662.84375,
+        "height": 192.359375,
+        "right": 760.75,
+        "bottom": 389.875
+      },
+      "titleScroll": 663,
+      "titleWidth": 663,
+      "cta": {
+        "x": 97.90625,
+        "y": 507.65625,
+        "width": 240,
+        "height": 60,
+        "right": 337.90625,
+        "bottom": 567.65625
+      },
+      "logo": {
+        "x": 57.59375,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 157.59375,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 1285.40625,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1382.40625,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "bazar",
+      "device": "wide",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "h1": 1,
+      "title": "LA MODA\nVUELVE.",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1920,
+        "height": 680,
+        "right": 1920,
+        "bottom": 789
+      },
+      "copy": {
+        "x": 160,
+        "y": 109,
+        "width": 800,
+        "height": 680,
+        "right": 960,
+        "bottom": 789
+      },
+      "photo": {
+        "x": 960,
+        "y": 109,
+        "width": 800,
+        "height": 680,
+        "right": 1760,
+        "bottom": 789
+      },
+      "titleBox": {
+        "x": 224,
+        "y": 271.234375,
+        "width": 602.203125,
+        "height": 254.53125,
+        "right": 826.203125,
+        "bottom": 525.765625
+      },
+      "titleScroll": 602,
+      "titleWidth": 602,
+      "cta": {
+        "x": 224,
+        "y": 567.765625,
+        "width": 249.453125,
+        "height": 59,
+        "right": 473.453125,
+        "bottom": 626.765625
+      },
+      "logo": {
+        "x": 304,
+        "y": 23.765625,
+        "width": 201.984375,
+        "height": 60.46875,
+        "right": 505.984375,
+        "bottom": 84.234375
+      },
+      "tools": {
+        "x": 1519,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1616,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/bazar-hero.webp",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "src": "/assets/templates/demos/bazar-chaqueta.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-sueter.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-jeans.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/bazar-lentes.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 4,
+      "categories": 0,
+      "catcols": 0,
+      "fraunces": false,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "design": "glow",
+      "device": "wide",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "h1": 1,
+      "title": "Dale color\na tus ideas",
+      "hero": {
+        "x": 0,
+        "y": 109,
+        "width": 1920,
+        "height": 600,
+        "right": 1920,
+        "bottom": 709
+      },
+      "copy": {
+        "x": 344,
+        "y": 215.359375,
+        "width": 656.75,
+        "height": 387.28125,
+        "right": 1000.75,
+        "bottom": 602.640625
+      },
+      "photo": {
+        "x": 1000.75,
+        "y": 109,
+        "width": 679.25,
+        "height": 600,
+        "right": 1680,
+        "bottom": 709
+      },
+      "titleBox": {
+        "x": 344,
+        "y": 215.359375,
+        "width": 656.75,
+        "height": 209.5,
+        "right": 1000.75,
+        "bottom": 424.859375
+      },
+      "titleScroll": 657,
+      "titleWidth": 657,
+      "cta": {
+        "x": 344,
+        "y": 542.640625,
+        "width": 240,
+        "height": 60,
+        "right": 584,
+        "bottom": 602.640625
+      },
+      "logo": {
+        "x": 304,
+        "y": 29,
+        "width": 100,
+        "height": 50,
+        "right": 404,
+        "bottom": 79
+      },
+      "tools": {
+        "x": 1519,
+        "y": 32,
+        "width": 97,
+        "height": 44,
+        "right": 1616,
+        "bottom": 76
+      },
+      "images": [
+        {
+          "src": "/assets/templates/demos/glow-hero.webp",
+          "width": 1000,
+          "height": 1250
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-cuadernos.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-plumas.webp",
+          "width": 600,
+          "height": 600
+        },
+        {
+          "src": "/assets/templates/demos/glow-agendas.webp",
+          "width": 600,
+          "height": 600
+        }
+      ],
+      "products": 6,
+      "categories": 3,
+      "catcols": 3,
+      "fraunces": true,
+      "templates": 15,
+      "icons": [
+        {
+          "label": "Abrir buscador",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "Abrir carrito, 0 productos",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "name": "bazar/phone-small: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-small: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-small: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-375: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-375: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-large: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-large: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/phone-landscape: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/phone-landscape: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-mini: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-mini: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-landscape: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-landscape: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-air-landscape: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-air-landscape: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/ipad-pro-landscape: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/ipad-pro-landscape: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/laptop: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/laptop: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: lote de15",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: foto primero en celular y división en tablet/ordenador",
+      "passed": true
+    },
+    {
+      "name": "bazar/wide: cuatro productos del ejemplo",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: sin desbordamiento",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: título completo y único",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: fotos reales de muestra cargadas",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: controles táctiles amplios",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: cabecera sin superposición",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: lote de15",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: tipografía local cargada",
+      "passed": true
+    },
+    {
+      "name": "glow/wide: favoritas se adaptan a la pantalla",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "bazar/desktop: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "bazar/tablet: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "bazar/tablet: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "bazar/tablet: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "bazar/mobile: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "bazar: carrito respeta oferta",
+      "passed": true
+    },
+    {
+      "name": "bazar: carrito abre con precio y producto",
+      "passed": true
+    },
+    {
+      "name": "bazar: detalle temático abre",
+      "passed": true
+    },
+    {
+      "name": "bazar: CTA conserva host y plantilla",
+      "passed": true
+    },
+    {
+      "name": "bazar: catálogo conserva encabezado",
+      "passed": true
+    },
+    {
+      "name": "bazar: búsqueda funcional",
+      "passed": true
+    },
+    {
+      "name": "bazar: catálogo muestra término buscado",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "glow/desktop: título de favoritas editable",
+      "passed": true
+    },
+    {
+      "name": "glow/tablet: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "glow/tablet: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "glow/tablet: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "glow/tablet: título de favoritas editable",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: editor no desborda y aplica tamaño",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: editor mantiene imagen",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: título abre su editor",
+      "passed": true
+    },
+    {
+      "name": "glow/mobile: título de favoritas editable",
+      "passed": true
+    },
+    {
+      "name": "glow: carrito respeta oferta",
+      "passed": true
+    },
+    {
+      "name": "glow: carrito abre con precio y producto",
+      "passed": true
+    },
+    {
+      "name": "glow: detalle temático abre",
+      "passed": true
+    },
+    {
+      "name": "glow: CTA conserva host y plantilla",
+      "passed": true
+    },
+    {
+      "name": "glow: catálogo conserva encabezado",
+      "passed": true
+    },
+    {
+      "name": "glow: búsqueda funcional",
+      "passed": true
+    },
+    {
+      "name": "glow: catálogo muestra término buscado",
+      "passed": true
+    },
+    {
+      "name": "glow: favoritas filtran categoría",
+      "passed": true
+    },
+    {
+      "name": "glow: catálogo muestra categoría elegida",
+      "passed": true
+    },
+    {
+      "name": "Glow conserva transparencia al recortar PNG",
+      "passed": true
+    },
+    {
+      "name": "Sin errores de ejecución",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

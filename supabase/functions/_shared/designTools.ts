@@ -12,6 +12,7 @@
 export const TEMPLATE_IDS = [
   'default', 'simple_live', 'minimal', 'fashion', 'fashion_hero',
   'trendy_fashion', 'nature', 'premium_brand', 'bauhaus', 'cyber',
+  'aurora', 'terracota', 'orbita', 'bazar', 'glow',
 ] as const;
 
 // id técnico → nombre con el que el vendedor conoce cada plantilla
@@ -27,18 +28,54 @@ export const TEMPLATE_NAMES: Record<string, string> = {
   premium_brand: 'Premium Brand',
   bauhaus: 'Bauhaus',
   cyber: 'Cyber',
+  aurora: 'Aurora',
+  terracota: 'Terracota',
+  orbita: 'Órbita',
+  bazar: 'Bazar Segunda Vida',
+  glow: 'Glow',
+};
+
+// Capabilities of the new layouts, reported to Toogi before changing images.
+export const TEMPLATE_DESIGN_CAPABILITIES: Record<string, {
+  bannerSlots: { sort: number; label: string; aspectRatio: string }[];
+  unsupportedBlocks: string[];
+}> = {
+  aurora: {
+    bannerSlots: [{ sort: 0, label: 'Foto panorámica del héroe', aspectRatio: '16:9' }],
+    unsupportedBlocks: ['ticker', 'text_banner', 'testimonials'],
+  },
+  terracota: {
+    bannerSlots: [
+      { sort: 0, label: 'Foto principal del héroe', aspectRatio: '4:5' },
+      { sort: 1, label: 'Foto secundaria del collage', aspectRatio: '4:5' },
+    ],
+    unsupportedBlocks: ['ticker', 'text_banner', 'testimonials'],
+  },
+  orbita: {
+    bannerSlots: [{ sort: 0, label: 'Foto cuadrada del héroe', aspectRatio: '1:1' }],
+    unsupportedBlocks: ['ticker', 'text_banner', 'testimonials'],
+  },
+  bazar: {
+    bannerSlots: [{ sort: 0, label: 'Foto editorial del héroe', aspectRatio: '4:5' }],
+    unsupportedBlocks: ['ticker', 'text_banner', 'testimonials'],
+  },
+  glow: {
+    bannerSlots: [{ sort: 0, label: 'Foto del héroe con forma orgánica', aspectRatio: '4:5' }],
+    unsupportedBlocks: ['ticker', 'text_banner', 'testimonials'],
+  },
 };
 
 // Tokens de src/lib/heroFonts.ts — mantener en sincronía.
 export const HERO_FONT_TOKENS = [
   'default', 'sans', 'serif', 'mono',
-  'poppins', 'montserrat', 'oswald', 'bebas', 'playfair', 'lobster',
+  'poppins', 'montserrat', 'oswald', 'bebas', 'playfair', 'lobster', 'fraunces',
 ];
 
 const HERO_TEXT_ELEMENTS = [
   'eyebrow', 'title', 'message', 'cta1', 'cta2',
   'sectionTitle1', 'sectionLink1', 'midBannerTitle', 'sectionTitle2',
   'footerHeading1', 'footerHeading2', 'footerHeading3',
+  'featureTitle', 'featureDescription', 'footerAbout',
 ];
 
 // Nodos cuyo TEXTO vive en campos top-level del hero (no en styles[key].text).
@@ -51,7 +88,7 @@ const HERO_TOP_LEVEL_TEXT: Record<string, string> = {
   eyebrow: 'eyebrowText',
 };
 
-const SECTION_KEYS = ['hero', 'section1', 'section2', 'footer'];
+const SECTION_KEYS = ['navbar', 'hero', 'section1', 'section2', 'footer'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function badColor(value: unknown): boolean {
@@ -179,7 +216,7 @@ export const DESIGN_TOOLS = [
     function: {
       name: 'update_hero_text',
       description:
-        `Edita un texto de la portada (hero) y/o su estilo. element: eyebrow, title, message, cta1, cta2 (nodos principales), o sectionTitle1, sectionLink1, midBannerTitle, sectionTitle2, footerHeading1..3 (títulos de sección y footer). Fuentes permitidas: ${HERO_FONT_TOKENS.join(', ')}.`,
+        `Edita un texto de la portada (hero) y/o su estilo. element: eyebrow, title, message, cta1, cta2 (nodos principales), o sectionTitle1, sectionLink1, midBannerTitle, sectionTitle2, featureTitle, featureDescription, footerHeading1..3 y footerAbout (textos de sección y footer). Fuentes permitidas: ${HERO_FONT_TOKENS.join(', ')}.`,
       parameters: {
         type: 'object',
         properties: {
@@ -199,7 +236,7 @@ export const DESIGN_TOOLS = [
     function: {
       name: 'set_section_background',
       description:
-        'Cambia el color de fondo de una sección de la tienda. section: hero, section1, section2 o footer. bgColor: hex #RRGGBB, o la palabra "default" para volver al color original de la plantilla.',
+        'Cambia el color de fondo de una sección de la tienda. section: navbar, hero, section1, section2 o footer. bgColor: hex #RRGGBB, o la palabra "default" para volver al color original de la plantilla.',
       parameters: {
         type: 'object',
         properties: {
@@ -269,7 +306,10 @@ export async function executeDesignTool(
       const hero = (find('hero', 'main_hero') as Record<string, any>) ?? {};
       const templateId = settings?.template_id || 'default';
       return {
-        template: { id: templateId, nombre: TEMPLATE_NAMES[templateId] ?? templateId, disponibles: TEMPLATE_NAMES },
+        template: {
+          id: templateId, nombre: TEMPLATE_NAMES[templateId] ?? templateId, disponibles: TEMPLATE_NAMES,
+          ...(TEMPLATE_DESIGN_CAPABILITIES[templateId] ? { capacidades: TEMPLATE_DESIGN_CAPABILITIES[templateId] } : {}),
+        },
         colores: settings
           ? {
               primario: settings.primary_color,

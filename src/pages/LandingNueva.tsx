@@ -4,25 +4,21 @@ import { SEOHead } from "@/components/SEOHead";
 import { Helmet } from "react-helmet-async";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
 import { StudioStart } from "@/studio/StudioStart";
+import { TEMPLATES as TEMPLATE_CATALOG } from "@/lib/templatesCatalog";
 import "./LandingNueva.css";
 import "./LandingPropuestas.css";
 
 const A = "/assets/l2";      // assets propios de esta landing
-const T = "/assets/templates";      // svg de plantillas (compartidos)
 const TPL = "/assets/l2/tpl";        // plantillas png → webp optimizado
 
-const TEMPLATES = [
-  { img: `${TPL}/atlantico.webp`, name: "Atlántico", tags: ["Versátil", "Clásico"] },
-  { img: `${TPL}/pacifico.webp`, name: "Pacífico", tags: ["Deporte", "Dinámico", "Moderno"] },
-  { img: `${TPL}/mediterraneo.webp`, name: "Mediterráneo", tags: ["Lujo", "Moda"] },
-  { img: `${TPL}/adriatico.webp`, name: "Adriático", tags: ["Moda", "Editorial", "Moderno"] },
-  { img: `${TPL}/indico.webp`, name: "Índico", tags: ["Moda", "Hero Foto", "Split Layout"] },
-  { img: `${TPL}/caribe.webp`, name: "Caribe", tags: ["Moda", "Elegante", "Premium"] },
-  { img: `${TPL}/nature.webp`, name: "Nature & Earth", tags: ["Ecológico", "Outdoor", "Limpio"] },
-  { img: `${T}/premium_brand.svg`, name: "Premium Brand", tags: ["Premium", "Café", "Oscuro"] },
-  { img: `${T}/bauhaus.svg`, name: "Bauhaus", tags: ["Editorial", "Arte", "Geométrico"] },
-  { img: `${T}/cyber.svg`, name: "Cyber", tags: ["Tech", "Dark", "Neón"] },
-];
+// Conserva las miniaturas optimizadas y comparte el catálogo con el selector.
+const TEMPLATES = TEMPLATE_CATALOG.map((template) => ({
+  img: template.thumbnail.endsWith('.png')
+    ? `${TPL}/${template.thumbnail.split('/').pop()?.replace('.png', '.webp')}`
+    : template.thumbnail,
+  name: template.id === 'default' ? 'Atlántico' : template.name,
+  tags: template.tags,
+}));
 
 const INTEGRATIONS = ["whatsapp", "mercadopago", "instagram", "facebook", "meta", "googleanalytics", "googlegemini", "anthropic"];
 const INT_NAMES: Record<string, string> = {
@@ -56,7 +52,7 @@ const STEPS = [
 ];
 
 const INCLUDED = [
-  ["Diseños que cambias con un click", "Diez estilos listos. Con un plan de pago, Toogi te diseña uno propio desde cero."],
+  ["Diseños que cambias con un click", `${TEMPLATES.length} estilos listos. Con un plan de pago, Toogi te diseña uno propio desde cero.`],
   ["Carrito y cobros listos", "Cobra con Mercado Pago o cierra la venta por WhatsApp. 0% de comisión por venta."],
   ["Manéjala por WhatsApp", "Cambia precios, sube productos y consulta tus ventas con un mensaje."],
   ["Toogi, tu asistente con IA", "Genera banners y textos, y hace los cambios por ti al instante."],

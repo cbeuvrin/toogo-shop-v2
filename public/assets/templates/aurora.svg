@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900" role="img" aria-labelledby="title desc">
+  <title id="title">Aurora</title>
+  <desc id="desc">Tienda de bienestar en lavanda, con título centrado, fotografía panorámica y productos.</desc>
+  <defs>
+    <linearGradient id="scene" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E3D6EE"/><stop offset="1" stop-color="#C9B4D8"/></linearGradient>
+    <linearGradient id="glass" x1="0" x2="1"><stop stop-color="#7F638F"/><stop offset=".5" stop-color="#B59EC5"/><stop offset="1" stop-color="#6A4F7A"/></linearGradient>
+    <linearGradient id="cream" x1="0" x2="1"><stop stop-color="#FDF9EE"/><stop offset="1" stop-color="#D9D0BC"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="800" height="900" fill="#FAF8FD"/>
+  <path d="M40 80H760" stroke="#DED5E8"/>
+  <text x="40" y="51" font-family="Georgia,serif" font-size="31" fill="#30223D">aurora.</text>
+  <g font-family="Arial,sans-serif" font-size="11" fill="#685C75"><text x="329" y="47">Colección</text><text x="427" y="47">Rituales</text><text x="514" y="47">Contacto</text></g>
+  <path d="M733 36h16v18h-16zM737 36v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#30223D" stroke-width="1.4"/>
+  <text x="400" y="121" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="3.5" fill="#69508A">TU RITUAL DIARIO</text>
+  <text x="400" y="185" text-anchor="middle" font-family="Georgia,serif" font-size="62" letter-spacing="-2.6" fill="#30223D">Un momento para ti.</text>
+  <text x="400" y="218" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#685C75">Esenciales para tus momentos de calma.</text>
+  <rect x="310" y="242" width="180" height="39" rx="20" fill="#69508A"/>
+  <text x="400" y="267" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="white">Explorar colección  ↗</text>
+  <rect x="40" y="311" width="720" height="281" rx="130" fill="url(#scene)"/>
+  <path d="M40 528C220 436 337 579 760 472V592H40Z" fill="#C1ABCD"/>
+  <circle cx="607" cy="398" r="63" fill="#E8DEEF" opacity=".65"/>
+  <ellipse cx="389" cy="545" rx="182" ry="17" fill="#6B4B7B" opacity=".17" filter="url(#shadow)"/>
+  <g transform="rotate(-9 264 470)"><rect x="225" y="399" width="74" height="141" rx="18" fill="url(#cream)"/><rect x="243" y="373" width="38" height="30" rx="6" fill="#54415D"/><rect x="235" y="447" width="54" height="50" rx="2" fill="#FBF7EE"/><text x="262" y="470" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#69508A">aurora</text><path d="M247 479h30" stroke="#B4A2BA"/></g>
+  <rect x="345" y="359" width="97" height="188" rx="22" fill="url(#glass)"/><rect x="370" y="335" width="48" height="30" rx="5" fill="#3E3049"/><rect x="357" y="420" width="73" height="74" rx="2" fill="#FAF7EF"/><text x="394" y="450" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="#69508A">aurora.</text><text x="394" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" letter-spacing="2" fill="#685C75">EL RITUAL</text>
+  <g transform="rotate(8 501 489)"><path d="M466 425h70l-5 116h-60z" fill="url(#cream)"/><rect x="473" y="538" width="56" height="14" rx="2" fill="#69508A"/><text x="501" y="480" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#69508A">aurora.</text></g>
+  <text x="40" y="650" font-family="Georgia,serif" font-size="30" fill="#30223D">Tus nuevos esenciales</text>
+  <text x="756" y="646" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#69508A">Ver colección  ↗</text>
+  <g>
+    <rect x="40" y="678" width="224" height="165" rx="13" fill="#EEE6F3"/><rect x="288" y="678" width="224" height="165" rx="13" fill="#EAE9E2"/><rect x="536" y="678" width="224" height="165" rx="13" fill="#E8DDEB"/>
+    <rect x="129" y="718" width="46" height="98" rx="10" fill="#A18AB1"/><rect x="138" y="705" width="28" height="16" rx="3" fill="#51405D"/><rect x="135" y="750" width="34" height="36" fill="#FAF7EF"/>
+    <rect x="362" y="749" width="76" height="60" rx="13" fill="#F8F5EB"/><rect x="360" y="739" width="80" height="16" rx="5" fill="#7E658E"/><text x="400" y="783" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#69508A">aurora.</text>
+    <path d="M625 712h48l-4 100h-40z" fill="#F8F5EB"/><rect x="630" y="809" width="38" height="9" rx="2" fill="#8C729D"/><path d="M636 763h27" stroke="#9F8BAC"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="11" fill="#30223D"><text x="40" y="868">Sérum esencial</text><text x="288" y="868">Crema de día</text><text x="536" y="868">Cuidado cotidiano</text></g>
+</svg>

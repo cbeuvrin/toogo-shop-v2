@@ -725,6 +725,87 @@ const CYBER_CONFIG: TemplateEditorConfig = {
   },
 };
 
+type CollectionCopy = Pick<Record<string, string>, 'eyebrow' | 'title' | 'message' | 'cta1' | 'sectionTitle1' | 'featureTitle' | 'featureDescription'>;
+
+const collectionEditorConfig = (copy: CollectionCopy, headingStyle: React.CSSProperties): TemplateEditorConfig => ({
+  elements: {
+    eyebrow: { label: 'Etiqueta del Héroe', defaultText: copy.eyebrow, previewBaseStyle: { fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.2em' }, canHide: true },
+    title: { label: 'Título del Héroe', defaultText: copy.title, previewBaseStyle: headingStyle, multiline: true },
+    message: { label: 'Mensaje del Héroe', defaultText: copy.message, previewBaseStyle: { fontWeight: 400 }, multiline: true },
+    cta1: { label: 'Botón principal', defaultText: copy.cta1, previewBaseStyle: { fontWeight: 600 }, isButton: true },
+    cta2: { label: 'Botón secundario', defaultText: 'Ver catálogo', previewBaseStyle: { fontWeight: 600 }, isButton: true },
+    navMenu: { label: 'Menú de categorías', defaultText: 'Catálogo • Contacto', previewBaseStyle: { fontWeight: 500 }, hideText: true, hidePreview: true, infoText: NAV_MENU_INFO },
+    sectionTitle1: { label: 'Título de la colección', defaultText: copy.sectionTitle1, previewBaseStyle: headingStyle },
+    featureTitle: { label: 'Título del bloque editorial', defaultText: copy.featureTitle, previewBaseStyle: headingStyle, multiline: true },
+    featureDescription: { label: 'Texto del bloque editorial', defaultText: copy.featureDescription, previewBaseStyle: { fontWeight: 400 }, multiline: true },
+    footerHeading1: { label: 'Footer — Tienda', defaultText: 'Tienda', previewBaseStyle: { fontWeight: 600 } },
+    footerHeading2: { label: 'Footer — Contacto', defaultText: 'Contacto', previewBaseStyle: { fontWeight: 600 } },
+    footerAbout: { label: 'Descripción del Footer', defaultText: 'Descubre nuestra colección y encuentra tus próximos favoritos.', previewBaseStyle: { fontWeight: 400 }, multiline: true },
+  },
+  sectionBgs: {
+    navbar: 'Barra de menú',
+    hero: 'Héroe',
+    section1: 'Colección de productos',
+    section2: 'Bloque editorial',
+    footer: 'Footer',
+  },
+});
+
+const AURORA_CONFIG = collectionEditorConfig({
+  eyebrow: 'TU RITUAL DIARIO',
+  title: 'Un momento\npara ti.',
+  message: 'Descubre una selección de esenciales para tus momentos de calma.',
+  cta1: 'Explorar colección',
+  sectionTitle1: 'Tus nuevos esenciales',
+  featureTitle: 'Haz espacio para lo que te hace bien.',
+  featureDescription: 'Encuentra esos pequeños detalles que hacen especial tu día.',
+}, { fontFamily: 'Georgia, serif', fontWeight: 400, letterSpacing: '-0.04em' });
+
+const TERRACOTA_CONFIG = collectionEditorConfig({
+  eyebrow: 'PIEZAS PARA TU HOGAR',
+  title: 'Objetos con alma.\nEspacios con vida.',
+  message: 'Una colección de objetos para habitar tu espacio a tu manera.',
+  cta1: 'Descubrir piezas',
+  sectionTitle1: 'La selección del taller',
+  featureTitle: 'Lo cotidiano también puede ser especial.',
+  featureDescription: 'Texturas, formas y detalles para hacer tuyo cada rincón.',
+}, { fontFamily: 'Georgia, serif', fontWeight: 400, letterSpacing: '-0.03em' });
+
+const ORBITA_CONFIG = collectionEditorConfig({
+  eyebrow: 'FUERA DE LO DE SIEMPRE',
+  title: 'Dale otra vuelta\na lo de siempre.',
+  message: 'Diseño, color y piezas para expresar tu propia forma de ver el mundo.',
+  cta1: 'Explorar la colección',
+  sectionTitle1: 'En nuestra órbita',
+  featureTitle: 'Tu mundo. Tus reglas.',
+  featureDescription: 'Combina tus favoritos y encuentra nuevas formas de expresarte.',
+}, { fontWeight: 900, letterSpacing: '-0.06em' });
+
+const referenceEditorConfig = (copy: CollectionCopy, headingStyle: React.CSSProperties, favorites = false): TemplateEditorConfig => {
+  const config = collectionEditorConfig(copy, headingStyle);
+  return {
+    ...config,
+    elements: {
+      ...config.elements,
+      message: { ...config.elements.message, label: copy.message ? 'Mensaje del Héroe' : 'Mensaje opcional del Héroe', canHide: true },
+      cta2: { ...config.elements.cta2, label: 'Botón secundario opcional', defaultText: '' },
+      ...(favorites ? { sectionTitle2: { label: 'Título de categorías favoritas', defaultText: 'Nuestros favoritos', previewBaseStyle: { fontWeight: 800, letterSpacing: '0.12em' } } } : {}),
+    },
+    sectionBgs: { ...config.sectionBgs, section1: 'Novedades', section2: favorites ? 'Categorías favoritas' : 'Bloque editorial opcional' },
+  };
+};
+
+const BAZAR_CONFIG = referenceEditorConfig({
+  eyebrow: '', title: 'LA MODA\nVUELVE.', message: '', cta1: 'Explorar prendas',
+  sectionTitle1: 'Novedades', featureTitle: '', featureDescription: '',
+}, { fontFamily: 'Arial, sans-serif', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.065em' });
+
+const GLOW_CONFIG = referenceEditorConfig({
+  eyebrow: '', title: 'Dale color\na tus ideas',
+  message: 'Papelería creativa que inspira, organiza y te acompaña todos los días.',
+  cta1: 'Ver colección', sectionTitle1: 'Novedades', featureTitle: '', featureDescription: '',
+}, { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 900, letterSpacing: '-0.04em' }, true);
+
 export const TEMPLATE_EDITOR_CONFIG: Record<string, TemplateEditorConfig> = {
   fashion_hero: FASHION_HERO_CONFIG,
   trendy_fashion: TRENDY_FASHION_CONFIG,
@@ -736,6 +817,11 @@ export const TEMPLATE_EDITOR_CONFIG: Record<string, TemplateEditorConfig> = {
   default: DEFAULT_CONFIG,
   bauhaus: BAUHAUS_CONFIG,
   cyber: CYBER_CONFIG,
+  aurora: AURORA_CONFIG,
+  terracota: TERRACOTA_CONFIG,
+  orbita: ORBITA_CONFIG,
+  bazar: BAZAR_CONFIG,
+  glow: GLOW_CONFIG,
 };
 
 export const getTemplateEditorConfig = (templateId?: string | null): TemplateEditorConfig =>

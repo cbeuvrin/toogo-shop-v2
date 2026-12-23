@@ -15,6 +15,11 @@ export const AVAILABLE_TEMPLATES = [
   { id: 'premium_brand', name: 'Premium Brand', tags: ['premium', 'café', 'oscuro', 'alta conversión'] },
   { id: 'bauhaus', name: 'Bauhaus', tags: ['arte', 'diseño', 'creativo', 'geométrico', 'editorial'] },
   { id: 'cyber', name: 'Cyber', tags: ['tech', 'gaming', 'streetwear', 'futurista', 'neón', 'digital'] },
+  { id: 'aurora', name: 'Aurora', tags: ['belleza', 'bienestar', 'cuidado personal', 'suave', 'lavanda'] },
+  { id: 'terracota', name: 'Terracota', tags: ['artesanal', 'hogar', 'decoración', 'cerámica', 'cálido'] },
+  { id: 'orbita', name: 'Órbita', tags: ['creativo', 'colorido', 'papelería', 'accesorios', 'moderno'] },
+  { id: 'bazar', name: 'Bazar Segunda Vida', tags: ['moda', 'vintage', 'segunda mano', 'streetwear', 'rojo', 'editorial'] },
+  { id: 'glow', name: 'Glow', tags: ['papelería', 'cuadernos', 'plumas', 'agendas', 'colorido', 'creativo'] },
 ];
 
 export interface AISetupResponse {

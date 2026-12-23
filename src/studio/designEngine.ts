@@ -1,4 +1,5 @@
 import type { DesignProposal, StudioBrief, StyleId, SampleProduct } from './types';
+import { TEMPLATES } from '@/lib/templatesCatalog';
 
 // Motor de diseño LOCAL del Estudio: con lo que contestó el vendedor arma 3
 // propuestas al instante, sin llamar a ninguna IA (no cuesta nada y funciona
@@ -22,8 +23,8 @@ interface BusinessKind {
 const KINDS: BusinessKind[] = [
   {
     id: 'ropa', label: 'ropa y moda', emoji: '👗',
-    keywords: ['ropa', 'playera', 'vestido', 'moda', 'boutique', 'blusa', 'pantal', 'sudadera', 'jeans', 'tenis', 'zapato', 'calzado', 'lencería', 'traje de baño', 'streetwear'],
-    templates: ['fashion', 'trendy_fashion', 'fashion_hero', 'minimal'],
+    keywords: ['ropa', 'playera', 'vestido', 'moda', 'boutique', 'blusa', 'pantal', 'sudadera', 'jeans', 'tenis', 'zapato', 'calzado', 'lencería', 'traje de baño', 'streetwear', 'vintage', 'segunda mano', 'bazar', 'ropa usada'],
+    templates: ['bazar', 'fashion', 'trendy_fashion', 'fashion_hero', 'minimal'],
     categories: ['Novedades', 'Mujer', 'Hombre', 'Accesorios'],
     products: [
       { title: 'Playera esencial', price: 349, description: 'Algodón peinado, corte recto. Disponible en varios colores.' },
@@ -37,7 +38,7 @@ const KINDS: BusinessKind[] = [
   {
     id: 'velas', label: 'velas, aromas y hogar', emoji: '🕯️',
     keywords: ['vela', 'aroma', 'difusor', 'incienso', 'decoración', 'decoracion', 'hogar', 'cojín', 'cojin', 'maceta', 'cerámica', 'ceramica'],
-    templates: ['nature', 'minimal', 'trendy_fashion', 'default'],
+    templates: ['terracota', 'nature', 'minimal', 'trendy_fashion', 'default'],
     categories: ['Velas', 'Difusores', 'Sets de regalo'],
     products: [
       { title: 'Vela de soya lavanda', price: 289, description: 'Cera de soya natural y mecha de algodón. 40 horas de aroma.' },
@@ -65,7 +66,7 @@ const KINDS: BusinessKind[] = [
   {
     id: 'postres', label: 'postres y comida', emoji: '🍰',
     keywords: ['postre', 'pastel', 'galleta', 'panadería', 'panaderia', 'pan ', 'chocolate', 'repostería', 'reposteria', 'brownie', 'dulce', 'comida', 'salsa', 'mermelada', 'snack'],
-    templates: ['default', 'simple_live', 'trendy_fashion', 'nature'],
+    templates: ['orbita', 'default', 'simple_live', 'trendy_fashion', 'nature'],
     categories: ['Pasteles', 'Galletas', 'Para regalar'],
     products: [
       { title: 'Pastel de chocolate', price: 480, description: 'Bizcocho húmedo con ganache. Para 10 personas.' },
@@ -93,7 +94,7 @@ const KINDS: BusinessKind[] = [
   {
     id: 'belleza', label: 'belleza y cuidado personal', emoji: '💄',
     keywords: ['maquillaje', 'skincare', 'crema', 'jabón', 'jabon', 'cosmético', 'cosmetico', 'uñas', 'unas', 'cabello', 'perfume', 'belleza', 'shampoo', 'labial', 'serum', 'sérum'],
-    templates: ['minimal', 'nature', 'trendy_fashion', 'default'],
+    templates: ['aurora', 'minimal', 'nature', 'trendy_fashion', 'default'],
     categories: ['Rostro', 'Cuerpo', 'Kits'],
     products: [
       { title: 'Sérum hidratante', price: 389, description: 'Ácido hialurónico y aloe. 30 ml.' },
@@ -134,8 +135,8 @@ const KINDS: BusinessKind[] = [
   },
   {
     id: 'arte', label: 'arte, diseño y papelería', emoji: '🎨',
-    keywords: ['arte', 'cuadro', 'ilustración', 'ilustracion', 'póster', 'poster', 'papelería', 'papeleria', 'libreta', 'artesanía', 'artesania', 'sticker', 'pintura', 'fotografía', 'fotografia', 'diseño'],
-    templates: ['bauhaus', 'fashion', 'minimal', 'default'],
+    keywords: ['arte', 'cuadro', 'ilustración', 'ilustracion', 'póster', 'poster', 'papelería', 'papeleria', 'libreta', 'cuaderno', 'pluma', 'agenda', 'artesanía', 'artesania', 'sticker', 'pintura', 'fotografía', 'fotografia', 'diseño'],
+    templates: ['glow', 'orbita', 'bauhaus', 'terracota', 'fashion', 'minimal', 'default'],
     categories: ['Prints', 'Papelería', 'Originales'],
     products: [
       { title: 'Print A3', price: 350, description: 'Impresión giclée en papel de algodón.' },
@@ -149,7 +150,7 @@ const KINDS: BusinessKind[] = [
   {
     id: 'mascotas', label: 'mascotas', emoji: '🐾',
     keywords: ['perro', 'gato', 'mascota', 'croqueta', 'collar para', 'cama para', 'premios para'],
-    templates: ['default', 'nature', 'simple_live', 'trendy_fashion'],
+    templates: ['orbita', 'default', 'nature', 'simple_live', 'trendy_fashion'],
     categories: ['Perros', 'Gatos', 'Premios'],
     products: [
       { title: 'Cama acolchada', price: 649, description: 'Funda lavable, tamaño mediano.' },
@@ -207,7 +208,7 @@ interface StylePreset {
 export const STYLES: StylePreset[] = [
   {
     id: 'minimalista', label: 'Minimalista', hint: 'Limpio, con aire, sin ruido',
-    templates: ['minimal', 'fashion_hero', 'default'],
+    templates: ['minimal', 'aurora', 'fashion_hero', 'default'],
     fonts: ['montserrat', 'sans', 'poppins'],
     palettes: [
       { primary: '#111111', secondary: '#E7E5E4', background: '#FFFFFF', navbar: '#FFFFFF', title: '#111111' },
@@ -218,7 +219,7 @@ export const STYLES: StylePreset[] = [
   },
   {
     id: 'elegante', label: 'Elegante', hint: 'Lujo discreto, letra serif',
-    templates: ['trendy_fashion', 'minimal', 'premium_brand'],
+    templates: ['trendy_fashion', 'aurora', 'minimal', 'premium_brand'],
     fonts: ['playfair', 'serif', 'playfair'],
     palettes: [
       { primary: '#1C1917', secondary: '#C9A96E', background: '#FBF8F3', navbar: '#FBF8F3', title: '#1C1917' },
@@ -229,7 +230,7 @@ export const STYLES: StylePreset[] = [
   },
   {
     id: 'divertido', label: 'Divertido', hint: 'Cercano, juguetón, con energía',
-    templates: ['default', 'simple_live', 'bauhaus'],
+    templates: ['glow', 'orbita', 'default', 'simple_live', 'bauhaus'],
     fonts: ['poppins', 'lobster', 'bebas'],
     palettes: [
       { primary: '#F43F5E', secondary: '#FACC15', background: '#FFF7ED', navbar: '#FFFFFF', title: '#BE123C' },
@@ -240,7 +241,7 @@ export const STYLES: StylePreset[] = [
   },
   {
     id: 'natural', label: 'Natural', hint: 'Artesanal, orgánico, hecho a mano',
-    templates: ['nature', 'minimal', 'default'],
+    templates: ['terracota', 'nature', 'aurora', 'minimal', 'default'],
     fonts: ['playfair', 'montserrat', 'serif'],
     palettes: [
       { primary: '#4D6B3C', secondary: '#D9C7A7', background: '#F5F1E8', navbar: '#F5F1E8', title: '#3A5230' },
@@ -263,7 +264,7 @@ export const STYLES: StylePreset[] = [
   },
   {
     id: 'editorial', label: 'Editorial', hint: 'Estilo revista, tipografía grande',
-    templates: ['bauhaus', 'fashion', 'fashion_hero'],
+    templates: ['bazar', 'bauhaus', 'orbita', 'fashion', 'fashion_hero'],
     fonts: ['bebas', 'oswald', 'playfair'],
     palettes: [
       { primary: '#E63946', secondary: '#F4C430', background: '#FFFFFF', navbar: '#FFFFFF', title: '#111111' },
@@ -388,8 +389,8 @@ export function buildProposals(brief: StudioBrief): DesignProposal[] {
 
 // Pequeños ajustes pedidos desde el chat ("más oscuro", "otro color"…).
 export type Tweak = 'mas-claro' | 'mas-oscuro' | 'otro-color' | 'otra-plantilla' | 'otra-letra';
-export const ALL_TEMPLATES = ['default', 'simple_live', 'minimal', 'fashion', 'fashion_hero', 'trendy_fashion', 'nature', 'premium_brand', 'bauhaus', 'cyber'];
-const ALL_FONTS = ['montserrat', 'poppins', 'playfair', 'oswald', 'bebas', 'serif', 'lobster'];
+export const ALL_TEMPLATES = TEMPLATES.map((template) => template.id);
+const ALL_FONTS = ['montserrat', 'poppins', 'playfair', 'oswald', 'bebas', 'serif', 'lobster', 'fraunces'];
 
 export function applyTweak(p: DesignProposal, tweak: Tweak, seed: number): DesignProposal {
   const c = p.colors;
@@ -441,6 +442,7 @@ export function templateLabel(id: string): string {
     default: 'Atlántico', simple_live: 'Pacífico', minimal: 'Mediterráneo', fashion: 'Adriático',
     fashion_hero: 'Índico', trendy_fashion: 'Caribe', nature: 'Nature & Earth',
     premium_brand: 'Premium Brand', bauhaus: 'Bauhaus', cyber: 'Cyber',
+    aurora: 'Aurora', terracota: 'Terracota', orbita: 'Órbita', bazar: 'Bazar Segunda Vida', glow: 'Glow',
   };
   return names[id] ?? id;
 }
@@ -486,6 +488,11 @@ export const TEMPLATE_HINTS: Record<string, string> = {
   premium_brand: 'Marca premium, botones redondos',
   bauhaus: 'Editorial, tipografía enorme',
   cyber: 'Oscura con neón (siempre fondo oscuro)',
+  aurora: 'Suave, título centrado y fotografía amplia',
+  terracota: 'Cálida, letra serif y fotos asimétricas',
+  orbita: 'Colorida, tipografía grande y bloques redondos',
+  bazar: 'Roja, titular grande y fotografía editorial en blanco y negro',
+  glow: 'Rosa y amarillo, formas orgánicas y categorías de color',
 };
 
 export function paletteFromColor(hex: string, dark = false): Palette {
@@ -503,6 +510,7 @@ export const PALETTES: PaletteOption[] = [
 export const FONTS: { token: string; label: string }[] = [
   { token: 'montserrat', label: 'Montserrat' }, { token: 'poppins', label: 'Poppins' }, { token: 'playfair', label: 'Playfair' },
   { token: 'serif', label: 'Serif' }, { token: 'oswald', label: 'Oswald' }, { token: 'bebas', label: 'Bebas' }, { token: 'lobster', label: 'Lobster' },
+  { token: 'fraunces', label: 'Fraunces' },
 ];
 
 const colorsFrom = (pal: Palette) => ({ primary: pal.primary, secondary: pal.secondary, background: pal.background, navbar: pal.navbar });

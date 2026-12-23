@@ -1,3 +1,4 @@
+@import "./templates/layouts/CollectionTemplates/reference-fonts.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

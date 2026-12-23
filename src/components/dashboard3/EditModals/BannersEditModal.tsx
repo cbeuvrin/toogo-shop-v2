@@ -26,6 +26,11 @@ const MAX_PREVIEW_HEIGHT = 340; // px
 function getBannerAspectRatio(templateId: string | undefined, index: number): number {
   const t = (templateId || "default").toLowerCase();
 
+  if (t === "aurora") return 16 / 9;
+  if (t === "terracota") return 4 / 5;
+  if (t === "orbita") return 1;
+  if (t === "bazar" || t === "glow") return 4 / 5;
+
   if (t.includes("fashion") && !t.includes("hero") && !t.includes("trendy")) {
     // FashionTemplate: [0] portrait 4:5, [1] cuadrado 1:1, [2] portrait 3:4,
     // [3] banner editorial panorámico 21:9 (tras "Recién Llegados")
@@ -112,6 +117,14 @@ interface BannersEditModalProps {
 /** Returns label info per slot index based on active template */
 function getBannerSlotInfo(templateId: string | undefined, index: number): { label: string; hint: string } {
   const template = (templateId || "default").toLowerCase();
+
+  if (template === "bazar") return { label: "Foto principal de moda", hint: "Imagen vertical junto al título en escritorio y arriba del título en celular (recomendado: 4:5)" };
+  if (template === "glow") return { label: "Foto principal del héroe", hint: "Foto vertical sobre la forma orgánica. Puedes usar un PNG transparente (recomendado: 4:5)" };
+  if (template === "aurora") return { label: "Foto panorámica del héroe", hint: "Imagen bajo el título, sin texto sobre la foto (recomendado: 16:9)" };
+  if (template === "terracota") return index === 0
+    ? { label: "Foto principal del héroe", hint: "Imagen vertical de la composición (recomendado: 4:5)" }
+    : { label: "Foto secundaria (opcional)", hint: "Segunda imagen del collage (recomendado: 4:5)" };
+  if (template === "orbita") return { label: "Foto del bloque de color", hint: "Imagen cuadrada junto al título (recomendado: 1:1)" };
 
   if (template.includes("fashion") && !template.includes("hero") && !template.includes("trendy")) {
     // FashionTemplate uses banners[0] = big hero, [1] = top small, [2] = bottom small
@@ -381,10 +394,12 @@ export const BannersEditModal = ({
       };
       setBanners(newBanners);
 
-      const fileName = `banner_${Date.now()}.jpg`;
+      const contentType = croppedBlob.type || 'image/jpeg';
+      const extension = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
+      const fileName = `banner_${Date.now()}.${extension}`;
       const filePath = `${tenantId}/${fileName}`;
       const { data, error } = await supabase.storage.from('banners').upload(filePath, croppedBlob, {
-        contentType: 'image/jpeg'
+        contentType
       });
       if (error) throw error;
 
@@ -451,6 +466,8 @@ export const BannersEditModal = ({
   // Determine how many slots to show based on template
   const getSlotCount = () => {
     const t = (templateId || "").toLowerCase();
+    if (t === "terracota") return 2;
+    if (t === "aurora" || t === "orbita" || t === "bazar" || t === "glow") return 1;
     if (t.includes("nature")) return 4;
     if (t.includes("fashion") && !t.includes("hero") && !t.includes("trendy")) return 4;
     if (t.includes("bauhaus")) return 3;
@@ -694,6 +711,7 @@ export const BannersEditModal = ({
       onClose={() => setCropperOpen(false)}
       imageSrc={imageToCrop}
       aspectRatio={getBannerAspectRatio(templateId, currentBannerIndex)}
+      outputFormat={templateId === 'glow' ? 'image/png' : 'image/jpeg'}
       onCropComplete={handleCropComplete}
       title="Recortar Imagen"
     />
