@@ -1,5 +1,6 @@
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
+import { isLightSurface, logoForLightSurface, peekLogoForLightSurface, surfaceBehind } from '@/utils/logoOnSurface';
 
 interface LogoDisplayProps {
   className?: string;
@@ -94,6 +95,40 @@ export const LogoDisplay = ({
   const device = forceDevice ?? (vw < 768 ? 'mobile' : vw < 1024 ? 'tablet' : 'desktop');
   const logoMaxWidth = device === 'mobile' ? (forceDevice ? '156px' : 'min(40vw, 160px)') : 'min(58vw, 420px)';
 
+  // When disableFetch is true, ONLY use the prop — never fall through to settings
+  const finalLogoUrl = disableFetch
+    ? propLogoUrl || undefined
+    : propLogoUrl || settings?.logo_url;
+
+  // Logo con placa oscura (captura o JPG con fondo azul marino/negro) sobre una
+  // barra clara: se muestra sin la placa y con las letras blancas del color de la
+  // placa (ver logoOnSurface). El archivo guardado no cambia. Mientras se revisa
+  // (una vez por logo) se esconde, para que no se vea el cuadro oscuro y luego cambie.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [lightSurface, setLightSurface] = useState<boolean | null>(null);
+  const [shown, setShown] = useState<{ url: string; src: string | null } | null>(null);
+  // Sin dependencias a propósito: el color de la barra puede cambiar sin que cambie
+  // ninguna prop de aquí (en el editor). Solo actualiza si pasó de claro a oscuro o al revés.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!wrapRef.current) return;
+    const light = isLightSurface(surfaceBehind(wrapRef.current.parentElement));
+    if (light !== lightSurface) setLightSurface(light);
+  });
+  useLayoutEffect(() => {
+    if (!finalLogoUrl || lightSurface == null) return;
+    if (!lightSurface) { setShown({ url: finalLogoUrl, src: null }); return; }
+    const known = peekLogoForLightSurface(finalLogoUrl);
+    if (known !== undefined) { setShown({ url: finalLogoUrl, src: known }); return; }
+    setShown(null);
+    let alive = true;
+    const giveUp = window.setTimeout(() => { if (alive) setShown((s) => s ?? { url: finalLogoUrl, src: null }); }, 1200);
+    logoForLightSurface(finalLogoUrl).then((src) => { if (alive) setShown({ url: finalLogoUrl, src }); });
+    return () => { alive = false; window.clearTimeout(giveUp); };
+  }, [finalLogoUrl, lightSurface]);
+  const pending = !!finalLogoUrl && (lightSurface == null || shown?.url !== finalLogoUrl);
+  const logoSrc = shown?.url === finalLogoUrl && shown.src ? shown.src : finalLogoUrl;
+
   if (isLoading && shouldFetchSettings) {
     return (
       <div
@@ -105,23 +140,18 @@ export const LogoDisplay = ({
     );
   }
 
-  // When disableFetch is true, ONLY use the prop — never fall through to settings
-  const finalLogoUrl = disableFetch
-    ? propLogoUrl || undefined
-    : propLogoUrl || settings?.logo_url;
-
   if (finalLogoUrl) {
     return (
-      <div className="flex items-center">
+      <div ref={wrapRef} className="flex items-center">
         <img
-          src={finalLogoUrl}
+          src={logoSrc}
           alt="Logo"
           // Logos anchos (horizontales o solo texto): con la altura fija se salían del
           // encabezado en el celular. Con max-width + object-contain se encogen; los
           // cuadrados no llegan a ese ancho y se ven igual que antes.
           // En el celular, máximo 40vw (~156 px): en los diseños con el logo al centro y
           // íconos a los dos lados, más ancho se encimaba con la búsqueda.
-          style={{ height: `${logoHeight}px`, maxWidth: logoMaxWidth }}
+          style={{ height: `${logoHeight}px`, maxWidth: logoMaxWidth, opacity: pending ? 0 : 1 }}
           className={`w-auto object-contain ${subtleShadow ? 'drop-shadow-sm' : ''} ${className}`}
           onError={(e) => {
             const target = e.target as HTMLImageElement;

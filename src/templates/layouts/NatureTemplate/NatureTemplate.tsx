@@ -8,6 +8,7 @@ import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
+import { scrimFor, usePhotoTone } from "@/lib/photoScrim";
 import { footerTextColors } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
@@ -80,6 +81,11 @@ export const NatureTemplate = (props: any) => {
     const heroMessage = props.welcomeMessage || settings?.welcome_message || 'Una nueva paleta de colores diseñada para el cambio de temporada—fácil de combinar ahora, perfecta para cualquier ocasión.';
 
     const heroBanner = banners?.[0];
+    // Foto clara (p. ej. rosa pastel): se oscurece de más donde va el texto blanco,
+    // abajo en celular y a la izquierda en computadora. Con foto oscura, nada.
+    const heroImageUrl = heroBanner ? (heroBanner.imageUrl || heroBanner.image) : null;
+    const scrimMobile = scrimFor(usePhotoTone(heroImageUrl, { x: 0.2, y: 0.4, w: 0.6, h: 0.6 }), 0.1);
+    const scrimDesktop = scrimFor(usePhotoTone(heroImageUrl, { x: 0, y: 0.2, w: 0.55, h: 0.6 }), 0.1);
     const topCategories = categories?.filter((c: any) => !c.parent_id && c.show_on_home !== false).slice(0, 6) || [];
 
     // Tabs come from REAL categories only (no fake fallbacks) and actually
@@ -236,6 +242,12 @@ export const NatureTemplate = (props: any) => {
                         <div className="absolute inset-0 w-full h-full bg-[#8c9485]"></div>
                     )}
                     <div className="absolute inset-0 bg-black/10"></div> {/* Subtle overlay */}
+                    {scrimMobile > 0 && (
+                        <div className="absolute inset-0 md:hidden" style={{ background: `linear-gradient(to top, rgba(0,0,0,${scrimMobile}) 0%, rgba(0,0,0,${scrimMobile}) 55%, rgba(0,0,0,${scrimMobile * 0.5}) 80%, rgba(0,0,0,0) 100%)` }} />
+                    )}
+                    {scrimDesktop > 0 && (
+                        <div className="absolute inset-0 hidden md:block" style={{ background: `linear-gradient(to right, rgba(0,0,0,${scrimDesktop}) 0%, rgba(0,0,0,${scrimDesktop}) 45%, rgba(0,0,0,${scrimDesktop * 0.45}) 65%, rgba(0,0,0,0) 85%)` }} />
+                    )}
 
                     <div className="relative z-10 w-full px-6 md:px-16 pb-12 md:pb-0 md:pt-0 max-w-xl text-left">
                         <h1 className="text-4xl md:text-6xl font-serif font-bold leading-[1.1] mb-4 text-white drop-shadow-md whitespace-pre-line" style={styleFor('title')}>
