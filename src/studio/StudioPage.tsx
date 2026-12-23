@@ -7,6 +7,7 @@ import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
 import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Palette, type Tweak } from './designEngine';
 import { extractLogoColors } from './logoColors';
+import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { TOOGO_BLUE } from './dashboardDesign';
 import { bump, type StudioDesignMeta } from './designMeta';
 import { directionsKey, directionToProposal, fetchDirections } from './aiDirections';
@@ -430,13 +431,18 @@ const StudioPage = () => {
       say('toogi', 'Ese archivo pesa más de 2 MB. ¿Tienes una versión más ligera?');
       return;
     }
-    const dataUrl: string = await new Promise((res) => {
+    const toDataUrl = (blob: Blob): Promise<string> => new Promise((res) => {
       const r = new FileReader();
       r.onload = () => res(String(r.result));
-      r.readAsDataURL(file);
+      r.readAsDataURL(blob);
     });
+    const dataUrl = await toDataUrl(file);
+    // Los colores salen del logo tal como lo subió (con su fondo); en la vista
+    // previa y en la tienda va ya en PNG sin fondo, sin cambiarle el diseño.
     const colors = await extractLogoColors(dataUrl).catch(() => []);
-    const b: StudioBrief = { ...brief, logoChoice: 'subido', logoDataUrl: dataUrl, logoColors: colors };
+    const clean = await cleanLogoBlob(file);
+    const logoDataUrl = clean === file ? dataUrl : await toDataUrl(clean);
+    const b: StudioBrief = { ...brief, logoChoice: 'subido', logoDataUrl, logoColors: colors };
     setBrief(b);
     refreshProposals(b);
     say('user', 'Subí mi logo');

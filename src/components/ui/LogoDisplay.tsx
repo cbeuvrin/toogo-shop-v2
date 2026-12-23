@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
-import { isLightSurface, logoForLightSurface, peekLogoForLightSurface, surfaceBehind } from '@/utils/logoOnSurface';
+import { isLightSurface, logoForSurface, peekLogoForSurface, surfaceBehind, type SurfaceMode } from '@/utils/logoOnSurface';
 
 interface LogoDisplayProps {
   className?: string;
@@ -100,34 +100,35 @@ export const LogoDisplay = ({
     ? propLogoUrl || undefined
     : propLogoUrl || settings?.logo_url;
 
-  // Logo con placa oscura (captura o JPG con fondo azul marino/negro) sobre una
-  // barra clara: se muestra sin la placa y con las letras blancas del color de la
-  // placa (ver logoOnSurface). El archivo guardado no cambia. Mientras se revisa
-  // (una vez por logo) se esconde, para que no se vea el cuadro oscuro y luego cambie.
+  // El logo se ajusta a la barra donde va (ver logoOnSurface): un logo de antes con
+  // su cuadro oscuro se muestra sin él sobre una barra clara, y las letras blancas
+  // sobre barra clara (o negras sobre oscura) toman el color del fondo que tenía el
+  // logo. El archivo guardado no cambia. Mientras se revisa (una vez por logo) se
+  // esconde, para que no se vea primero de una forma y luego de otra.
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [lightSurface, setLightSurface] = useState<boolean | null>(null);
-  const [shown, setShown] = useState<{ url: string; src: string | null } | null>(null);
+  const [surface, setSurface] = useState<SurfaceMode | null>(null);
+  const [shown, setShown] = useState<{ key: string; src: string | null } | null>(null);
   // Sin dependencias a propósito: el color de la barra puede cambiar sin que cambie
-  // ninguna prop de aquí (en el editor). Solo actualiza si pasó de claro a oscuro o al revés.
+  // ninguna prop de aquí (en el editor). Solo actualiza si pasó de clara a oscura o al revés.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!wrapRef.current) return;
-    const light = isLightSurface(surfaceBehind(wrapRef.current.parentElement));
-    if (light !== lightSurface) setLightSurface(light);
+    const mode: SurfaceMode = isLightSurface(surfaceBehind(wrapRef.current.parentElement)) ? 'light' : 'dark';
+    if (mode !== surface) setSurface(mode);
   });
+  const shownKey = finalLogoUrl && surface ? `${surface}|${finalLogoUrl}` : '';
   useLayoutEffect(() => {
-    if (!finalLogoUrl || lightSurface == null) return;
-    if (!lightSurface) { setShown({ url: finalLogoUrl, src: null }); return; }
-    const known = peekLogoForLightSurface(finalLogoUrl);
-    if (known !== undefined) { setShown({ url: finalLogoUrl, src: known }); return; }
-    setShown(null);
+    if (!finalLogoUrl || !surface) return;
+    const key = `${surface}|${finalLogoUrl}`;
+    const known = peekLogoForSurface(finalLogoUrl, surface);
+    if (known !== undefined) { setShown({ key, src: known }); return; }
     let alive = true;
-    const giveUp = window.setTimeout(() => { if (alive) setShown((s) => s ?? { url: finalLogoUrl, src: null }); }, 1200);
-    logoForLightSurface(finalLogoUrl).then((src) => { if (alive) setShown({ url: finalLogoUrl, src }); });
+    const giveUp = window.setTimeout(() => { if (alive) setShown((s) => (s?.key === key ? s : { key, src: null })); }, 1200);
+    logoForSurface(finalLogoUrl, surface).then((src) => { if (alive) setShown({ key, src }); });
     return () => { alive = false; window.clearTimeout(giveUp); };
-  }, [finalLogoUrl, lightSurface]);
-  const pending = !!finalLogoUrl && (lightSurface == null || shown?.url !== finalLogoUrl);
-  const logoSrc = shown?.url === finalLogoUrl && shown.src ? shown.src : finalLogoUrl;
+  }, [finalLogoUrl, surface]);
+  const pending = !!finalLogoUrl && shown?.key !== shownKey;
+  const logoSrc = shown?.key === shownKey && shown.src ? shown.src : finalLogoUrl;
 
   if (isLoading && shouldFetchSettings) {
     return (

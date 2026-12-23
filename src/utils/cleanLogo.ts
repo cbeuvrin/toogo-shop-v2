@@ -1,17 +1,21 @@
-// Limpia un logo antes de subirlo: quita el fondo claro liso (lo vuelve
-// transparente) y recorta los márgenes vacíos. Muchos logos (y los que hacen
-// las IA) vienen como un cuadro con fondo blanco y el dibujo chiquito en medio;
-// en la tienda se veían diminutos y como una cajita blanca sobre la barra.
+// Limpia un logo antes de subirlo: lo deja en PNG transparente SIN rediseñarlo.
+// Quita el fondo liso (blanco, crema, gris claro, o azul marino/negro) y recorta
+// los márgenes vacíos; los colores y el dibujo se quedan igual. Muchos logos (y
+// los que hacen las IA) vienen como un cuadro con fondo y el dibujo chiquito en
+// medio; en la tienda se veían diminutos y como una cajita sobre la barra.
+// El color del fondo quitado se apunta dentro del PNG (logoOnSurface): si las
+// letras son blancas y la barra es blanca, al mostrarlo toman ese color.
+// Fondos de color fuerte (rojo, rosa mexicano...) suelen ser parte del logo: se dejan.
 //
-// Mismo criterio que makeTransparentLogo en supabase/functions/_shared/
-// optimizeGeneratedImage.ts (logos generados por IA).
+// (Los logos que hace la IA se limpian en el servidor: makeTransparentLogo en
+// supabase/functions/_shared/optimizeGeneratedImage.ts.)
 // Nunca lanza: ante cualquier duda devuelve el archivo original.
+
+import { contentBox, liftDarkPlate, notePlate, type Box, type Rgb } from './logoOnSurface';
 
 const MAX_SIDE = 1200;
 const BG_TOLERANCE = 30;
 const EDGE_SOFT = 120;
-
-type Box = { x: number; y: number; w: number; h: number };
 
 function loadImage(blob: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -26,16 +30,16 @@ function loadImage(blob: Blob): Promise<HTMLImageElement> {
 const dist = (d: Uint8ClampedArray, o: number, bg: number[]) =>
   Math.max(Math.abs(d[o] - bg[0]), Math.abs(d[o + 1] - bg[1]), Math.abs(d[o + 2] - bg[2]));
 
-/** Quita el fondo claro que toca los bordes (y huecos chicos del mismo color). */
-function keyOutBackground(d: Uint8ClampedArray, w: number, h: number): boolean {
+/** Quita el fondo claro que toca los bordes (y huecos chicos del mismo color); devuelve su color. */
+function keyOutBackground(d: Uint8ClampedArray, w: number, h: number): Rgb | null {
   const n = w * h;
   const corners = [0, w - 1, (h - 1) * w, n - 1].map((p) => p * 4);
   const bg = [0, 1, 2].map((c) => Math.round(corners.reduce((s, o) => s + d[o + c], 0) / 4));
-  if (corners.some((o) => dist(d, o, bg) > 24)) return false;
-  // Solo fondos blancos o casi blancos y sin color: un fondo rosa o beige
+  if (corners.some((o) => dist(d, o, bg) > 24)) return null;
+  // Fondos claros: blanco, crema, gris claro, pastel suave. Uno de color fuerte
   // suele ser parte del diseño (una placa) y se deja tal cual.
-  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 228) return false;
-  if (Math.max(...bg) - Math.min(...bg) > 18) return false;
+  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] < 200) return null;
+  if (Math.max(...bg) - Math.min(...bg) > 40) return null;
 
   const isBg = new Uint8Array(n);
   const stack = new Int32Array(n);
@@ -56,7 +60,11 @@ function keyOutBackground(d: Uint8ClampedArray, w: number, h: number): boolean {
   // Huecos encerrados chicos (el ojo de la "a", "o"...) también son fondo.
   const seen = new Uint8Array(n);
   const comp = new Int32Array(n);
-  const maxHole = Math.round(n * 0.004);
+  // Con fondo blanco, un hueco blanco grande puede ser parte del dibujo (la cara
+  // blanca de una mascota): solo se quitan los chicos (el ojo de la "o"). Con fondo
+  // crema o gris, ese color dentro del logo es el mismo fondo: se quita todo.
+  const white = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] >= 228 && Math.max(...bg) - Math.min(...bg) <= 18;
+  const maxHole = white ? Math.round(n * 0.02) : n;
   for (let start = 0; start < n; start++) {
     if (isBg[start] || seen[start] || !near(start)) continue;
     let size = 0;
@@ -75,7 +83,7 @@ function keyOutBackground(d: Uint8ClampedArray, w: number, h: number): boolean {
 
   let bgCount = 0;
   for (let p = 0; p < n; p++) bgCount += isBg[p];
-  if (bgCount < n * 0.05 || bgCount > n * 0.995) return false;
+  if (bgCount < n * 0.05 || bgCount > n * 0.995) return null;
 
   const src = new Uint8ClampedArray(d);
   for (let p = 0; p < n; p++) {
@@ -92,26 +100,7 @@ function keyOutBackground(d: Uint8ClampedArray, w: number, h: number): boolean {
     for (let c = 0; c < 3; c++) d[o + c] = Math.round(bg[c] + (src[o + c] - bg[c]) / k);
     d[o + 3] = Math.min(d[o + 3], a);
   }
-  return true;
-}
-
-/** Caja del contenido visible con margen del 4 %. */
-function contentBox(d: Uint8ClampedArray, w: number, h: number): Box | null {
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (d[(y * w + x) * 4 + 3] > 8) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  if (maxX < 0) return null;
-  const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.04);
-  const x = Math.max(0, minX - pad), y = Math.max(0, minY - pad);
-  return { x, y, w: Math.min(w, maxX + pad + 1) - x, h: Math.min(h, maxY + pad + 1) - y };
+  return bg as Rgb;
 }
 
 export async function cleanLogoBlob(blob: Blob): Promise<Blob> {
@@ -132,11 +121,22 @@ export async function cleanLogoBlob(blob: Blob): Promise<Blob> {
     const d = data.data;
 
     // Si ya trae transparencia en las esquinas, solo se recortan márgenes.
+    // Si no: fondo claro, y si no, fondo oscuro (azul marino, negro).
     const cornersTransparent = [0, w - 1, (h - 1) * w, w * h - 1].every((p) => d[p * 4 + 3] < 16);
-    const changed = cornersTransparent ? false : keyOutBackground(d, w, h);
-    if (!cornersTransparent && !changed) return blob; // fondo de color o foto: no se toca
-
-    const box = contentBox(d, w, h);
+    let plate: Rgb | null = null;
+    let box: Box | null = null;
+    if (!cornersTransparent) {
+      plate = keyOutBackground(d, w, h);
+      if (plate) box = contentBox(d, w, h);
+      else {
+        const lifted = liftDarkPlate(d, w, h);
+        if (lifted) { plate = lifted.plate; box = lifted.box; }
+      }
+      if (!plate) return blob; // fondo de color fuerte o foto: no se toca
+    } else {
+      box = contentBox(d, w, h);
+    }
+    const changed = !!plate;
     if (!box) return blob;
     if (!changed && box.w >= w * 0.9 && box.h >= h * 0.9) return blob; // nada que recortar
 
@@ -146,7 +146,8 @@ export async function cleanLogoBlob(blob: Blob): Promise<Blob> {
     out.height = box.h;
     out.getContext('2d')!.drawImage(canvas, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
     const png = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/png'));
-    return png && png.size > 0 ? png : blob;
+    if (!png || !png.size) return blob;
+    return plate ? await notePlate(png, plate) : png;
   } catch (e) {
     console.warn('[cleanLogo] se sube el logo original:', e);
     return blob;
