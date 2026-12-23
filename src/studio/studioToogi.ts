@@ -5,7 +5,7 @@ import type { StudioBrief } from './types';
 // entrevista sigue siendo por pasos; esto solo entra cuando el vendedor
 // pregunta algo o escribe algo que el paso no entiende.
 
-export type ToogiAction = 'none' | 'idea' | 'goto' | 'estilo' | 'logo' | 'productos' | 'cobros' | 'tweak' | 'panel';
+export type ToogiAction = 'none' | 'idea' | 'goto' | 'estilo' | 'logo' | 'productos' | 'cobros' | 'tweak';
 
 export interface ToogiAnswer {
   reply: string;
