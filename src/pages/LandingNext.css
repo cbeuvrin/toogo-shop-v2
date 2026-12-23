@@ -970,7 +970,7 @@ html:has(.lx) { scroll-behavior: smooth; }
 }
 .lx .lx-footer-grid {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
     gap: 40px;
     padding: 28px 0 44px;
     border-top: 1px solid var(--line);

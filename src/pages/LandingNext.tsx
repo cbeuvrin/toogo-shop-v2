@@ -741,6 +741,10 @@ const LandingNext = () => {
                   <a href="mailto:soporte@toogo.store">soporte@toogo.store</a>
                 </div>
                 <div className="lx-footer-col">
+                  <h4>Contacto</h4>
+                  <a href="mailto:contacto@toogo.store">contacto@toogo.store</a>
+                </div>
+                <div className="lx-footer-col">
                   <h4>Legal</h4>
                   <Link to="/terminos-condiciones">Términos y condiciones</Link>
                   <Link to="/politica-privacidad">Política de privacidad</Link>
