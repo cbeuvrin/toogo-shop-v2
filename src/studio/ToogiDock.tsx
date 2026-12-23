@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, ImagePlus, Loader2, MoreVertical, X } from 'lucide-react';
+import { Camera, ChevronDown, ChevronRight, ImagePlus, Loader2, MoreVertical, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { compressImage } from '@/utils/compressImage';
@@ -13,7 +13,8 @@ import {
   saveDesignSnapshot,
   setPendingSnapshot,
 } from '@/lib/designSnapshots';
-import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, wallStyle } from './ChatUI';
+import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, inkFor, wallStyle } from './ChatUI';
+import { mixColors } from './designEngine';
 
 // Toogi en el panel: el mismo agente que contesta por WhatsApp
 // (whatsapp-ai-agent, con sus herramientas de productos, pedidos, cupones,
@@ -30,7 +31,12 @@ interface DockMsg {
   image?: string;
   /** Respuesta con la que Toogi cambió el diseño: su "Deshacer" va pegado a ella. */
   undo?: string;
+  /** Bienvenida de una tienda recién creada en el Estudio: saludo grande + tarjeta para subir la foto. */
+  start?: StartKind;
 }
+
+// Tienda recién creada en el Estudio: con productos de ejemplo (new) o con los suyos (own).
+type StartKind = 'new' | 'own';
 
 interface Props {
   tenantId: string;
@@ -69,7 +75,25 @@ const WELCOME_OWN =
   '¡Tu tienda ya está lista! Le puse el diseño que elegiste y subí tus productos. Las fotos que les puse son de muestra, hechas con IA: mándame la foto real de cada producto y la cambio. El diseño lo cambias cuando quieras: pídemelo aquí o entra a Editor Visual IA. Y con cualquier plan puedes crear tu propio diseño de plantilla.\n\nDesde aquí puedes pedirme lo que sea: mándame la foto de un producto nuevo y yo lo publico con descripción y precio, o pregúntame por tus pedidos.\n\nY si prefieres hablarme por WhatsApp, actívalo en Mi Perfil → WhatsApp Bot: registras tu número y me escribes desde ahí.';
 const WELCOME =
   'Hola, soy Toogi. Mándame la foto de un producto y lo publico, pregúntame por tus pedidos o pídeme cambios en tu tienda. También puedes hablarme por WhatsApp: se activa en Mi Perfil → WhatsApp Bot.';
-const isWelcome = (content: string) => content === WELCOME || content === WELCOME_NEW || content === WELCOME_OWN;
+const isWelcome = (m: DockMsg) => !!m.start || m.content === WELCOME || m.content === WELCOME_NEW || m.content === WELCOME_OWN;
+
+// Bienvenida al llegar del Estudio: corta y con una sola invitación, subir la
+// foto de su primer producto (o la real de los suyos). Lo demás va en sugerencias.
+// Ojo: Toogi no ve la foto (le llega la URL), así que el precio y qué es se lo pregunta.
+const START: Record<StartKind, { text: string; card: string; hint: string; send: string }> = {
+  new: {
+    text: '¡Tu tienda ya está en línea! Empecemos con tu primer producto: mándame una foto y te ayudo a publicarlo.',
+    card: 'Sube la foto de tu primer producto',
+    hint: 'Dime qué es y su precio. Yo escribo la descripción y lo publico.',
+    send: 'Quiero publicar este producto. Escribe tú la descripción.',
+  },
+  own: {
+    text: '¡Tu tienda ya está en línea! Subí tus productos con fotos de muestra hechas con IA. Mándame la foto real de cada uno y la cambio.',
+    card: 'Sube la foto real de un producto',
+    hint: 'Dime de cuál es y cambio la foto de muestra por la tuya.',
+    send: 'Esta es la foto real de uno de mis productos. Cámbiala por la de muestra.',
+  },
+};
 const WHATSAPP_OPENED =
   'Te abrí la configuración. Registra tu número de WhatsApp, verifícalo con el código que te llega y escríbeme al número de Toogi que aparece ahí.';
 
@@ -99,34 +123,87 @@ const SUGGESTIONS: Suggestion[] = [
 const SUGGESTIONS_OWN: Suggestion[] = SUGGESTIONS.map((s) =>
   s.label === 'Quitar productos de ejemplo' ? { label: 'Cambiar la foto de un producto', text: 'Quiero cambiar la foto de uno de mis productos' } : s,
 );
+// Debajo de la tarjeta de bienvenida: pocas y sin repetir la de subir foto.
+const pickLabels = (list: Suggestion[], labels: string[]) => labels.map((l) => list.find((s) => s.label === l)!).filter(Boolean);
+const START_SUGGESTIONS: Record<StartKind, Suggestion[]> = {
+  new: pickLabels(SUGGESTIONS, ['Quitar productos de ejemplo', 'Cambiar colores de la tienda', 'Hablarte por WhatsApp']),
+  own: pickLabels(SUGGESTIONS_OWN, ['Cambiar colores de la tienda', 'Cupón de bienvenida 10%', 'Hablarte por WhatsApp']),
+};
+
+// Nombre de pila para el saludo (solo lo trae quien entró con Google).
+const firstNameOf = (meta: Record<string, unknown> | undefined) => {
+  const full = [meta?.full_name, meta?.name, meta?.given_name].find((v): v is string => typeof v === 'string' && !!v.trim());
+  const first = full?.trim().split(/\s+/)[0] ?? '';
+  return first && !first.includes('@') ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+};
 
 // Red de seguridad: el agente tiene prohibido el Markdown en el panel, pero si
 // se le escapa, que no se vean asteriscos ni almohadillas.
 const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\s+/gm, '');
 
+// Saludo grande, el mensaje y una tarjeta que abre la cámara o la galería.
+const StartBlock = ({ kind, name, accent, disabled, onPhoto }: { kind: StartKind; name: string; accent: string; disabled: boolean; onPhoto: () => void }) => {
+  const ink = inkFor(accent);
+  const copy = START[kind];
+  return (
+    <div className="space-y-3 pt-1 duration-300 animate-in fade-in slide-in-from-bottom-2">
+      <div className="px-0.5">
+        <p className="text-[28px] font-light leading-tight tracking-tight" style={{ color: ink }}>{name ? `Hola, ${name}` : 'Hola'}</p>
+        <p className="mt-2 text-[14px] leading-[1.6] text-gray-800">{copy.text}</p>
+      </div>
+      <button
+        onClick={onPhoto}
+        disabled={disabled}
+        className="flex w-full items-center gap-3.5 rounded-[22px] border-2 border-dashed bg-white/80 p-4 text-left transition hover:bg-white disabled:opacity-60"
+        style={{ borderColor: mixColors(ink, '#FFFFFF', 0.55) }}
+      >
+        <span
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white"
+          style={{ backgroundColor: ink, boxShadow: `0 8px 20px ${mixColors(ink, '#FFFFFF', 0.55)}` }}
+        >
+          <Camera className="h-5 w-5" strokeWidth={2} />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold leading-snug text-gray-900">{copy.card}</span>
+          <span className="mt-1 block text-[13px] leading-[1.5] text-gray-600">{copy.hint}</span>
+        </span>
+      </button>
+    </div>
+  );
+};
+
 export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setCollapsed, floating = false, onToggleFloating, onOpenPanel }: Props) => {
   const storageKey = `toogo-dock:${tenantId}`;
   const fromStudio = new URLSearchParams(window.location.search).has('studio');
-  const welcomeNew = new URLSearchParams(window.location.search).get('studio') === 'propios' ? WELCOME_OWN : WELCOME_NEW;
+  const startKind: StartKind = new URLSearchParams(window.location.search).get('studio') === 'propios' ? 'own' : 'new';
+  const startMsg: DockMsg = { role: 'assistant', content: START[startKind].text, start: startKind };
   const { loadSettings } = useTenantSettings();
   const [messages, setMessages] = useState<DockMsg[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (Array.isArray(saved) && saved.length) {
-        return fromStudio ? [...saved, { role: 'assistant', content: welcomeNew }] : saved;
+        return fromStudio ? [...saved, startMsg] : saved;
       }
     } catch { /* historial dañado: se empieza de cero */ }
-    return [{ role: 'assistant', content: fromStudio ? welcomeNew : WELCOME }];
+    return [fromStudio ? startMsg : { role: 'assistant', content: WELCOME }];
   });
+  const [firstName, setFirstName] = useState('');
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setFirstName(firstNameOf(data.session?.user?.user_metadata)));
+  }, []);
   const [input, setInput] = useState('');
   const [pendingImage, setPendingImage] = useState<{ url: string; preview: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // En celular el chat vive detrás de un botón: al llegar del Estudio se abre
+  // solo, para que vea la bienvenida y la invitación a subir su primer producto.
+  const [mobileOpen, setMobileOpen] = useState(() => fromStudio && window.matchMedia('(max-width: 1023px)').matches);
   const [menu, setMenu] = useState(false);
   // Último punto de restauración del diseño (de Toogi o del wizard de temas).
   const [undoId, setUndoId] = useState<string | null>(getPendingSnapshot());
   const fileRef = useRef<HTMLInputElement>(null);
+  // Si la foto viene de la tarjeta de bienvenida, se manda sola al terminar de subir.
+  const autoSendRef = useRef<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   // Fotos de ejemplo que siguen en la tienda (para la pregunta de Toogi).
   const [demoPhotos, setDemoPhotos] = useState(0);
@@ -224,7 +301,10 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
         .upload(path, small, { cacheControl: '31536000', upsert: false });
       if (error) throw error;
       const url = supabase.storage.from('product-images').getPublicUrl(data.path).data.publicUrl;
-      setPendingImage({ url, preview: URL.createObjectURL(small) });
+      const auto = autoSendRef.current;
+      autoSendRef.current = null;
+      if (auto) void send(auto, url);
+      else setPendingImage({ url, preview: URL.createObjectURL(small) });
     } catch (e) {
       console.error('[ToogiDock] upload:', e);
       setMessages((m) => [...m, { role: 'assistant', content: 'No pude subir esa foto. ¿Intentas con otra?' }]);
@@ -233,10 +313,10 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     }
   };
 
-  const send = async (raw?: string) => {
-    const text = (raw ?? input).trim() || (pendingImage ? 'Publica este producto. Escribe tú la descripción.' : '');
+  const send = async (raw?: string, imageUrl?: string) => {
+    const image = imageUrl ?? pendingImage?.url;
+    const text = (raw ?? input).trim() || (image ? 'Publica este producto. Escribe tú la descripción.' : '');
     if (!text || busy) return;
-    const image = pendingImage?.url;
     const lastToogi = [...messages].reverse().find((m) => m.role === 'assistant');
     if (!image && demoPhotos > 0 && lastToogi?.content.startsWith(DEMO_Q_START)) {
       if (DEMO_KEEP.test(text)) { setInput(''); return keepDemoPhotos(text); }
@@ -245,7 +325,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     setInput('');
     setPendingImage(null);
     const history = messages
-      .filter((m) => !isWelcome(m.content) && m.content !== WHATSAPP_OPENED)
+      .filter((m) => !isWelcome(m) && m.content !== WHATSAPP_OPENED)
       .slice(-MAX_HISTORY)
       .map((m) => ({ role: m.role, content: m.content }));
     setMessages((m) => [...m, { role: 'user', content: text, image }]);
@@ -312,8 +392,11 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   // pegadas a la bienvenida y el "Deshacer" a la respuesta que cambió el diseño.
   // Si el vendedor sigue escribiendo, lo nuevo sale debajo y esos botones se
   // quedan donde estaban (no brincan al final).
-  const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && isWelcome(m.content) ? i : at), -1);
-  const suggestions = messages[welcomeAt]?.content === WELCOME_OWN ? SUGGESTIONS_OWN : SUGGESTIONS;
+  const welcomeAt = messages.reduce((at, m, i) => (m.role === 'assistant' && isWelcome(m) ? i : at), -1);
+  const welcomeMsg = messages[welcomeAt];
+  const suggestions = welcomeMsg?.start
+    ? START_SUGGESTIONS[welcomeMsg.start]
+    : welcomeMsg?.content === WELCOME_OWN ? SUGGESTIONS_OWN : SUGGESTIONS;
   const undoAnchored = !!undoId && messages.some((m) => m.undo === undoId);
   const demoAt = demoPhotos > 0 ? messages.reduce((at, m, i) => (m.role === 'assistant' && m.content.startsWith(DEMO_Q_START) ? i : at), -1) : -1;
 
@@ -327,6 +410,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     }
     if (s.photo) {
       setInput(s.text ?? '');
+      autoSendRef.current = null;
       fileRef.current?.click();
       return;
     }
@@ -374,6 +458,17 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                   {m.image && <img src={m.image} alt="" className="mb-2 max-h-40 rounded-xl" />}
                   {m.content}
                 </UserBubble>
+              ) : m.start ? (
+                <StartBlock
+                  kind={m.start}
+                  name={firstName}
+                  accent={accent}
+                  disabled={busy || uploading}
+                  onPhoto={() => {
+                    autoSendRef.current = START[m.start!].send;
+                    fileRef.current?.click();
+                  }}
+                />
               ) : (
                 <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'}>
                   {m.content}
@@ -395,7 +490,21 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                   ))}
                 </div>
               )}
-              {i === welcomeAt && (
+              {i === welcomeAt && m.start && (
+                <div className="flex flex-col items-start gap-2 pt-0.5">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s.label}
+                      onClick={() => pickSuggestion(s)}
+                      disabled={busy}
+                      className="rounded-full bg-white/80 px-4 py-2 text-[13px] text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white disabled:opacity-60"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {i === welcomeAt && !m.start && (
                 <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
                   {suggestions.map((s) => (
                     <button
@@ -442,7 +551,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
           placeholder="Pídele algo a Toogi…"
           left={
             <button
-              onClick={() => fileRef.current?.click()}
+              onClick={() => { autoSendRef.current = null; fileRef.current?.click(); }}
               className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 disabled:opacity-50"
               aria-label="Adjuntar foto"
               disabled={uploading || busy}
