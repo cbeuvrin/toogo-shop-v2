@@ -3382,11 +3382,11 @@ export const StorePreview = ({
           variant={templateId as CollectionVariant}
           previewOnly
           deviceMode={deviceMode}
-          storeData={{ tenant: { name: data.logo?.alt || settings?.store_name } }}
+          storeData={{ tenant: { name: data.logo?.alt || 'Mi tienda' } }}
           effectiveSettings={{
             ...settings,
             logo_url: data.logo?.url || settings?.logo_url,
-            store_name: data.logo?.alt || settings?.store_name,
+            store_name: data.logo?.alt || 'Mi tienda',
             store_background_color: backgroundColor || settings?.store_background_color,
             navbar_bg_color: navbarBgColor || settings?.navbar_bg_color,
             footer_bg_color: footerBgColor || settings?.footer_bg_color,

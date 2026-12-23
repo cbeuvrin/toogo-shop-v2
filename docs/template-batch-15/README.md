@@ -2,6 +2,8 @@
 
 Dos plantillas añadidas al lote local: ahora hay **15 diseños**. Implementadas a partir de las dos referencias aportadas por el usuario, con fotografías de muestra nuevas y elementos reales de HTML/CSS editables.
 
+[Integración actual con `origin/main` (`45ef187`) y resultados de comprobación](MAIN_SYNC.md).
+
 | Plantilla | Tres pantallas | Ordenador | iPad | Celular |
 | --- | --- | --- | --- | --- |
 | Bazar Segunda Vida (`bazar`) | [Comparación](Bazar-en-tres-pantallas.png) | [Página completa](review/bazar-desktop.png) | [Ver](review/bazar-ipad.png) | [Ver](review/bazar-mobile.png) |
@@ -32,4 +34,4 @@ Para repetir la verificación: iniciar el servidor Vite local en `127.0.0.1:8084
 
 [Recursos, rutas, prompts de generación y licencia de la fuente](ASSETS.md). Imágenes creadas con la herramienta integrada `image_gen`; las formas, títulos, botones y composiciones son código de la plantilla.
 
-Cambios locales sincronizados en `toogo-studio` y `toogo-design-engine-v2`. **Sin push ni despliegues.** Antes de publicar, volver a ejecutar `git fetch origin` y hacer merge de `origin/studio` si hay cambios, como indicó el usuario.
+El lote de diseños está en `toogo-studio` y `toogo-design-engine-v2`; la actualización posterior con `origin/main` se integró en `toogo-studio`. **Sin push ni despliegues.** Antes de publicar, traer e integrar lo último de `origin/main`, comprobar su inclusión y obtener aprobación expresa del usuario.

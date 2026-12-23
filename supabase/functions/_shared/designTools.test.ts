@@ -271,7 +271,7 @@ Deno.test('plantillas nuevas: herramientas y estado incluyen sus posiciones real
     bazar: { name: 'Bazar Segunda Vida', slots: [0] },
     glow: { name: 'Glow', slots: [0] },
   };
-  const schema = DESIGN_TOOLS.find(t => t.function.name === 'set_template')!.function.parameters as any;
+  const schema = DESIGN_TOOLS.find(t => t.function.name === 'set_template')!.function.parameters as { properties: { templateId: { enum: readonly string[] } } };
   assertEq(schema.properties.templateId.enum, [...TEMPLATE_IDS], 'schema y catálogo deben coincidir');
   assertEq(new Set(TEMPLATE_IDS).size, TEMPLATE_IDS.length, 'ids repetidos');
   for (const [templateId, info] of Object.entries(expected)) {
@@ -283,7 +283,7 @@ Deno.test('plantillas nuevas: herramientas y estado incluyen sus posiciones real
     assertEq(writes[0].filters, { tenant_id: 't1' }, 'debe conservar el alcance de tienda');
     const state = await executeDesignTool(client, 't1', 'get_design_state', {});
     assertEq(state.template.nombre, info.name, 'nombre incorrecto');
-    assertEq(state.template.capacidades.bannerSlots.map((slot: any) => slot.sort), info.slots, 'posiciones incorrectas');
+    assertEq(state.template.capacidades.bannerSlots.map((slot: { sort: number }) => slot.sort), info.slots, 'posiciones incorrectas');
     assertEq(state.template.capacidades.unsupportedBlocks, ['ticker', 'text_banner', 'testimonials'], 'bloques no disponibles');
   }
 });
