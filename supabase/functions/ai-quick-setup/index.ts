@@ -313,6 +313,9 @@ serve(async (req) => {
       stock: 10,
       // Sin precio no se publica: queda oculto hasta que el dueño se lo ponga.
       status: p.hidden ? 'inactive' : 'active',
+      // Los de la IA son de muestra hasta que el vendedor los haga suyos
+      // (lo detecta un trigger en la base); los de su lista ya son reales.
+      is_example: ownProducts.length === 0,
     }));
 
     // Fotos de la plantilla (ambiente del negocio), en paralelo con las de producto.

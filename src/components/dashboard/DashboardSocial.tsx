@@ -9,6 +9,7 @@ import { useTenantContext } from "@/contexts/TenantContext";
 import { useToast } from "@/hooks/use-toast";
 import { Share2, Upload, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ShareStoreLinks } from "./ShareStoreLinks";
 export const DashboardSocial = () => {
   const {
     currentTenantId
@@ -88,6 +89,8 @@ export const DashboardSocial = () => {
         Personaliza cómo se ve tu tienda cuando la compartes en WhatsApp, Facebook y otras redes sociales.
       </p>
     </div>
+
+    <ShareStoreLinks />
 
     {/* Technical Note */}
     <Alert>

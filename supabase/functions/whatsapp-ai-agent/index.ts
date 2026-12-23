@@ -129,6 +129,49 @@ Cómo te comportas en el panel:
 - Si pide ver una imagen, la línea IMAGE_URL sigue valiendo: el panel la muestra dentro del chat.
 - La línea SENTIMENT sigue siendo obligatoria al final.`;
 
+// Avance de la tienda hacia su primera venta (get_activation_state). Toogi lo
+// usa para recomendar UN paso cuando viene al caso, sin insistir.
+type ActivationState = {
+  next: string | null;
+  current: string | null;
+  activated: boolean;
+  done: Record<string, boolean>;
+  dismissed?: Record<string, string>;
+  product?: { real: number; needs_photo: number; examples: number; variant: string };
+  whatsapp?: { verified: boolean; pending: boolean };
+};
+
+const ACTIVATION_STEPS: Record<string, { text: string; panel: string }> = {
+  product: { text: 'subir su primer producto real: puede mandarte la foto en este chat y tú armas la ficha (nombre y descripción); él te dice el precio', panel: 'productos' },
+  product_photo: { text: 'cambiar las fotos de muestra por fotos reales de sus productos: que te mande la foto y tú la cambias', panel: 'productos' },
+  sales: { text: 'elegir cómo le pagan sus clientes: pedidos por WhatsApp, Mercado Pago o los dos (pestaña Pagos)', panel: 'pagos' },
+  whatsapp: { text: 'conectar su WhatsApp para administrar la tienda desde ahí: productos, pedidos y cambios con un mensaje (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
+  whatsapp_pending: { text: 'terminar de conectar su WhatsApp: ya registró su número, solo le falta poner el código que le llegó (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
+  delivery: { text: 'decidir cómo entrega: envío a domicilio (pestaña Envíos), lo acuerda con cada cliente, o vende un servicio', panel: 'envios' },
+  share: { text: 'compartir el link de su tienda por WhatsApp, Facebook o copiando la liga (pestaña Compartir)', panel: 'compartir' },
+  first_sale: { text: '¡ya tuvo su primera venta! Felicítalo en una frase y ayúdalo a atender el pedido (pestaña Órdenes)', panel: 'ordenes' },
+};
+
+function activationNote(st: ActivationState | null, inPanel: boolean): string {
+  // «current»: el primer paso sin hacer, aunque ya lo haya visto o dicho «ahora no».
+  if (!st || (st.activated && !st.current)) return '';
+  let key = st.current;
+  if (key === 'product' && st.product?.variant === 'photo') key = 'product_photo';
+  if (key === 'whatsapp' && st.whatsapp?.pending) key = 'whatsapp_pending';
+  const step = key ? ACTIVATION_STEPS[key] : null;
+  const labels: Record<string, string> = { product: 'productos reales', sales: 'forma de cobro', whatsapp: 'WhatsApp conectado', delivery: 'entregas', share: 'tienda compartida' };
+  const done = Object.entries(labels).filter(([k]) => st.done?.[k]).map(([, l]) => l);
+  const todo: Record<string, string> = { product: 'subir productos', sales: 'elegir cómo cobrar', whatsapp: 'conectar WhatsApp', delivery: 'definir entregas', share: 'compartir la tienda' };
+  const later = Object.keys(st.dismissed ?? {}).filter((k) => !st.done?.[k]).map((k) => todo[k]).filter(Boolean);
+  const examples = st.product?.examples ?? 0;
+  return `
+
+🧭 **AVANCE DE LA TIENDA HACIA SU PRIMERA VENTA (dato del sistema, no lo recites):**
+${step ? `Paso pendiente: ${step.text}.` : 'Ya hizo todo lo de arranque; solo falta su primera venta. Si pregunta qué sigue, ayúdalo a compartir su tienda y a promocionarla.'}
+${done.length ? `Ya hecho: ${done.join(', ')}. Nunca le pidas algo de esto.` : ''}${later.length ? `\nDijo «ahora no» a: ${later.join(', ')}.` : ''}${examples ? `\nTiene ${examples} producto(s) de ejemplo que hizo la IA (en list_products salen con example: true); no cuentan como productos reales.` : ''}
+Cómo usarlo: NO lo sugieras por tu cuenta${inPanel ? ' (el panel ya se lo muestra una vez)' : ''}. Úsalo SOLO si pregunta qué sigue, qué le falta, cómo empezar o cómo vender: entonces recomiéndale este paso en una frase y ofrécete a ayudarle${inPanel && step ? ` (puedes abrirle la sección con PANEL: ${step.panel})` : ''}. Si en esta plática acabas de hacer ese paso, no lo menciones. Nunca bloquees lo que pide por este paso.`;
+}
+
 // El "cerebro" del asistente corre en Claude (Anthropic). La generación de
 // imágenes sigue en Gemini (ver llamadas a generativelanguage más abajo).
 // Haiku 4.5: el más rápido y económico de Claude — ideal para un asistente de
@@ -357,6 +400,14 @@ serve(async (req) => {
     // System prompt personalizado
     const storeUrl = tenant.primary_host ? `https://${tenant.primary_host}` : null;
 
+    // Avance hacia la primera venta. Si falla (p. ej. la función aún no existe),
+    // Toogi sigue igual que antes.
+    let activation: ActivationState | null = null;
+    try {
+      const { data, error } = await supabase.rpc('get_activation_state', { p_tenant_id: tenantId });
+      if (!error && data) activation = data as ActivationState;
+    } catch (_e) { /* sin avance */ }
+
     const systemPrompt = `Eres el asistente personal con IA del dueño de ${tenant.name}, una tienda online.
 ${storeUrl ? `\n🔗 **URL REAL DE LA TIENDA:** ${storeUrl}\nCuando el vendedor pida el link de su tienda, usa EXACTAMENTE esta URL. NUNCA inventes ni adivines dominios (.com, .mx, etc.) — si no aparece aquí, di que no la tienes.\n` : ''}
 
@@ -556,7 +607,7 @@ SENTIMENT: neutral"
 
 ${historyContext ? `\n**Contexto de conversación reciente:**\n${historyContext}\n` : ''}
 ${lastImageUrlFromHistory ? `\n🖼️ **ÚLTIMA IMAGEN DEL HISTORIAL (úsala para asignar a productos):**\n${lastImageUrlFromHistory}\n` : ''}
-${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
+${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${activationNote(activation, inPanel)}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
 
 
     // Definir tools disponibles (formato OpenAI para después convertir)
@@ -1025,7 +1076,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
           let query = supabase
             .from('products')
             .select(`
-              id, title, price_mxn, sale_price_mxn, stock, status, sku,
+              id, title, price_mxn, sale_price_mxn, stock, status, sku, is_example,
               product_images(url, sort)
             `)
             .eq('tenant_id', tenantId);
@@ -1049,6 +1100,8 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
               status: p.status,
               sku: p.sku,
               imageUrl: mainImage?.url || null,
+              // Producto de muestra que armó la IA al crear la tienda
+              example: p.is_example === true,
               onSale: p.sale_price_mxn !== null,
               discount: p.sale_price_mxn ? Math.round((1 - p.sale_price_mxn / p.price_mxn) * 100) + '%' : null
             };
