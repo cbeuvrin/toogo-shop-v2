@@ -7,12 +7,9 @@ import { HERO_FONT_OPTIONS } from '@/lib/heroFonts';
 import { ALL_TEMPLATES, FONTS, PALETTES, STYLES, TEMPLATE_HINTS, isDarkPalette, paletteIdFor, suggestNames, templateLabel, toSubdomain, type Palette } from './designEngine';
 import { RESERVED_SUBDOMAINS } from './studioCreate';
 import { subdomainAvailable } from './studioAccount';
-import { DashboardMock } from './DashboardMock';
-import { ScaledBox } from './ScaledBox';
-import { accentHex } from './dashboardDesign';
 import { PRIMARY_BTN } from './ChatUI';
 import { MAX_LIST_TEXT, toPrice } from './productList';
-import type { DashboardDesign, DesignProposal, LogoChoice, PaymentsChoice, StudioProduct, StyleId } from './types';
+import type { DesignProposal, LogoChoice, PaymentsChoice, StudioProduct, StyleId } from './types';
 
 // Las "respuestas rápidas" que aparecen debajo de cada pregunta de Toogi.
 
@@ -471,77 +468,6 @@ export const DesignsWidget = ({
       <p className="hidden text-center text-[11px] leading-snug text-gray-500 lg:block">
         Estos mismos diseños los tienes en tu panel, para cambiarlo cuando quieras. Con cualquier plan, puedes crear el tuyo a la medida de tu marca.
       </p>
-    </div>
-  );
-};
-
-// ── Diseño del panel ──────────────────────────────────────────────────────────
-export const PanelWidget = ({
-  value,
-  brandColor,
-  storeName,
-  proposal,
-  onChange,
-  onConfirm,
-}: {
-  value: DashboardDesign;
-  brandColor: string;
-  storeName: string;
-  proposal: DesignProposal;
-  onChange: (d: DashboardDesign) => void;
-  onConfirm: () => void;
-}) => {
-  const accent = accentHex(value.accent, brandColor);
-  const option = (layout: DashboardDesign['layout'], title: string, hint: string, badge?: string) => (
-    <button
-      onClick={() => onChange({ ...value, layout })}
-      className={`relative overflow-hidden ${CARD} text-left ${value.layout === layout ? CARD_ON : CARD_OFF}`}
-    >
-      {badge && (
-        <span className="absolute left-2 top-2 z-10 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-white">{badge}</span>
-      )}
-      <div className="h-24 bg-gray-50">
-        <ScaledBox width={1200} height={760}>
-          <DashboardMock layout={layout} accent={accent} storeName={storeName} emoji={proposal.emoji} products={proposal.products} />
-        </ScaledBox>
-      </div>
-      <div className="p-2">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="text-[11px] leading-tight text-gray-500">{hint}</p>
-      </div>
-    </button>
-  );
-
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        {option('toogi-lado', 'Toogi a tu lado', 'Tu asistente fijo a la derecha', 'Recomendado')}
-        {option('clasico', 'Clásico', 'Toogi aparece cuando lo llamas')}
-      </div>
-      <div>
-        <p className="mb-1.5 text-xs font-medium text-gray-500">Color del panel</p>
-        <div className="flex flex-wrap gap-2">
-          {([
-            ['toogo', 'Morado Toogo', accentHex('toogo', brandColor)],
-            ['marca', 'El de mi marca', brandColor],
-            ['negro', 'Negro', accentHex('negro', brandColor)],
-          ] as const).map(([id, label, color]) => (
-            <button
-              key={id}
-              onClick={() => onChange({ ...value, accent: id })}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
-                value.accent === id ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'
-              }`}
-            >
-              <span className="h-3.5 w-3.5 rounded-full border border-white/40" style={{ backgroundColor: color }} />
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <Button className={PRIMARY_BTN} onClick={onConfirm}>
-        Así lo quiero
-      </Button>
     </div>
   );
 };

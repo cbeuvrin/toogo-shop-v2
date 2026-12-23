@@ -18,17 +18,14 @@ export function accentHex(accent: DashboardAccent, brandColor: string): string {
   return TOOGO_BLUE;
 }
 
-// Las preferencias guardadas antes del cambio traen el morado ya resuelto en
-// accentColor: "toogo" siempre es el azul actual.
+// El panel es de Toogo: siempre con su azul. Antes el Estudio dejaba elegirle
+// negro o el color de la marca; esas preferencias guardadas también se ven en azul.
 function normalize(d: StoredDashboardDesign): StoredDashboardDesign {
-  if (d.accent === 'toogo' || !d.accentColor) {
-    return { ...d, accentColor: TOOGO_BLUE };
-  }
-  return d;
+  return { ...d, accent: 'toogo', accentColor: TOOGO_BLUE };
 }
 
-export async function saveDashboardDesign(tenantId: string, d: DashboardDesign, brandColor: string) {
-  const data: StoredDashboardDesign = { ...d, accentColor: accentHex(d.accent, brandColor) };
+export async function saveDashboardDesign(tenantId: string, d: DashboardDesign) {
+  const data: StoredDashboardDesign = normalize({ ...d, accentColor: TOOGO_BLUE });
   const { error } = await supabase.from('visual_editor_data').upsert(
     { tenant_id: tenantId, element_type: 'dashboard', element_id: 'prefs', data: data as any },
     { onConflict: 'tenant_id,element_type,element_id' },

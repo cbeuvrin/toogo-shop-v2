@@ -246,7 +246,7 @@ export async function createStoreFromStudio(
     }
     await removeDefaultBanner(tenantId);
   }
-  await saveDashboardDesign(tenantId, dashboard, proposal.colors.primary);
+  await saveDashboardDesign(tenantId, dashboard);
   onProgress({ step: 'panel', status: 'listo' });
 
   return { tenantId, host, aiOk, ownProducts };

@@ -7,14 +7,14 @@ import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
 import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Tweak } from './designEngine';
 import { extractLogoColors } from './logoColors';
-import { accentHex } from './dashboardDesign';
+import { TOOGO_BLUE } from './dashboardDesign';
 import { bump, type StudioDesignMeta } from './designMeta';
 import { directionsKey, directionToProposal, fetchDirections } from './aiDirections';
 import { logoKey, logoSizes, logoSpecFor, makeLogo, type MadeLogo } from './logoMaker';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
-import { DesignsWidget, LogoWidget, NameWidget, PanelWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
+import { DesignsWidget, LogoWidget, NameWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { canUseGoogleHere, isGoogleAuthEnabled } from '@/lib/googleAuth';
 import { Bokeh, CHAT_FONT, Composer, ToogiBubble, UserBubble, WidgetCard, wallStyle } from './ChatUI';
@@ -53,10 +53,11 @@ const STEPPER: { id: Step; label: string }[] = [
   { id: 'productos', label: 'Productos' },
   { id: 'cobros', label: 'Cobros' },
   { id: 'diseno', label: 'Diseño' },
-  { id: 'panel', label: 'Panel' },
   { id: 'cuenta', label: 'Crear' },
 ];
-const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'productos', 'cobros', 'diseno', 'panel', 'cuenta', 'creando', 'listo'];
+// Sin paso «Panel»: el panel es de Toogo, siempre azul y con Toogi a un lado.
+const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'productos', 'cobros', 'diseno', 'cuenta', 'creando', 'listo'];
+const DASHBOARD: DashboardDesign = { layout: 'toogi-lado', accent: 'toogo' };
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
@@ -185,12 +186,13 @@ const PAYMENT_LABEL: Record<PaymentsChoice, string> = {
 
 const StudioPage = () => {
   const saved = useMemo(loadSaved, []);
-  const [step, setStep] = useState<Step>(saved?.step ?? 'idea');
+  // Quien se quedó en el paso «Panel» (ya no existe) sigue en Crear.
+  const [step, setStep] = useState<Step>(saved?.step === 'panel' ? 'cuenta' : saved?.step ?? 'idea');
   const [brief, setBrief] = useState<StudioBrief>(saved?.brief ?? EMPTY_BRIEF);
   const [messages, setMessages] = useState<Msg[]>(saved?.messages ?? []);
   const [proposals, setProposals] = useState<DesignProposal[]>(saved?.proposals ?? []);
   const [selected, setSelected] = useState(saved?.selected ?? 0);
-  const [dashboard, setDashboard] = useState<DashboardDesign>(saved?.dashboard ?? { layout: 'toogi-lado', accent: 'toogo' });
+  const dashboard: DashboardDesign = DASHBOARD;
   const [view, setView] = useState<CanvasView>('tienda');
   const [device, setDevice] = useState<Device>('escritorio');
   const [input, setInput] = useState('');
@@ -583,7 +585,6 @@ const StudioPage = () => {
             : { title: 'Productos', items: ['Sí, te pego la lista', 'Pon unos de ejemplo'] };
       case 'cobros': return { title: 'Cobros', items: Object.values(PAYMENT_LABEL) };
       case 'diseno': return current ? { title: 'Diseños', items: bases.map((b) => b.name) } : null;
-      case 'panel': return current ? { title: 'Panel', items: ['Toogi a tu lado', 'Clásico'] } : null;
       default: return null;
     }
   };
@@ -591,12 +592,6 @@ const StudioPage = () => {
   const confirmDesign = () => {
     if (!current) return;
     say('user', `Me quedo con «${current.name}»`);
-    setView('panel');
-    goTo('panel');
-  };
-
-  const confirmPanel = () => {
-    say('user', dashboard.layout === 'toogi-lado' ? 'Con Toogi a mi lado' : 'Clásico');
     goTo('cuenta');
   };
 
@@ -674,7 +669,7 @@ const StudioPage = () => {
     if (action === 'goto') {
       const target = STEPPER.find((st) => st.id === value)?.id;
       if (target && ORDER.indexOf(target) < ORDER.indexOf(step)) {
-        if (target === 'diseno' || target === 'panel') setView(target === 'panel' ? 'panel' : 'tienda');
+        if (target === 'diseno') setView('tienda');
         return goTo(target);
       }
       return;
@@ -694,10 +689,6 @@ const StudioPage = () => {
       return;
     }
     if (action === 'tweak' && step === 'diseno' && value in TWEAK_LABEL) return tweak(value as Tweak, undefined, true);
-    if (action === 'panel' && step === 'panel' && (value === 'toogi-lado' || value === 'clasico')) {
-      setDashboard({ ...dashboard, layout: value });
-      setView('panel');
-    }
   };
 
   // `fresh`: viene de la portada, recién reiniciado (el estado de esta vuelta aún trae lo guardado).
@@ -817,11 +808,6 @@ const StudioPage = () => {
       if (n >= 0) { freeze(); say('user', text); setSelected(n); setView('tienda'); return; }
       if (RX.disenoOk.test(t)) { say('user', text); return confirmDesign(); }
     }
-    if (step === 'panel') {
-      if (RX.panelLado.test(t)) { freeze(); say('user', text); setDashboard({ ...dashboard, layout: 'toogi-lado' }); return; }
-      if (RX.panelClasico.test(t)) { freeze(); say('user', text); setDashboard({ ...dashboard, layout: 'clasico' }); return; }
-      if (RX.panelOk.test(t)) return confirmPanel();
-    }
     return askToogi(text);
   };
 
@@ -935,17 +921,6 @@ const StudioPage = () => {
             logoNote={logoSpec?.mark === 'symbol' ? 'El símbolo de tu logo lo dibujo al crear tu tienda; aquí ves tu nombre con la letra que llevará.' : null}
           />
         ) : null;
-      case 'panel':
-        return current ? (
-          <PanelWidget
-            value={dashboard}
-            brandColor={brandColor}
-            storeName={brief.storeName}
-            proposal={current}
-            onChange={(d) => { setDashboard(d); setView('panel'); }}
-            onConfirm={confirmPanel}
-          />
-        ) : null;
       case 'cuenta':
         return (
           <>
@@ -1043,7 +1018,7 @@ const StudioPage = () => {
 
           {/* Celular, pasos después de Diseño: pestaña que sube la vista previa */}
           {!isDesktop && payload && step !== 'diseno' && !busy && (
-            <MobilePreviewTab onOpen={() => setMobilePreview(true)} label={step === 'panel' && view === 'panel' ? 'Ver mi panel' : 'Ver mi tienda'} />
+            <MobilePreviewTab onOpen={() => setMobilePreview(true)} label={view === 'panel' ? 'Ver mi panel' : 'Ver mi tienda'} />
           )}
 
           {!busy && step !== 'cuenta' && (
@@ -1071,7 +1046,7 @@ const StudioPage = () => {
             onViewChange={setView}
             device={device}
             onDeviceChange={setDevice}
-            dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
+            dashboard={stepIndex >= ORDER.indexOf('cuenta') ? { layout: dashboard.layout, accent: TOOGO_BLUE } : null}
           />
         </section>
         )}
@@ -1089,7 +1064,7 @@ const StudioPage = () => {
             device="celular"
             onDeviceChange={() => {}}
             hideDevice
-            dashboard={stepIndex >= ORDER.indexOf('panel') ? { layout: dashboard.layout, accent: accentHex(dashboard.accent, brandColor) } : null}
+            dashboard={stepIndex >= ORDER.indexOf('cuenta') ? { layout: dashboard.layout, accent: TOOGO_BLUE } : null}
           />
         </MobilePreviewSheet>
       )}
