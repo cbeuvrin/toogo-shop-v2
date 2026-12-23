@@ -79,19 +79,19 @@ const isWelcome = (m: DockMsg) => !!m.start || m.content === WELCOME || m.conten
 
 // Bienvenida al llegar del Estudio: corta y con una sola invitación, subir la
 // foto de su primer producto (o la real de los suyos). Lo demás va en sugerencias.
-// Ojo: Toogi no ve la foto (le llega la URL), así que el precio y qué es se lo pregunta.
+// Toogi ve la foto y arma la ficha (nombre y descripción); el precio siempre lo pregunta.
 const START: Record<StartKind, { text: string; card: string; hint: string; send: string }> = {
   new: {
-    text: '¡Tu tienda ya está en línea! Empecemos con tu primer producto: mándame una foto y te ayudo a publicarlo.',
+    text: '¡Tu tienda ya está en línea! Empecemos con tu primer producto: mándame una foto y yo armo la ficha.',
     card: 'Sube la foto de tu primer producto',
-    hint: 'Dime qué es y su precio. Yo escribo la descripción y lo publico.',
-    send: 'Quiero publicar este producto. Escribe tú la descripción.',
+    hint: 'Yo escribo el nombre y la descripción. Tú me dices el precio y lo publico.',
+    send: 'Quiero publicar este producto. Arma tú la ficha con la foto.',
   },
   own: {
     text: '¡Tu tienda ya está en línea! Subí tus productos con fotos de muestra hechas con IA. Mándame la foto real de cada uno y la cambio.',
     card: 'Sube la foto real de un producto',
-    hint: 'Dime de cuál es y cambio la foto de muestra por la tuya.',
-    send: 'Esta es la foto real de uno de mis productos. Cámbiala por la de muestra.',
+    hint: 'Te digo de cuál creo que es y cambio la foto de muestra por la tuya.',
+    send: 'Esta es la foto real de uno de mis productos. Dime de cuál es y cámbiala por la de muestra.',
   },
 };
 const WHATSAPP_OPENED =
@@ -112,7 +112,7 @@ const DEMO_MINE = /(sub(o|ir|irlas|irla)|cambi(o|ar|arlas|arla)|las m[ií]as|la 
 
 type Suggestion = { label: string; text?: string; photo?: boolean; whatsapp?: boolean };
 const SUGGESTIONS: Suggestion[] = [
-  { label: 'Subir un producto con foto', photo: true, text: 'Publica este producto. Escribe tú la descripción.' },
+  { label: 'Subir un producto con foto', photo: true, text: 'Publica este producto. Arma tú la ficha con la foto.' },
   { label: '¿Cómo van mis pedidos?', text: '¿Cómo van mis pedidos?' },
   { label: 'Hablarte por WhatsApp', whatsapp: true },
   { label: 'Cupón de bienvenida 10%', text: 'Crea un cupón BIENVENIDA de 10% de descuento' },
@@ -315,7 +315,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
 
   const send = async (raw?: string, imageUrl?: string) => {
     const image = imageUrl ?? pendingImage?.url;
-    const text = (raw ?? input).trim() || (image ? 'Publica este producto. Escribe tú la descripción.' : '');
+    const text = (raw ?? input).trim() || (image ? 'Publica este producto. Arma tú la ficha con la foto.' : '');
     if (!text || busy) return;
     const lastToogi = [...messages].reverse().find((m) => m.role === 'assistant');
     if (!image && demoPhotos > 0 && lastToogi?.content.startsWith(DEMO_Q_START)) {
@@ -327,7 +327,8 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     const history = messages
       .filter((m) => !isWelcome(m) && m.content !== WHATSAPP_OPENED)
       .slice(-MAX_HISTORY)
-      .map((m) => ({ role: m.role, content: m.content }));
+      // La foto va como «[Imagen: URL]»: así Toogi la tiene cuando le contestan el precio.
+      .map((m) => ({ role: m.role, content: m.image && m.role === 'user' ? `${m.content} [Imagen: ${m.image}]` : m.content }));
     setMessages((m) => [...m, { role: 'user', content: text, image }]);
     setBusy(true);
     // Punto de restauración ANTES de que Toogi toque nada. Si al final el
