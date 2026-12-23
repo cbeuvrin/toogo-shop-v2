@@ -207,7 +207,7 @@ export const TextStyleEditModal = ({
                   placeholder={defaultText}
                 />
               )}
-              <p className="text-[10px] text-muted-foreground">Vacío para usar el texto por defecto.</p>
+              <p className="text-[10px] text-muted-foreground">{defaultText ? 'Vacío para usar el texto por defecto.' : 'Vacío: no se muestra.'}</p>
             </div>
           )}
 

@@ -111,6 +111,10 @@ export const CyberTemplate = (props: any) => {
         handleNavigate('/catalogo');
     };
     const elText = (k: string, fallback: string) => els?.[k]?.text || fallback;
+    const ownText = (k: string) => (typeof els?.[k]?.text === 'string' ? els[k].text.trim() : '');
+    const heroStats = ([['stat1', 'statLabel1', cyberNeon], ['stat2', 'statLabel2', cyberMagenta], ['stat3', 'statLabel3', cyberNeon]] as const)
+        .map(([v, l, color]) => ({ v, l, color, value: ownText(v), label: ownText(l) }))
+        .filter((st) => st.value || st.label);
 
 
     return (
@@ -250,21 +254,16 @@ export const CyberTemplate = (props: any) => {
                                     )}
                                 </div>
 
-                                {/* Stats line — editable values/labels; whole block hideable via stat1 */}
-                                {(els?.stat1?.enabled !== false) && (
+                                {/* Datos del hero: solo los que escribió el vendedor (sin cifras de
+                                    ejemplo, que serían promesas que no hizo). stat1 oculta la franja. */}
+                                {(els?.stat1?.enabled !== false) && heroStats.length > 0 && (
                                 <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-12 pt-8 border-t" style={{ borderColor: cyberBorder }}>
-                                    <div>
-                                        <div className="text-2xl font-black" style={{ color: cyberNeon, ...styleFor('stat1') }}>{elText('stat1', '24/7')}</div>
-                                        <div className="text-[10px] tracking-widest uppercase" style={{ color: cyberMuted, ...styleFor('statLabel1') }}>{elText('statLabel1', 'Soporte')}</div>
+                                    {heroStats.map((st) => (
+                                    <div key={st.v}>
+                                        {st.value && <div className="text-2xl font-black" style={{ color: st.color, ...styleFor(st.v) }}>{st.value}</div>}
+                                        {st.label && <div className="text-[10px] tracking-widest uppercase" style={{ color: cyberMuted, ...styleFor(st.l) }}>{st.label}</div>}
                                     </div>
-                                    <div>
-                                        <div className="text-2xl font-black" style={{ color: cyberMagenta, ...styleFor('stat2') }}>{elText('stat2', '100%')}</div>
-                                        <div className="text-[10px] tracking-widest uppercase" style={{ color: cyberMuted, ...styleFor('statLabel2') }}>{elText('statLabel2', 'Garantía')}</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-2xl font-black" style={{ color: cyberNeon, ...styleFor('stat3') }}>{elText('stat3', 'FAST')}</div>
-                                        <div className="text-[10px] tracking-widest uppercase" style={{ color: cyberMuted, ...styleFor('statLabel3') }}>{elText('statLabel3', 'Envíos')}</div>
-                                    </div>
+                                    ))}
                                 </div>
                                 )}
                             </div>

@@ -3122,6 +3122,7 @@ export const StorePreview = ({
       return st;
     };
     const cyText = (k: string, fallback: string) => data.hero?.styles?.[k]?.text || fallback;
+    const cyOwn = (k: string) => { const t = data.hero?.styles?.[k]?.text; return typeof t === 'string' ? t.trim() : ''; };
     const cBg = bgColor || '#0A0A14';
     const surface = '#13131E';
     const border = '#2A2A3E';
@@ -3129,6 +3130,9 @@ export const StorePreview = ({
     const magenta = settings?.secondary_color || '#FF00E5';
     const text = '#E8E8F0';
     const muted = '#8888A0';
+    const cyStatsAll = [{ v: 'stat1', l: 'statLabel1', c: neon }, { v: 'stat2', l: 'statLabel2', c: magenta }, { v: 'stat3', l: 'statLabel3', c: neon }]
+      .map((st) => ({ ...st, value: cyOwn(st.v), label: cyOwn(st.l) }));
+    const cyStats = cyStatsAll.filter((st) => st.value || st.label);
     const cats = categories.filter((c: any) => !c.parent_id && c.show_on_home !== false);
     const grid = ((featuredProducts && featuredProducts.length > 0)
       ? featuredProducts.map((id: string) => bestSellers.find((p: any) => p.id === id) || data.products?.find((p: any) => p.id === id)).filter(Boolean)
@@ -3202,15 +3206,25 @@ export const StorePreview = ({
                       <button className="px-8 py-4 text-sm font-bold tracking-widest uppercase border" style={{ borderColor: border, color: text, ...cy('cta2') }}>{data.hero?.cta2Label || 'Ver catálogo'}</button>
                     </EditableElement>
                   </div>
-                  {data.hero?.styles?.stat1?.enabled !== false && (
+                  {/* Datos del hero: solo los que escribió el vendedor. En el editor, los
+                      vacíos salen como «+ Dato» / «+ Etiqueta» para poder agregarlos. */}
+                  {data.hero?.styles?.stat1?.enabled !== false && (cyStats.length > 0 || isEditorMode) && (
                     <div className="grid grid-cols-3 gap-4 mt-12 pt-8 border-t" style={{ borderColor: border }}>
-                      {[{ v: 'stat1', l: 'statLabel1', dv: '24/7', dl: 'Soporte', c: neon }, { v: 'stat2', l: 'statLabel2', dv: '100%', dl: 'Garantía', c: magenta }, { v: 'stat3', l: 'statLabel3', dv: 'FAST', dl: 'Envíos', c: neon }].map((st) => (
-                        <EditableElement key={st.v} type="texto" isEditorMode={isEditorMode} onEdit={() => onEditElement('hero_element', st.v)}>
-                          <div>
-                            <div className="text-2xl font-black" style={{ color: st.c, ...cy(st.v) }}>{cyText(st.v, st.dv)}</div>
-                            <div className="text-[10px] tracking-widest uppercase" style={{ color: muted, ...cy(st.l) }}>{cyText(st.l, st.dl)}</div>
-                          </div>
-                        </EditableElement>
+                      {(isEditorMode ? cyStatsAll : cyStats).map((st) => (
+                        <div key={st.v}>
+                          {(st.value || isEditorMode) && (
+                            <EditableElement type="texto" isEditorMode={isEditorMode} onEdit={() => onEditElement('hero_element', st.v)}>
+                              {st.value
+                                ? <div className="text-2xl font-black" style={{ color: st.c, ...cy(st.v) }}>{st.value}</div>
+                                : <div className="text-sm font-bold opacity-60" style={{ color: muted }}>+ Dato</div>}
+                            </EditableElement>
+                          )}
+                          {(st.label || isEditorMode) && (
+                            <EditableElement type="texto" isEditorMode={isEditorMode} onEdit={() => onEditElement('hero_element', st.l)}>
+                              <div className={`text-[10px] tracking-widest uppercase ${st.label ? '' : 'opacity-60'}`} style={{ color: muted, ...(st.label ? cy(st.l) : {}) }}>{st.label || '+ Etiqueta'}</div>
+                            </EditableElement>
+                          )}
+                        </div>
                       ))}
                     </div>
                   )}
