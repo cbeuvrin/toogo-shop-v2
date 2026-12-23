@@ -6,6 +6,7 @@ import {
 } from '../_shared/creativeDirection.ts';
 import { buildPrompt, callGemini, type AISetupResponse } from '../_shared/quickSetupPrompt.ts';
 import { cleanAnnouncement, cleanTicker } from '../_shared/storeTexts.ts';
+import { fitHeroCopy } from '../_shared/heroCopy.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -94,7 +95,7 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta, creative: rawCreative, logoSymbolOnly: rawSymbolOnly, studioLogo: rawStudioLogo } = await req.json();
+    const { tenantId, description, uploadedLogoUrl, storyPhotos, products: rawOwnProducts, brandColors: rawBrandColors, stylePreference: rawStyle, studioMeta: rawStudioMeta, creative: rawCreative, logoSymbolOnly: rawSymbolOnly, studioLogo: rawStudioLogo, hero: rawHero } = await req.json();
     // Del Estudio: ya trae su logo hecho con letra real (y guardado): aquí no se genera ni se toca.
     const studioLogo = rawStudioLogo === true && !uploadedLogoUrl;
     // Del Estudio: la IA dibuja solo el símbolo y el Estudio le pone el nombre con una letra real.
@@ -196,6 +197,15 @@ serve(async (req) => {
     const colors: BrandColors = brandColors ?? {
       primary: aiResult.primary_color, secondary: aiResult.secondary_color, background: aiResult.background_color,
     };
+    // Texto de la portada: el que el vendedor vio en el Estudio o el de la IA,
+    // siempre corto y preciso (heroCopy.ts). La foto del banner ilustra este texto.
+    const studioHero = rawHero && typeof rawHero === 'object' && typeof rawHero.title === 'string' ? rawHero : null;
+    const hero = fitHeroCopy({
+      title: studioHero ? studioHero.title : aiResult.hero_title,
+      message: studioHero ? studioHero.message : aiResult.hero_message,
+      categories: aiResult.categories,
+      storeName: aiResult.store_name,
+    });
     console.log('[AI Setup] Dirección creativa:', JSON.stringify({ logo: creative.logo, personality: creative.brand.personality }));
     console.log('[AI Setup] Gemini result:', JSON.stringify(aiResult).substring(0, 300));
 
@@ -226,8 +236,8 @@ serve(async (req) => {
 
     const heroData = {
       ...(existingHero?.data || {}),
-      title: aiResult.hero_title,
-      message: aiResult.hero_message,
+      title: hero.title,
+      message: hero.message,
     };
 
     if (existingHero) {
@@ -246,7 +256,7 @@ serve(async (req) => {
     const logoPromptText = logoSymbolOnly
       ? creativeSymbolPrompt(aiResult.store_name, creative, colors)
       : creativeLogoPrompt(aiResult.store_name, creative, colors);
-    const bannerPromptText = creativeBannerPrompt(aiResult.store_name, businessHint, creative, colors);
+    const bannerPromptText = creativeBannerPrompt(aiResult.store_name, businessHint, creative, colors, hero);
 
     // Si el usuario subió su propio logo, usamos ese y solo generamos el banner.
     // Si no, generamos logo Y banner en paralelo.
@@ -451,6 +461,7 @@ Estilo: fotografía de catálogo premium, fondo BLANCO o neutro limpio, iluminac
       JSON.stringify({
         success: true,
         result: aiResult,
+        hero,
         logo_url: logoUrl,
         banner_url: bannerUrl,
         product_images_count: productImagesGenerated,
