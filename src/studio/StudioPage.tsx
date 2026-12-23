@@ -5,8 +5,9 @@ import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
-import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Tweak } from './designEngine';
+import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Palette, type Tweak } from './designEngine';
 import { extractLogoColors } from './logoColors';
+import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { TOOGO_BLUE } from './dashboardDesign';
 import { bump, type StudioDesignMeta } from './designMeta';
 import { directionsKey, directionToProposal, fetchDirections } from './aiDirections';
@@ -14,6 +15,7 @@ import { logoKey, logoSizes, logoSpecFor, makeLogo, type MadeLogo } from './logo
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
 import { MobilePreviewButton, MobilePreviewSheet, useIsDesktop } from './MobilePreview';
+import { MobileDesignCard, MobileDesignPicker, PhoneFrame } from './MobileDesignPicker';
 import { DesignsWidget, LogoWidget, NameWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { canUseGoogleHere, isGoogleAuthEnabled } from '@/lib/googleAuth';
@@ -59,7 +61,10 @@ const STEPPER: { id: Step; label: string }[] = [
 // Sin paso «Panel»: el panel es de Toogo, siempre azul y con Toogi a un lado.
 const ORDER: Step[] = ['idea', 'nombre', 'estilo', 'logo', 'productos', 'cobros', 'diseno', 'cuenta', 'creando', 'listo'];
 const DASHBOARD: DashboardDesign = { layout: 'toogi-lado', accent: 'toogo' };
-const MOBILE_PREVIEW_TIP = 'Prueba colores y diseños, y cuando quieras mira cómo va tu tienda en el botón azul de arriba.';
+const MOBILE_PREVIEW_TIP = 'Si cierras el celular, el botón azul de arriba lo vuelve a abrir.';
+// En el celular los colores y la letra quedan arriba del teléfono, no abajo.
+const DESKTOP_PICKER_HINT = 'con las flechas los recorres, y abajo eliges el color y la letra';
+const MOBILE_PICKER_HINT = 'en el celular los recorres con las flechas, y arriba eliges el color y la letra';
 
 const EMPTY_BRIEF: StudioBrief = {
   idea: '', storeName: '', subdomain: '', style: null,
@@ -324,8 +329,10 @@ const StudioPage = () => {
       setProductsDraft(b.productsChoice === 'lista' && b.products?.length ? b.products : null);
       setListOpen(false);
     }
-    say('toogi', text ?? QUESTIONS[next](b), true);
-    // Celular: la tienda no se ve junto al chat; la primera vez se avisa del botón.
+    const question = text ?? QUESTIONS[next](b);
+    // Celular: el diseño se elige en el celular que sube solo, con colores y letra arriba.
+    say('toogi', next === 'diseno' && !isDesktop ? question.replace(DESKTOP_PICKER_HINT, MOBILE_PICKER_HINT) : question, true);
+    // La primera vez se avisa cómo volver a abrir el celular si lo cierra.
     if (next === 'diseno' && !isDesktop && !previewTipShown.current) {
       previewTipShown.current = true;
       say('toogi', MOBILE_PREVIEW_TIP, true);
@@ -425,13 +432,18 @@ const StudioPage = () => {
       say('toogi', 'Ese archivo pesa más de 2 MB. ¿Tienes una versión más ligera?');
       return;
     }
-    const dataUrl: string = await new Promise((res) => {
+    const toDataUrl = (blob: Blob): Promise<string> => new Promise((res) => {
       const r = new FileReader();
       r.onload = () => res(String(r.result));
-      r.readAsDataURL(file);
+      r.readAsDataURL(blob);
     });
+    const dataUrl = await toDataUrl(file);
+    // Los colores salen del logo tal como lo subió (con su fondo); en la vista
+    // previa y en la tienda va ya en PNG sin fondo, sin cambiarle el diseño.
     const colors = await extractLogoColors(dataUrl).catch(() => []);
-    const b: StudioBrief = { ...brief, logoChoice: 'subido', logoDataUrl: dataUrl, logoColors: colors };
+    const clean = await cleanLogoBlob(file);
+    const logoDataUrl = clean === file ? dataUrl : await toDataUrl(clean);
+    const b: StudioBrief = { ...brief, logoChoice: 'subido', logoDataUrl, logoColors: colors };
     setBrief(b);
     refreshProposals(b);
     say('user', 'Subí mi logo');
@@ -568,6 +580,14 @@ const StudioPage = () => {
     if (kind) bump(designLog.current.manual, kind);
     setProposals((prev) => prev.map((p, i) => (i === selected ? fn(p) : p)));
     setView('tienda');
+  };
+
+  // Lo que cambian la tarjeta de diseño (escritorio) y el celular (MobileDesignPicker).
+  const designHandlers = {
+    onTemplate: (id: string) => patchCurrent((p) => withTemplate(p, id), 'template'),
+    onPalette: (pal: Palette) => patchCurrent((p) => withPalette(p, pal), 'palette'),
+    onCustomColor: (hex: string) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))), 'custom_color'),
+    onFont: (token: string) => patchCurrent((p) => withFont(p, token), 'font'),
   };
 
   // Los 3 sugeridos originales: tocar uno lo deja como se propuso (deshace la personalización).
@@ -877,6 +897,16 @@ const StudioPage = () => {
   // La tarjeta del paso espera a que Toogi termine de hacer la pregunta.
   const gated = messages.some((m) => m.typing && m.gate);
 
+  // Celular: al llegar a Diseño sube solo el celular para elegir ahí el diseño,
+  // en cuanto Toogi termina de hablar. Si lo cierra, no vuelve a subir solo.
+  const pickerOpened = useRef(false);
+  useEffect(() => {
+    if (step !== 'diseno') { pickerOpened.current = false; return; }
+    if (isDesktop || !payload || !current || gated || pickerOpened.current) return;
+    const t = window.setTimeout(() => { pickerOpened.current = true; setMobilePreview(true); }, 500);
+    return () => window.clearTimeout(t);
+  }, [step, isDesktop, payload, current, gated]);
+
   // ── Pantalla inicial (como Lovable: una sola caja grande) ─────────────────
   if (step === 'idea' && messages.length === 0) {
     return (
@@ -890,6 +920,7 @@ const StudioPage = () => {
   }
 
   // ── Widget del paso actual ────────────────────────────────────────────────
+  const designLogoNote = logoSpec?.mark === 'symbol' ? 'El símbolo de tu logo lo dibujo al crear tu tienda; aquí ves tu nombre con la letra que llevará.' : null;
   const widget = (() => {
     switch (step) {
       case 'nombre':
@@ -914,21 +945,30 @@ const StudioPage = () => {
       case 'cobros':
         return <PaymentsWidget onPick={answerPayments} />;
       case 'diseno':
-        return current ? (
+        if (!current) return null;
+        // Celular: el diseño se elige en el celular (sube solo); aquí queda el elegido.
+        if (!isDesktop)
+          return (
+            <MobileDesignCard
+              current={current}
+              rationale={current.source === 'ia' && current.rationale ? `${current.directionLabel}. ${current.rationale}` : null}
+              logoNote={designLogoNote}
+              aiLoading={ai?.status === 'loading'}
+              onConfirm={confirmDesign}
+            />
+          );
+        return (
           <DesignsWidget
             bases={bases}
             selected={selected}
             current={current}
             onSelect={pickSuggested}
-            onTemplate={(id) => patchCurrent((p) => withTemplate(p, id), 'template')}
-            onPalette={(pal) => patchCurrent((p) => withPalette(p, pal), 'palette')}
-            onCustomColor={(hex) => patchCurrent((p) => withPalette(p, paletteFromColor(hex, isDark(p))), 'custom_color')}
-            onFont={(token) => patchCurrent((p) => withFont(p, token), 'font')}
+            {...designHandlers}
             onConfirm={confirmDesign}
             aiLoading={ai?.status === 'loading'}
-            logoNote={logoSpec?.mark === 'symbol' ? 'El símbolo de tu logo lo dibujo al crear tu tienda; aquí ves tu nombre con la letra que llevará.' : null}
+            logoNote={designLogoNote}
           />
-        ) : null;
+        );
       case 'cuenta':
         return (
           <>
@@ -1005,7 +1045,7 @@ const StudioPage = () => {
 
           {/* Celular: en cuanto sale la tienda, un botón para verla (sin partir la pantalla) */}
           {!isDesktop && payload && !busy && (
-            <MobilePreviewButton onOpen={() => setMobilePreview(true)} />
+            <MobilePreviewButton onOpen={() => setMobilePreview(true)} label={step === 'diseno' ? 'Elige tu diseño' : undefined} />
           )}
 
           <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-5">
@@ -1055,21 +1095,26 @@ const StudioPage = () => {
         )}
       </div>
 
-      {/* Celular: la vista previa completa sube desde abajo */}
+      {/* Celular: la vista previa sube desde abajo; en Diseño, ahí mismo se elige el diseño */}
       {mobilePreview && !isDesktop && payload && (
-        <MobilePreviewSheet onClose={() => setMobilePreview(false)}>
-          <PreviewCanvas
-            payload={payload}
-            emptyHint={EMPTY_HINT}
-            host={host}
-            view={view}
-            onViewChange={setView}
-            device="celular"
-            onDeviceChange={() => {}}
-            hideDevice
-            dashboard={stepIndex >= ORDER.indexOf('cuenta') ? { layout: dashboard.layout, accent: TOOGO_BLUE } : null}
-          />
-        </MobilePreviewSheet>
+        step === 'diseno' && current ? (
+          <MobilePreviewSheet onClose={() => setMobilePreview(false)} label="Elige tu diseño">
+            <MobileDesignPicker
+              payload={payload}
+              bases={bases}
+              selected={selected}
+              current={current}
+              onSelect={pickSuggested}
+              {...designHandlers}
+              onConfirm={() => { setMobilePreview(false); confirmDesign(); }}
+              aiLoading={ai?.status === 'loading'}
+            />
+          </MobilePreviewSheet>
+        ) : (
+          <MobilePreviewSheet onClose={() => setMobilePreview(false)}>
+            <div className="h-full px-4 pb-4 pt-5"><PhoneFrame payload={payload} /></div>
+          </MobilePreviewSheet>
+        )
       )}
 
       <PlanPromoModal open={!!promo} tenantId={promo?.tenantId ?? null} onDone={() => { if (promo) window.location.href = promo.url; }} />

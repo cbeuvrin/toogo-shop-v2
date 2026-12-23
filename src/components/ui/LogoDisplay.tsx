@@ -1,5 +1,6 @@
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
+import { isLightSurface, logoForSurface, peekLogoForSurface, surfaceBehind, type SurfaceMode } from '@/utils/logoOnSurface';
 
 interface LogoDisplayProps {
   className?: string;
@@ -94,6 +95,41 @@ export const LogoDisplay = ({
   const device = forceDevice ?? (vw < 768 ? 'mobile' : vw < 1024 ? 'tablet' : 'desktop');
   const logoMaxWidth = device === 'mobile' ? (forceDevice ? '156px' : 'min(40vw, 160px)') : 'min(58vw, 420px)';
 
+  // When disableFetch is true, ONLY use the prop — never fall through to settings
+  const finalLogoUrl = disableFetch
+    ? propLogoUrl || undefined
+    : propLogoUrl || settings?.logo_url;
+
+  // El logo se ajusta a la barra donde va (ver logoOnSurface): un logo de antes con
+  // su cuadro oscuro se muestra sin él sobre una barra clara, y las letras blancas
+  // sobre barra clara (o negras sobre oscura) toman el color del fondo que tenía el
+  // logo. El archivo guardado no cambia. Mientras se revisa (una vez por logo) se
+  // esconde, para que no se vea primero de una forma y luego de otra.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [surface, setSurface] = useState<SurfaceMode | null>(null);
+  const [shown, setShown] = useState<{ key: string; src: string | null } | null>(null);
+  // Sin dependencias a propósito: el color de la barra puede cambiar sin que cambie
+  // ninguna prop de aquí (en el editor). Solo actualiza si pasó de clara a oscura o al revés.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!wrapRef.current) return;
+    const mode: SurfaceMode = isLightSurface(surfaceBehind(wrapRef.current.parentElement)) ? 'light' : 'dark';
+    if (mode !== surface) setSurface(mode);
+  });
+  const shownKey = finalLogoUrl && surface ? `${surface}|${finalLogoUrl}` : '';
+  useLayoutEffect(() => {
+    if (!finalLogoUrl || !surface) return;
+    const key = `${surface}|${finalLogoUrl}`;
+    const known = peekLogoForSurface(finalLogoUrl, surface);
+    if (known !== undefined) { setShown({ key, src: known }); return; }
+    let alive = true;
+    const giveUp = window.setTimeout(() => { if (alive) setShown((s) => (s?.key === key ? s : { key, src: null })); }, 1200);
+    logoForSurface(finalLogoUrl, surface).then((src) => { if (alive) setShown({ key, src }); });
+    return () => { alive = false; window.clearTimeout(giveUp); };
+  }, [finalLogoUrl, surface]);
+  const pending = !!finalLogoUrl && shown?.key !== shownKey;
+  const logoSrc = shown?.key === shownKey && shown.src ? shown.src : finalLogoUrl;
+
   if (isLoading && shouldFetchSettings) {
     return (
       <div
@@ -105,23 +141,18 @@ export const LogoDisplay = ({
     );
   }
 
-  // When disableFetch is true, ONLY use the prop — never fall through to settings
-  const finalLogoUrl = disableFetch
-    ? propLogoUrl || undefined
-    : propLogoUrl || settings?.logo_url;
-
   if (finalLogoUrl) {
     return (
-      <div className="flex items-center">
+      <div ref={wrapRef} className="flex items-center">
         <img
-          src={finalLogoUrl}
+          src={logoSrc}
           alt="Logo"
           // Logos anchos (horizontales o solo texto): con la altura fija se salían del
           // encabezado en el celular. Con max-width + object-contain se encogen; los
           // cuadrados no llegan a ese ancho y se ven igual que antes.
           // En el celular, máximo 40vw (~156 px): en los diseños con el logo al centro y
           // íconos a los dos lados, más ancho se encimaba con la búsqueda.
-          style={{ height: `${logoHeight}px`, maxWidth: logoMaxWidth }}
+          style={{ height: `${logoHeight}px`, maxWidth: logoMaxWidth, opacity: pending ? 0 : 1 }}
           className={`w-auto object-contain ${subtleShadow ? 'drop-shadow-sm' : ''} ${className}`}
           onError={(e) => {
             const target = e.target as HTMLImageElement;

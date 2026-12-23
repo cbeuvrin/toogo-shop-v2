@@ -5,9 +5,10 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building, DollarSign, TrendingUp, Shield, Settings, MessageSquare, Phone, Store, Gift } from 'lucide-react';
+import { Users, Building, DollarSign, TrendingUp, Shield, Settings, MessageSquare, Phone, Store, Gift, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AdminMetrics } from '@/components/admin/AdminMetrics';
+import { ActivationFunnel } from '@/components/admin/ActivationFunnel';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 import { AdminTenantManagement } from '@/components/admin/AdminTenantManagement';
 import { AdminActivityLogs } from '@/components/admin/AdminActivityLogs';
@@ -127,10 +128,14 @@ const Admin = () => {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs defaultValue="metrics" className="space-y-6">
-          <TabsList className="inline-flex w-full md:grid md:grid-cols-10 overflow-x-auto">
+          <TabsList className="inline-flex w-full md:grid md:grid-cols-11 overflow-x-auto">
             <TabsTrigger value="metrics" className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4" />
               <span className="hidden md:inline">Métricas</span>
+            </TabsTrigger>
+            <TabsTrigger value="funnel" className="flex items-center gap-2">
+              <Filter className="w-4 h-4" />
+              <span className="hidden md:inline">Embudo</span>
             </TabsTrigger>
             <TabsTrigger value="users" className="flex items-center gap-2">
               <Users className="w-4 h-4" />
@@ -173,6 +178,10 @@ const Admin = () => {
 
           <TabsContent value="metrics" className="space-y-6">
             <AdminMetrics />
+          </TabsContent>
+
+          <TabsContent value="funnel" className="space-y-6">
+            <ActivationFunnel />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-6">

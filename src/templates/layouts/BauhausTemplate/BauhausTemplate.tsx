@@ -9,7 +9,7 @@ import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
-import { footerTextColors } from "@/utils/contrastColor";
+import { footerTextColors, readableOn } from "@/utils/contrastColor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 
 export const BauhausTemplate = (props: any) => {
@@ -233,6 +233,8 @@ export const BauhausTemplate = (props: any) => {
                             const isQuoteOnly = isService && pricingMode === 'quote';
                             const colors = [bauhausRed, bauhausYellow, bauhausBlue];
                             const accentColor = colors[i % 3];
+                            // El precio va en el color de acento, pero siempre legible (un secundario claro no se ve sobre el fondo).
+                            const priceColor = readableOn(accentColor, bauhausBg);
                             const image = (product.images?.[0] && typeof product.images[0] === 'object') ? product.images[0].url : (product.images?.[0] || product.image || '/placeholder.svg');
                             const price = !isService ? (product.sale_price_mxn || product.price_mxn || product.price || 0) : (product.price_mxn || product.price || 0);
                             return (
@@ -250,13 +252,13 @@ export const BauhausTemplate = (props: any) => {
                                     <div className="flex items-baseline justify-between">
                                         <h3 className="text-lg font-bold uppercase tracking-tight line-clamp-1" style={cardTextStyle}>{product.title || product.name}</h3>
                                         {isQuoteOnly ? (
-                                            <span className="text-base font-black italic" style={{ color: accentColor }}>A cotizar</span>
+                                            <span className="text-base font-black italic" style={{ color: priceColor }}>A cotizar</span>
                                         ) : isService && pricingMode === 'starting_from' ? (
-                                            <span className="text-base font-black" style={{ color: accentColor }}>Desde ${Number(price).toFixed(0)} MXN</span>
+                                            <span className="text-base font-black" style={{ color: priceColor }}>Desde ${Number(price).toFixed(0)} MXN</span>
                                         ) : isService ? (
-                                            <span className="text-base font-black" style={{ color: accentColor }}>${Number(price).toFixed(0)} MXN</span>
+                                            <span className="text-base font-black" style={{ color: priceColor }}>${Number(price).toFixed(0)} MXN</span>
                                         ) : (
-                                            <span className="text-base font-black" style={{ color: accentColor }}>{product.priceVaries ? 'Desde ' : ''}${Number(price).toFixed(0)}</span>
+                                            <span className="text-base font-black" style={{ color: priceColor }}>{product.priceVaries ? 'Desde ' : ''}${Number(price).toFixed(0)}</span>
                                         )}
                                     </div>
                                     {!isService && (

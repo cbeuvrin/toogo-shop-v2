@@ -13,6 +13,7 @@
 import {
   BANNED_PHRASES, LOGO_LAYOUTS, LOGO_MARKS, TYPE_FAMILIES, type LogoLayout, type LogoMark,
 } from './creativeDirection.ts';
+import { HERO_COPY_RULES, fitHeroMessage, fitHeroTitle } from './heroCopy.ts';
 
 export interface DirectionDef {
   id: string;
@@ -131,9 +132,11 @@ Para cada dirección:
 - name: nombre corto y evocador de la propuesta (2-3 palabras, p. ej. "Tinta violeta").
 - rationale: una frase para el vendedor, en tú, de por qué le queda a su marca.
 - colors: primary, secondary, background en hex #RRGGBB. background claro (salvo la dirección tech, que va casi negro). El primary debe leerse sobre el background.
-- heroTitle: título de portada con el tono de la marca, concreto, máximo 6 palabras, usa \\n para cortar en 2 o 3 líneas. heroMessage: una frase.
+- heroTitle y heroMessage: título y mensaje de la portada, con el tono de la marca y sobre lo que muestra su foto (banner_scene).
 - logo: ${slots.map((s, i) => `dirección ${i + 1} → mark uno de [${s.marks.join(', ')}], letra a partir de [${s.families.join(' / ')}]`).join('; ')}. layout: horizontal, vertical o solo_texto (solo_texto únicamente con wordmark). concept: la idea del logo en una frase; PROHIBIDO hojas, flores, ramas, brotes o plantas salvo que venda plantas o flores. typography: descripción de la letra del nombre. reason: por qué le queda.
 - photo: setting, lighting, mood, composition y banner_scene (escena concreta del banner con sus productos). Que cada dirección tenga una fotografía distinta.
+
+${HERO_COPY_RULES}
 
 Prohibido en los textos: ${BANNED_PHRASES.map((p) => `"${p}"`).join(', ')}.
 
@@ -183,13 +186,6 @@ export function isNeutral(hex: string): boolean {
   return Math.max(r, g, b) - Math.min(r, g, b) < 40;
 }
 
-/** Texto sin frases prohibidas; si queda vacío, null. */
-function cleanCopy(text: string): string | null {
-  const low = text.toLowerCase();
-  if (!text || BANNED_PHRASES.some((p) => low.includes(p))) return null;
-  return text;
-}
-
 export function sanitizeDirection(raw: any, used: { directions: Set<string>; templates: Set<string> }): StudioDirection | null {
   const def = byId(raw?.direction);
   if (!def || used.directions.has(def.id)) return null;
@@ -216,8 +212,9 @@ export function sanitizeDirection(raw: any, used: { directions: Set<string>; tem
     ? '#FFFFFF'
     : contrast(primary, background) >= 4.5 ? primary : '#111111';
 
-  const heroTitle = cleanCopy(str(raw?.heroTitle, 80).replace(/\\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean).join('\n'));
-  const heroMessage = cleanCopy(str(raw?.heroMessage, 160));
+  // Corto y sin frases prohibidas (heroCopy.ts): si la IA se pasa, se recorta donde se lea bien.
+  const heroTitle = fitHeroTitle(typeof raw?.heroTitle === 'string' ? raw.heroTitle.slice(0, 200) : null);
+  const heroMessage = fitHeroMessage(typeof raw?.heroMessage === 'string' ? raw.heroMessage.slice(0, 300) : null);
   if (!heroTitle || !heroMessage) return null;
 
   const mark: LogoMark = LOGO_MARKS.includes(raw?.logo?.mark) ? raw.logo.mark : 'wordmark';

@@ -180,6 +180,10 @@ export async function createStoreFromStudio(
   onProgress({ step: 'ia', status: 'trabajando' });
   let aiOk = false;
   let bannerMade = false;
+  // Con dirección creativa, la portada lleva los textos que el vendedor vio en la
+  // vista previa; ai-quick-setup los deja cortos y hace la foto del banner sobre ellos.
+  const studioHero = proposal.source === 'ia' ? { title: proposal.heroTitle, message: proposal.heroMessage } : undefined;
+  let savedHero: { title: string; message: string } | null = null;
   try {
     const { data, error } = await supabase.functions.invoke('ai-quick-setup', {
       body: {
@@ -198,6 +202,7 @@ export async function createStoreFromStudio(
         },
         studioLogo,
         logoSymbolOnly: symbolOnly,
+        hero: studioHero,
         // Dirección creativa elegida: el logo y el banner salen de esa.
         creative: proposal.creative,
       },
@@ -207,6 +212,7 @@ export async function createStoreFromStudio(
     aiOk = true;
     ownProducts = !!own;
     bannerMade = !!data?.banner_url;
+    if (typeof data?.hero?.title === 'string') savedHero = data.hero;
     if (symbolOnly && logoSpec) {
       // El símbolo de la IA + el nombre con letra real. Sin símbolo, solo el nombre.
       await makeAndSaveLogo(tenantId, logoSpec, data?.logo_symbol_only ? data?.logo_url : null);
@@ -240,9 +246,10 @@ export async function createStoreFromStudio(
     await applyAnnouncementColors(tenantId, proposal);
     // ai-quick-setup renombra la tienda con lo que propuso la IA: se respeta el nombre elegido.
     await supabase.from('tenants').update({ name: brief.storeName }).eq('id', tenantId);
-    // Con dirección creativa, la portada lleva los textos que el vendedor vio en la vista previa.
-    if (proposal.source === 'ia') {
-      await mergeVisual(tenantId, 'hero', 'main_hero', { title: proposal.heroTitle, message: proposal.heroMessage });
+    // Con dirección creativa, la portada lleva los textos que el vendedor vio en la
+    // vista previa (ya recortados por ai-quick-setup si venían largos).
+    if (studioHero) {
+      await mergeVisual(tenantId, 'hero', 'main_hero', savedHero ?? studioHero);
     }
     await removeDefaultBanner(tenantId);
   }

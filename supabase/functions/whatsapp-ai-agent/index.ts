@@ -17,6 +17,29 @@ function convertToolsToGoogle(openAITools: any[]) {
   }));
 }
 
+// Toogi VE la foto que le mandan (antes solo recibía la URL y tenía que preguntar
+// qué era). Solo fotos de nuestro storage, de los tipos que acepta Claude y de
+// menos de 4 MB; si no, null y sigue como antes, con la URL en el texto.
+// Las del panel llegan a 1200 px como máximo (~1,500 tokens por foto).
+const VISION_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+async function imageBlockFor(url: string): Promise<any | null> {
+  try {
+    if (!url.includes('herqxhfmsstbteahhxpr.supabase.co/storage/')) return null;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!VISION_TYPES.includes(type)) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!bytes.length || bytes.length > 4_000_000) return null;
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { type: 'image', source: { type: 'base64', media_type: type, data: btoa(bin) } };
+  } catch (e) {
+    console.warn('🖼️ No pude leer la foto para verla:', e);
+    return null;
+  }
+}
+
 // Reemplaza cualquier data URL en base64 (ej. imágenes guardadas como
 // "data:image/png;base64,...") por un marcador corto, para no inflar el prompt
 // del modelo con megabytes de bytes de imagen. El modelo solo necesita saber que
@@ -105,6 +128,49 @@ Cómo te comportas en el panel:
 - Formato: texto plano. NADA de Markdown: ni asteriscos, ni almohadillas, ni negritas. Listas con guiones o números simples. Sin emojis. Hasta 4-5 frases si hace falta explicar una ruta; si no, 1-3.
 - Si pide ver una imagen, la línea IMAGE_URL sigue valiendo: el panel la muestra dentro del chat.
 - La línea SENTIMENT sigue siendo obligatoria al final.`;
+
+// Avance de la tienda hacia su primera venta (get_activation_state). Toogi lo
+// usa para recomendar UN paso cuando viene al caso, sin insistir.
+type ActivationState = {
+  next: string | null;
+  current: string | null;
+  activated: boolean;
+  done: Record<string, boolean>;
+  dismissed?: Record<string, string>;
+  product?: { real: number; needs_photo: number; examples: number; variant: string };
+  whatsapp?: { verified: boolean; pending: boolean };
+};
+
+const ACTIVATION_STEPS: Record<string, { text: string; panel: string }> = {
+  product: { text: 'subir su primer producto real: puede mandarte la foto en este chat y tú armas la ficha (nombre y descripción); él te dice el precio', panel: 'productos' },
+  product_photo: { text: 'cambiar las fotos de muestra por fotos reales de sus productos: que te mande la foto y tú la cambias', panel: 'productos' },
+  sales: { text: 'elegir cómo le pagan sus clientes: pedidos por WhatsApp, Mercado Pago o los dos (pestaña Pagos)', panel: 'pagos' },
+  whatsapp: { text: 'conectar su WhatsApp para administrar la tienda desde ahí: productos, pedidos y cambios con un mensaje (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
+  whatsapp_pending: { text: 'terminar de conectar su WhatsApp: ya registró su número, solo le falta poner el código que le llegó (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
+  delivery: { text: 'decidir cómo entrega: envío a domicilio (pestaña Envíos), lo acuerda con cada cliente, o vende un servicio', panel: 'envios' },
+  share: { text: 'compartir el link de su tienda por WhatsApp, Facebook o copiando la liga (pestaña Compartir)', panel: 'compartir' },
+  first_sale: { text: '¡ya tuvo su primera venta! Felicítalo en una frase y ayúdalo a atender el pedido (pestaña Órdenes)', panel: 'ordenes' },
+};
+
+function activationNote(st: ActivationState | null, inPanel: boolean): string {
+  // «current»: el primer paso sin hacer, aunque ya lo haya visto o dicho «ahora no».
+  if (!st || (st.activated && !st.current)) return '';
+  let key = st.current;
+  if (key === 'product' && st.product?.variant === 'photo') key = 'product_photo';
+  if (key === 'whatsapp' && st.whatsapp?.pending) key = 'whatsapp_pending';
+  const step = key ? ACTIVATION_STEPS[key] : null;
+  const labels: Record<string, string> = { product: 'productos reales', sales: 'forma de cobro', whatsapp: 'WhatsApp conectado', delivery: 'entregas', share: 'tienda compartida' };
+  const done = Object.entries(labels).filter(([k]) => st.done?.[k]).map(([, l]) => l);
+  const todo: Record<string, string> = { product: 'subir productos', sales: 'elegir cómo cobrar', whatsapp: 'conectar WhatsApp', delivery: 'definir entregas', share: 'compartir la tienda' };
+  const later = Object.keys(st.dismissed ?? {}).filter((k) => !st.done?.[k]).map((k) => todo[k]).filter(Boolean);
+  const examples = st.product?.examples ?? 0;
+  return `
+
+🧭 **AVANCE DE LA TIENDA HACIA SU PRIMERA VENTA (dato del sistema, no lo recites):**
+${step ? `Paso pendiente: ${step.text}.` : 'Ya hizo todo lo de arranque; solo falta su primera venta. Si pregunta qué sigue, ayúdalo a compartir su tienda y a promocionarla.'}
+${done.length ? `Ya hecho: ${done.join(', ')}. Nunca le pidas algo de esto.` : ''}${later.length ? `\nDijo «ahora no» a: ${later.join(', ')}.` : ''}${examples ? `\nTiene ${examples} producto(s) de ejemplo que hizo la IA (en list_products salen con example: true); no cuentan como productos reales.` : ''}
+Cómo usarlo: NO lo sugieras por tu cuenta${inPanel ? ' (el panel ya se lo muestra una vez)' : ''}. Úsalo SOLO si pregunta qué sigue, qué le falta, cómo empezar o cómo vender: entonces recomiéndale este paso en una frase y ofrécete a ayudarle${inPanel && step ? ` (puedes abrirle la sección con PANEL: ${step.panel})` : ''}. Si en esta plática acabas de hacer ese paso, no lo menciones. Nunca bloquees lo que pide por este paso.`;
+}
 
 // El "cerebro" del asistente corre en Claude (Anthropic). La generación de
 // imágenes sigue en Gemini (ver llamadas a generativelanguage más abajo).
@@ -262,6 +328,16 @@ serve(async (req) => {
     if (Array.isArray(history)) {
       const last = [...history].reverse().find((m: any) => m && m.role === 'assistant' && typeof m.content === 'string');
       lastAssistantText = last?.content || '';
+      // En el panel no hay conversationId: la última foto que mandó el vendedor
+      // viene en su mensaje como «[Imagen: URL]». Sin esto, al contestar el precio
+      // Toogi ya no tenía la foto para ponérsela al producto.
+      if (inPanel) {
+        for (const m of [...history].reverse()) {
+          const hit = m?.role === 'user' && typeof m.content === 'string'
+            ? m.content.match(/\[Imagen: (https:\/\/[^\s\]]+)\]/) : null;
+          if (hit) { lastImageUrlFromHistory = hit[1]; break; }
+        }
+      }
     }
 
     if (conversationId) {
@@ -323,6 +399,14 @@ serve(async (req) => {
 
     // System prompt personalizado
     const storeUrl = tenant.primary_host ? `https://${tenant.primary_host}` : null;
+
+    // Avance hacia la primera venta. Si falla (p. ej. la función aún no existe),
+    // Toogi sigue igual que antes.
+    let activation: ActivationState | null = null;
+    try {
+      const { data, error } = await supabase.rpc('get_activation_state', { p_tenant_id: tenantId });
+      if (!error && data) activation = data as ActivationState;
+    } catch (_e) { /* sin avance */ }
 
     const systemPrompt = `Eres el asistente personal con IA del dueño de ${tenant.name}, una tienda online.
 ${storeUrl ? `\n🔗 **URL REAL DE LA TIENDA:** ${storeUrl}\nCuando el vendedor pida el link de su tienda, usa EXACTAMENTE esta URL. NUNCA inventes ni adivines dominios (.com, .mx, etc.) — si no aparece aquí, di que no la tienes.\n` : ''}
@@ -479,6 +563,14 @@ El sistema detectará esta línea y enviará la imagen real por WhatsApp. Solo e
 6. Si no entiende, explícale que es un carrusel de 4 banners
 7. Una vez confirmada la posición, usas manage_banners con el sort correcto
 
+📷 **SI TE MANDAN LA FOTO DE UN PRODUCTO (la ves en su mensaje):**
+- Mírala y arma tú la ficha: un nombre corto y claro (2 a 5 palabras) y una descripción vendedora de 2 a 4 frases con lo que SE VE (qué es, color, material aparente, estilo, para qué sirve). No inventes marca, medidas, peso, ingredientes ni nada que no se vea con seguridad.
+- Si de verdad no se distingue qué es, pregúntale qué es antes de proponer.
+- El precio NUNCA lo inventes: pregúntalo. En la misma pregunta, cuántas piezas tiene (si no lo dice, stock 1).
+- Muéstrale la ficha en texto simple y en un solo mensaje. Ej.: "Te armé la ficha: Nombre: Bolsa tote de piel café. Descripción: … ¿Qué precio le pongo y cuántas piezas tienes?"
+- Cuando te dé el precio, crea el producto con create_product con ESA foto (imageUrl) y la ficha que propusiste, con los cambios que te pida, sin volver a preguntar lo demás. Luego confírmalo en una frase.
+- Si con la foto pide otra cosa (cambiar la foto de un producto que ya existe, ponerla de banner, editarla), haz eso y no crees un producto. Si dice que es la foto real de uno de sus productos, busca con list_products cuál coincide con lo que ves, dile cuál crees que es y confirma antes de cambiarla.
+
 📦 **FLUJO PARA CREAR UN PRODUCTO (producto completo, no a medias):**
 Un producto sin descripción ni foto se ve mal en la tienda. Antes de crear, reúne:
 1. **Nombre** y **precio** (obligatorios).
@@ -505,7 +597,7 @@ SENTIMENT: neutral"
 
 ${historyContext ? `\n**Contexto de conversación reciente:**\n${historyContext}\n` : ''}
 ${lastImageUrlFromHistory ? `\n🖼️ **ÚLTIMA IMAGEN DEL HISTORIAL (úsala para asignar a productos):**\n${lastImageUrlFromHistory}\n` : ''}
-${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
+${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${activationNote(activation, inPanel)}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
 
 
     // Definir tools disponibles (formato OpenAI para después convertir)
@@ -974,7 +1066,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
           let query = supabase
             .from('products')
             .select(`
-              id, title, price_mxn, sale_price_mxn, stock, status, sku,
+              id, title, price_mxn, sale_price_mxn, stock, status, sku, is_example,
               product_images(url, sort)
             `)
             .eq('tenant_id', tenantId);
@@ -998,6 +1090,8 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
               status: p.status,
               sku: p.sku,
               imageUrl: mainImage?.url || null,
+              // Producto de muestra que armó la IA al crear la tienda
+              example: p.is_example === true,
               onSale: p.sale_price_mxn !== null,
               discount: p.sale_price_mxn ? Math.round((1 - p.sale_price_mxn / p.price_mxn) * 100) + '%' : null
             };
@@ -1578,7 +1672,10 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
           .map((m: any) => ({ role: m.role, content: m.content }))
       : [];
     const pendingQ = pendingQuestionOf(lastAssistantText);
-    const convo: any[] = [...clientHistory, { role: 'user', content: message }];
+    const photo = imageUrl ? await imageBlockFor(imageUrl) : null;
+    if (imageUrl) console.log(photo ? '🖼️ Toogi ve la foto del mensaje' : '🖼️ Foto sin vista (tipo o tamaño no soportado): solo URL');
+    const convo: any[] = [...clientHistory, { role: 'user', content: photo ? [photo, { type: 'text', text: message }] : message }];
+    const photoAt = convo.length - 1;
     let generatedImageUrl: string | null = null;
     let responseText = '';
     const MAX_ROUNDS = 6;
@@ -1595,7 +1692,16 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       console.log(`📤 Calling Claude (round ${round + 1})...`);
-      const aiData = await callClaude(anthropicKey, systemPrompt, convo, anthropicTools);
+      let aiData: any;
+      try {
+        aiData = await callClaude(anthropicKey, systemPrompt, convo, anthropicTools);
+      } catch (e) {
+        // Una foto que Claude no acepta no debe tumbar la respuesta: sin verla, como antes.
+        if (!photo || typeof convo[photoAt]?.content === 'string' || !/image/i.test(String(e))) throw e;
+        console.warn('🖼️ Claude no aceptó la foto; sigo sin verla:', e);
+        convo[photoAt] = { role: 'user', content: message };
+        aiData = await callClaude(anthropicKey, systemPrompt, convo, anthropicTools);
+      }
       const blocks = aiData.content || [];
       const toolUses = blocks.filter((b: any) => b.type === 'tool_use');
 

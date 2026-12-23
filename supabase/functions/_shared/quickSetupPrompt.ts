@@ -2,6 +2,7 @@
 // Vive aparte para poder probar los cambios de prompt con una función de prueba
 // sin crear ni tocar tiendas.
 import { CREATIVE_JSON_FIELDS, creativePromptSection, type BrandColors } from './creativeDirection.ts';
+import { HERO_COPY_RULES, HERO_MESSAGE_MAX, HERO_TITLE_MAX } from './heroCopy.ts';
 
 // Templates disponibles con sus tags para que Gemini elija una
 export const AVAILABLE_TEMPLATES = [
@@ -58,7 +59,8 @@ INSTRUCCIONES:
 2. Elige la plantilla más apropiada de la lista
 3. ${creative.brandColors ? 'Usa los COLORES DE LA MARCA indicados abajo' : hasUserLogo ? 'Extrae paleta del LOGO (colores dominantes de la imagen)' : 'Sugiere paleta de colores acorde al rubro (3 hex codes)'}
 4. Genera un nombre de tienda si no es obvio en la descripción
-5. Escribe un hero title MUY corto (máx 3 líneas usando \\n) y un hero message (1 frase)
+5. Escribe hero_title y hero_message según esta regla:
+${HERO_COPY_RULES}
 ${own.length
     ? `6. Crea 2-5 categorías (en español, sin la palabra "General") que agrupen los productos del vendedor
 7. En "products" devuelve EXACTAMENTE los productos del vendedor, en el mismo orden, con su título y precio tal cual (sin precio: 0). NO inventes productos ni cambies nombres o precios. Escribe para cada uno una descripción de 1-2 frases (si ya trae detalles, úsalos y no inventes datos como material o medidas) y pon en "category" una de tus categorías`
@@ -75,8 +77,8 @@ RESPONDE EXCLUSIVAMENTE CON ESTE JSON, SIN markdown, SIN bloques de código, SIN
   "primary_color": "#hexcode",
   "secondary_color": "#hexcode",
   "background_color": "#hexcode",
-  "hero_title": "string (máx 3 líneas con \\\\n)",
-  "hero_message": "string (1 frase)",
+  "hero_title": "string (2 a 4 palabras, máx ${HERO_TITLE_MAX} letras, 1 o 2 renglones con \\\\n)",
+  "hero_message": "string (1 frase, máx ${HERO_MESSAGE_MAX} letras)",
   "categories": ["categoría 1", "categoría 2", "categoría 3"],
   "products": [
     {"title": "nombre", "price_mxn": 299, "description": "descripción corta", "category": "categoría 1"}

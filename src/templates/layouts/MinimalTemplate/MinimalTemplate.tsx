@@ -13,6 +13,7 @@ import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
+import { scrimFor, usePhotoTone } from "@/lib/photoScrim";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 import { footerTextColors } from "@/utils/contrastColor";
 
@@ -230,6 +231,8 @@ export const MinimalTemplate = (props: any) => {
 
     // Banner Logic
     const mainBanner = banners && banners.length > 0 ? banners[0] : null;
+    // Foto clara: se oscurece de más el centro, donde va el texto blanco.
+    const heroScrim = scrimFor(usePhotoTone(mainBanner?.image || settings?.banner_url || null, { x: 0.2, y: 0.25, w: 0.6, h: 0.5 }), 0.3);
 
     const scrollToContact = () => {
         const footer = document.querySelector('footer');
@@ -354,6 +357,7 @@ export const MinimalTemplate = (props: any) => {
                             </div>
                         )}
                         <div className="absolute inset-0 bg-black/30" />
+                        {heroScrim > 0 && <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, rgba(0,0,0,${heroScrim}) 0%, rgba(0,0,0,${heroScrim * 0.6}) 60%, rgba(0,0,0,${heroScrim * 0.3}) 100%)` }} />}
                         <div className="relative text-center text-white px-6 py-14 max-w-3xl">
                                 <h2 className="text-[2.5rem] leading-[1.05] sm:text-5xl md:text-6xl font-serif mb-4 drop-shadow-md whitespace-pre-line break-words" style={styleFor('title')}>{props.welcomeTitle || settings?.welcome_title || 'Esenciales de Temporada'}</h2>
                                 <p className="text-base sm:text-lg font-light tracking-wide mb-8 drop-shadow-md" style={styleFor('message')}>{props.welcomeMessage || settings?.welcome_message || 'Descubre la nueva colección minimalista.'}</p>

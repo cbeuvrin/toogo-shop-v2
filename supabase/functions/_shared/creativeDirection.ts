@@ -197,9 +197,16 @@ PROHIBIDO cualquier texto: ninguna letra, inicial, número ni palabra, ni dentro
 NO uses hojas, flores, ramas, brotes ni plantas, ni siquiera pequeñas o como detalle.`;
 }
 
-export function creativeBannerPrompt(storeName: string, businessHint: string, c: CreativeDirection, colors: BrandColors): string {
+export function creativeBannerPrompt(
+  storeName: string, businessHint: string, c: CreativeDirection, colors: BrandColors,
+  hero?: { title: string; message: string } | null,
+): string {
+  // La foto va detrás del título: tiene que mostrar lo mismo que dice.
+  const heroLine = hero?.title
+    ? `\nTema de la foto: el título de la portada, que se pone encima después (NO lo escribas en la imagen): «${hero.title.replace(/\n/g, ' ')}»${hero.message ? `, «${hero.message}»` : ''}. La foto muestra exactamente eso, los productos o el servicio de los que habla, no otra cosa.`
+    : '';
   return `Fotografía para el banner principal de la tienda online "${storeName}".
-Negocio: ${businessHint}
+Negocio: ${businessHint}${heroLine}
 Escena: ${c.photo.banner_scene || 'los productos de la tienda en una composición atractiva'}.
 Lugar: ${c.photo.setting || 'acorde al producto'}. Luz: ${c.photo.lighting || 'profesional'}. Ambiente: ${c.photo.mood || 'atractivo'}. Composición: ${c.photo.composition || 'clara, con espacio para texto'}.
 Paleta que debe dominar la imagen: ${colors.primary}, ${colors.secondary} y ${colors.background}.

@@ -90,6 +90,12 @@ export interface LogoSpec {
   ink: string;      // color del nombre
   accent: string;   // figura del monograma, punto
   surface: string;  // fondo de la barra donde vive el logo
+  /** Dos tonos: la segunda línea (o, en una línea, de la segunda palabra en adelante) va de este color. */
+  ink2?: string;
+  /** Interlineado en dos líneas (por la altura de H + g); sin él, el de siempre (más abierto). */
+  leading?: number;
+  /** Color del punto final (sin él, `accent`). */
+  dotColor?: string;
 }
 
 export interface MadeLogo {
@@ -124,11 +130,22 @@ export function logoSpecFor(p: DesignProposal, storeName: string, choice: LogoCh
   const accent = readable(p.colors.secondary, surface, 3) && p.colors.secondary.toLowerCase() !== ink.toLowerCase()
     ? p.colors.secondary
     : readable(p.colors.primary, surface, 3) ? p.colors.primary : ink;
-  return { name: storeName.trim(), mark, family: familyFor(p), direction: p.direction ?? '', ink, accent, surface };
+  const name = storeName.trim();
+  const base = { name, mark, family: familyFor(p), direction: p.direction ?? '', accent, surface, leading: 1 };
+  // Dos tonos (por defecto): con dos palabras o más, la primera va del color neutro
+  // de la barra y el resto del color de la marca («persona» oscuro, «shopper 15»
+  // rosa). En letra grande al color de la marca le basta contraste 3. Si el color
+  // de la marca casi no se distingue del neutro, un solo tono.
+  const twoTone = name.split(/\s+/).length >= 2
+    && readable(p.colors.primary, surface, 3)
+    && (contrastRatio(p.colors.primary, plain) ?? 1) >= 1.5;
+  if (!twoTone) return { ...base, ink };
+  const dotColor = accent.toLowerCase() === p.colors.primary.toLowerCase() ? plain : accent;
+  return { ...base, ink: plain, ink2: p.colors.primary, dotColor };
 }
 
 export function logoKey(s: LogoSpec | null): string {
-  return s ? [s.name, s.mark, s.family, s.direction, s.ink, s.accent].join('|') : '';
+  return s ? [s.name, s.mark, s.family, s.direction, s.ink, s.accent, s.ink2 ?? '', s.dotColor ?? '', s.leading ?? ''].join('|') : '';
 }
 
 // ---------------------------------------------------------------- fuentes
@@ -276,19 +293,36 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
  * El nombre (una o dos líneas) dibujado en `ctx` a partir de (x, centerY), centrado en vertical.
  * Devuelve el ancho que ocupó.
  */
-function drawName(ctx: CanvasRenderingContext2D, lines: string[], x: number, centerY: number, st: TextStyle, color: string, dot: string | null): number {
+function drawName(ctx: CanvasRenderingContext2D, lines: string[], x: number, centerY: number, st: TextStyle, color: string, dot: string | null, color2?: string, leading?: number): number {
   ctx.font = st.font;
   ctx.fillStyle = color;
   ctx.textBaseline = 'alphabetic';
   const m = ctx.measureText('HÁgy');
   const asc = m.actualBoundingBoxAscent || st.px * 0.75;
   const desc = m.actualBoundingBoxDescent || st.px * 0.2;
-  const lineH = (asc + desc) * 1.08;
+  let lineH = (asc + desc) * 1.08;
+  if (leading && lines.length > 1) {
+    // Sin el acento de la Á: la H y la g marcan cuánto mide de verdad una línea.
+    const t = ctx.measureText('Hgy');
+    lineH = ((t.actualBoundingBoxAscent || st.px * 0.72) + (t.actualBoundingBoxDescent || st.px * 0.2)) * leading;
+  }
   const total = lineH * lines.length;
   let maxW = 0;
   lines.forEach((line, i) => {
     const baseline = centerY - total / 2 + lineH * i + asc;
-    drawLine(ctx, line, x, baseline, st);
+    if (color2 && lines.length > 1) {
+      ctx.fillStyle = i === 0 ? color : color2;
+      drawLine(ctx, line, x, baseline, st);
+    } else if (color2 && line.includes(' ')) {
+      const [first, ...rest] = line.split(' ');
+      ctx.fillStyle = color;
+      drawLine(ctx, first, x, baseline, st);
+      ctx.fillStyle = color2;
+      const gap = ctx.measureText(' ').width + (st.wordGap ?? 0) + (st.tracking ? st.tracking * st.px * 2 : 0);
+      drawLine(ctx, rest.join(' '), x + lineWidth(ctx, first, st) + gap, baseline, st);
+    } else {
+      drawLine(ctx, line, x, baseline, st);
+    }
     const w = lineWidth(ctx, line, st);
     if (w > maxW) maxW = w;
     if (dot && i === lines.length - 1 && /[\p{L}\p{N}]$/u.test(line)) {
@@ -390,7 +424,7 @@ export async function makeLogo(spec: LogoSpec, symbolUrl?: string | null): Promi
   }
 
   const nameFont = `${def.weight} ${namePx}px ${ok ? `"${def.family}", ` : ''}${def.fallback}`;
-  drawName(ctx, lines, x, cy, { font: nameFont, tracking, px: namePx, wordGap: cursive ? namePx * 0.13 : 0 }, spec.ink, dot);
+  drawName(ctx, lines, x, cy, { font: nameFont, tracking, px: namePx, wordGap: cursive ? namePx * 0.13 : 0 }, spec.ink, dot && (spec.dotColor ?? dot), spec.ink2, spec.leading);
 
   const out = trim(canvas);
   return { dataUrl: out.toDataURL('image/png'), width: out.width, height: out.height, spec };
