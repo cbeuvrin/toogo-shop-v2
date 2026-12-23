@@ -461,13 +461,13 @@ export const NatureTemplate = (props: any) => {
             )}
 
             {/* Cart Drawer - Using the exact same styling as other templates for functionality, customized colors */}
-            <div className={`fixed inset-y-0 right-0 w-full md:w-[400px] bg-[#f4f4f0] z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out shadow-2xl`}>
+            <div className={`fixed inset-y-0 right-0 h-[100dvh] w-full md:w-[400px] bg-[#f4f4f0] z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out shadow-2xl`}>
                 <div className="h-full flex flex-col">
-                    <div className="p-6 border-b border-gray-200 flex justify-between items-center bg-white">
+                    <div className="p-6 shrink-0 border-b border-gray-200 flex justify-between items-center bg-white">
                         <h2 className="text-xl font-bold font-serif text-gray-900">Tu Carrito <span className="text-gray-500 font-normal text-base ml-1">({cartCount})</span></h2>
-                        <button onClick={() => setIsCartOpen(false)} className="hover:rotate-90 transition-transform duration-300 text-gray-500"><X className="w-6 h-6" /></button>
+                        <button aria-label="Cerrar carrito" onClick={() => setIsCartOpen(false)} className="flex h-11 w-11 shrink-0 items-center justify-center hover:rotate-90 transition-transform duration-300 text-gray-500"><X className="w-6 h-6" /></button>
                     </div>
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <div className="min-h-0 flex-1 overflow-y-auto p-6">
                         {cartItems.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
                                 <ShoppingCart className="w-12 h-12 text-gray-300" />
@@ -479,22 +479,22 @@ export const NatureTemplate = (props: any) => {
                                 {cartItems.map((item: any) => (
                                     <li key={item.id} className="flex gap-4">
                                         <div className="w-20 aspect-[3/4] bg-gray-200 overflow-hidden rounded-sm flex-shrink-0">
-                                            <img src={item.image || item.images?.[0] || '/placeholder.svg'} alt={item.name} className="w-full h-full object-cover" />
+                                            <img src={item.image || (typeof item.images?.[0] === 'string' ? item.images[0] : item.images?.[0]?.url) || '/placeholder.svg'} alt={item.title || item.name} className="w-full h-full object-cover" />
                                         </div>
-                                        <div className="flex-1 flex flex-col justify-between py-1">
+                                        <div className="min-w-0 flex-1 flex flex-col justify-between py-1">
                                             <div>
                                                 <div className="flex justify-between gap-2 mb-1">
-                                                    <h3 className="font-serif text-sm font-semibold text-gray-900 leading-snug">{item.name}</h3>
+                                                    <h3 className="break-words font-serif text-sm font-semibold text-gray-900 leading-snug">{item.title || item.name}</h3>
                                                 </div>
                                                 <span className="font-medium text-sm text-gray-600">${((item.price_mxn || item.price || 0)).toFixed(2)}</span>
                                             </div>
-                                            <div className="flex justify-between items-center mt-2">
-                                                <div className="flex items-center gap-3 border border-gray-300 px-2 py-1 bg-white">
-                                                    <button className="text-gray-500 hover:opacity-70 font-bold w-4" onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))}>-</button>
+                                            <div className="flex flex-wrap justify-between items-center gap-2 mt-2">
+                                                <div className="flex items-center gap-1 border border-gray-300 px-1 bg-white">
+                                                    <button aria-label={`Disminuir cantidad de ${item.title || item.name}`} className="h-11 w-11 shrink-0 text-gray-500 hover:opacity-70 font-bold" onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))}>-</button>
                                                     <span className="font-medium w-4 text-center text-sm">{item.quantity}</span>
-                                                    <button className="text-gray-500 hover:opacity-70 font-bold w-4" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
+                                                    <button aria-label={`Aumentar cantidad de ${item.title || item.name}`} className="h-11 w-11 shrink-0 text-gray-500 hover:opacity-70 font-bold" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
                                                 </div>
-                                                <button onClick={() => removeItem(item.id)} className="text-[10px] font-bold tracking-widest uppercase text-gray-500 hover:text-red-500 underline">Eliminar</button>
+                                                <button aria-label={`Eliminar ${item.title || item.name}`} onClick={() => removeItem(item.id)} className="min-h-11 text-[10px] font-bold tracking-widest uppercase text-gray-500 hover:text-red-500 underline">Eliminar</button>
                                             </div>
                                         </div>
                                     </li>
@@ -503,7 +503,7 @@ export const NatureTemplate = (props: any) => {
                         )}
                     </div>
                     {cartItems.length > 0 && (
-                        <div className="p-6 border-t border-gray-200 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
+                        <div className="p-6 shrink-0 border-t border-gray-200 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
                             <div className="flex justify-between mb-4">
                                 <span className="text-gray-600 font-medium text-sm uppercase tracking-wider">Subtotal</span>
                                 <span className="font-serif font-bold text-xl">${(cartTotal || 0).toFixed(2)}</span>

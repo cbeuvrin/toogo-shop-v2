@@ -652,16 +652,16 @@ export const SimpleLiveTemplate = (props: any) => {
 
 
             {/* Cart Drawer - Simple Live (Bold/Sports Design) */}
-            <div className={`fixed inset-y-0 right-0 w-full md:w-[450px] bg-white z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out shadow-[0_0_40px_-15px_rgba(0,0,0,0.3)]`}>
+            <div className={`fixed inset-y-0 right-0 h-[100dvh] w-full md:w-[450px] bg-white z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out shadow-[0_0_40px_-15px_rgba(0,0,0,0.3)]`}>
                 <div className="h-full flex flex-col">
                     {/* Header */}
-                    <div className="p-6 md:p-8 border-b-2 border-black/5 flex justify-between items-center bg-zinc-50">
+                    <div className="p-6 md:p-8 shrink-0 border-b-2 border-black/5 flex justify-between items-center bg-zinc-50">
                         <h2 className="text-2xl font-extrabold uppercase tracking-tighter italic">Tu Carrito <span className="text-zinc-400 not-italic font-normal text-lg ml-2">({cartCount})</span></h2>
-                        <button onClick={() => setIsCartOpen(false)} className="hover:rotate-90 transition-transform duration-300"><X className="w-8 h-8" /></button>
+                        <button aria-label="Cerrar carrito" onClick={() => setIsCartOpen(false)} className="flex h-11 w-11 shrink-0 items-center justify-center hover:rotate-90 transition-transform duration-300"><X className="w-8 h-8" /></button>
                     </div>
 
                     {/* Items */}
-                    <div className="flex-1 overflow-y-auto p-6 md:p-8">
+                    <div className="min-h-0 flex-1 overflow-y-auto p-6 md:p-8">
                         {cartItems.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
                                 <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center">
@@ -684,33 +684,35 @@ export const SimpleLiveTemplate = (props: any) => {
                                     <li key={item.id} className="flex gap-6 animate-in slide-in-from-right-10 duration-500 fade-in">
                                         <div className="relative w-24 aspect-[3/4] bg-zinc-100 rounded-sm overflow-hidden flex-shrink-0">
                                             <img
-                                                src={item.image || item.images?.[0] || '/placeholder.svg'}
-                                                alt={item.name}
+                                                src={item.image || (typeof item.images?.[0] === 'string' ? item.images[0] : item.images?.[0]?.url) || '/placeholder.svg'}
+                                                alt={item.title || item.name}
                                                 className="w-full h-full object-cover"
                                             />
                                         </div>
-                                        <div className="flex-1 flex flex-col justify-between py-1">
+                                        <div className="min-w-0 flex-1 flex flex-col justify-between py-1">
                                             <div>
                                                 <div className="flex justify-between items-start gap-4 mb-2">
-                                                    <h3 className="font-bold text-lg leading-tight uppercase">{item.name}</h3>
-                                                    <span className="font-bold text-lg">${((item.price_mxn || item.price || 0) * item.quantity).toFixed(2)}</span>
+                                                    <h3 className="min-w-0 break-words font-bold text-lg leading-tight uppercase">{item.title || item.name}</h3>
+                                                    <span className="shrink-0 font-bold text-lg">${((item.price_mxn || item.price || 0) * item.quantity).toFixed(2)}</span>
                                                 </div>
                                                 <p className="text-sm text-zinc-500">Talla: Única</p>
                                             </div>
 
-                                            <div className="flex justify-between items-end">
-                                                <div className="flex items-center gap-4 bg-zinc-100 rounded-full px-3 py-1">
+                                            <div className="flex flex-wrap justify-between items-end gap-2">
+                                                <div className="flex items-center gap-2 bg-zinc-100 rounded-full px-2">
                                                     <button
-                                                        className="w-6 h-6 flex items-center justify-center font-bold text-lg hover:text-zinc-600"
+                                                        aria-label={`Disminuir cantidad de ${item.title || item.name}`}
+                                                        className="w-11 h-11 shrink-0 flex items-center justify-center font-bold text-lg hover:text-zinc-600"
                                                         onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))}
                                                     >-</button>
                                                     <span className="font-bold w-4 text-center">{item.quantity}</span>
                                                     <button
-                                                        className="w-6 h-6 flex items-center justify-center font-bold text-lg hover:text-zinc-600"
+                                                        aria-label={`Aumentar cantidad de ${item.title || item.name}`}
+                                                        className="w-11 h-11 shrink-0 flex items-center justify-center font-bold text-lg hover:text-zinc-600"
                                                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                     >+</button>
                                                 </div>
-                                                <button onClick={() => removeItem(item.id)} className="text-xs font-bold text-red-500 hover:text-red-700 uppercase tracking-wide border-b border-red-200">
+                                                <button aria-label={`Eliminar ${item.title || item.name}`} onClick={() => removeItem(item.id)} className="min-h-11 text-xs font-bold text-red-500 hover:text-red-700 uppercase tracking-wide border-b border-red-200">
                                                     Eliminar
                                                 </button>
                                             </div>
@@ -723,7 +725,7 @@ export const SimpleLiveTemplate = (props: any) => {
 
                     {/* Footer - Checkout */}
                     {cartItems.length > 0 && (
-                        <div className="p-6 md:p-8 bg-zinc-50 border-t border-zinc-200">
+                        <div className="p-6 md:p-8 shrink-0 bg-zinc-50 border-t border-zinc-200">
                             <div className="flex justify-between items-center mb-6">
                                 <span className="font-bold text-zinc-500 uppercase tracking-wider text-sm">Subtotal</span>
                                 <span className="font-extrabold text-2xl">${(cartTotal || 0).toFixed(2)}</span>

@@ -294,11 +294,14 @@ export const useToogoStore = () => {
   const addToCart = (product: any, variation?: any, quantity: number = 1) => {
     // Simplified addItem call
     const price = product.price_mxn || 0;
+    const images = (Array.isArray(product.images) ? product.images : [product.image])
+      .map((image: string | { url?: string }) => typeof image === 'string' ? image : image?.url)
+      .filter(Boolean);
     addItem({
       id: product.id,
       title: product.title || product.name,
       price_mxn: price,
-      images: product.images || [product.image],
+      images,
       stock: product.stock || 10
     });
     trackGA4AddToCart(product, quantity);

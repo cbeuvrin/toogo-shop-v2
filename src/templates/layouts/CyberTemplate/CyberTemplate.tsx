@@ -77,6 +77,9 @@ export const CyberTemplate = (props: any) => {
     const cyberMagenta = readableOn(settings?.secondary_color || '#FF00E5', cyberBg, 3);
     const cyberText = '#E8E8F0';
     const cyberMuted = '#8888A0';
+    const navbarSurface = props.sectionBg?.navbar || settings?.navbar_bg_color || cyberBg;
+    const navbarText = readableOn(settings?.header_icon_color || cyberText, navbarSurface);
+    const navbarAccent = readableOn(cyberNeon, navbarSurface, 3);
     // Footer adapta sus colores SOLO si el dueño cambia el fondo del footer
     // (así conserva el look neón por defecto, pero nunca queda ilegible).
     const footerCustomBg = props.sectionBg?.footer;
@@ -151,8 +154,8 @@ export const CyberTemplate = (props: any) => {
             {/* Header — glassmorphic */}
             <header className={`sticky top-0 z-40 backdrop-blur-xl border-b transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${hideNav ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`} style={{ backgroundColor: props.sectionBg?.navbar || settings?.navbar_bg_color || `${cyberBg}cc`, borderColor: cyberBorder }}>
                 <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-                    <button className="md:hidden" onClick={() => setIsMenuOpen(true)}>
-                        <Menu className="w-6 h-6" style={{ color: cyberNeon }} />
+                    <button aria-label="Abrir menú" className="md:hidden flex h-11 w-11 items-center justify-center" onClick={() => setIsMenuOpen(true)}>
+                        <Menu className="w-6 h-6" style={{ color: navbarAccent }} />
                     </button>
 
                     <div className="cursor-pointer flex items-center gap-2" onClick={() => handleNavigate('/tienda')}>
@@ -173,7 +176,7 @@ export const CyberTemplate = (props: any) => {
                                 key={i}
                                 onClick={() => cat.id ? handleNavigate('/catalogo', { category: cat.name.toLowerCase() }) : handleNavigate('/catalogo')}
                                 className="relative group"
-                                style={{ color: cyberText }}
+                                style={{ color: navbarText }}
                             >
                                 <span className="relative z-10 group-hover:opacity-100 transition-opacity">{cat.name}</span>
                                 <span className="absolute inset-x-0 -bottom-1 h-px scale-x-0 group-hover:scale-x-100 transition-transform origin-left" style={{ backgroundColor: cyberNeon, boxShadow: `0 0 6px ${cyberNeon}` }} />
@@ -182,10 +185,10 @@ export const CyberTemplate = (props: any) => {
                     </nav>
 
                     <div className="flex items-center gap-4">
-                        <Search className="hidden md:block w-5 h-5 cursor-pointer hover:opacity-70" style={{ color: cyberText }} />
-                        <User className="hidden md:block w-5 h-5 cursor-pointer hover:opacity-70" style={{ color: cyberText }} />
-                        <button onClick={() => setIsCartOpen(true)} className="relative">
-                            <ShoppingCart className="w-5 h-5" style={{ color: cyberText }} />
+                        <Search className="hidden md:block w-5 h-5 cursor-pointer hover:opacity-70" style={{ color: navbarText }} />
+                        <User className="hidden md:block w-5 h-5 cursor-pointer hover:opacity-70" style={{ color: navbarText }} />
+                        <button aria-label={`Abrir carrito, ${cartCount} productos`} onClick={() => setIsCartOpen(true)} className="relative flex h-11 w-11 items-center justify-center">
+                            <ShoppingCart className="w-5 h-5" style={{ color: navbarText }} />
                             {cartCount > 0 && (
                                 <span className="absolute -top-2 -right-2 text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full" style={{ backgroundColor: cyberMagenta, color: '#fff', boxShadow: `0 0 8px ${cyberMagenta}` }}>
                                     {cartCount}
@@ -563,13 +566,13 @@ export const CyberTemplate = (props: any) => {
             )}
 
             {/* Cart drawer */}
-            <div className={`fixed inset-y-0 right-0 w-full md:w-[400px] z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 shadow-2xl border-l`} style={{ backgroundColor: cyberSurface, borderColor: cyberBorder }}>
+            <div className={`fixed inset-y-0 right-0 h-[100dvh] w-full md:w-[400px] z-50 transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 shadow-2xl border-l`} style={{ backgroundColor: cyberSurface, borderColor: cyberBorder }}>
                 <div className="h-full flex flex-col">
-                    <div className="p-6 border-b flex justify-between items-center" style={{ borderColor: cyberBorder }}>
+                    <div className="p-6 shrink-0 border-b flex justify-between items-center" style={{ borderColor: cyberBorder }}>
                         <h2 className="text-lg font-black tracking-[0.15em] uppercase">// Carrito ({cartCount})</h2>
-                        <button onClick={() => setIsCartOpen(false)}><X className="w-6 h-6" style={{ color: cyberText }} /></button>
+                        <button aria-label="Cerrar carrito" className="flex h-11 w-11 shrink-0 items-center justify-center" onClick={() => setIsCartOpen(false)}><X className="w-6 h-6" style={{ color: cyberText }} /></button>
                     </div>
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <div className="min-h-0 flex-1 overflow-y-auto p-6">
                         {cartItems.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
                                 <ShoppingCart className="w-12 h-12 opacity-30" />
@@ -587,20 +590,20 @@ export const CyberTemplate = (props: any) => {
                                 {cartItems.map((item: any) => (
                                     <li key={item.id} className="flex gap-3 p-3 rounded-lg border" style={{ borderColor: cyberBorder }}>
                                         <div className="w-20 h-20 rounded overflow-hidden flex-shrink-0" style={{ backgroundColor: cyberBg }}>
-                                            <img src={item.image || item.images?.[0] || '/placeholder.svg'} alt={item.name} className="w-full h-full object-cover" />
+                                            <img src={item.image || (typeof item.images?.[0] === 'string' ? item.images[0] : item.images?.[0]?.url) || '/placeholder.svg'} alt={item.title || item.name} className="w-full h-full object-cover" />
                                         </div>
-                                        <div className="flex-1 flex flex-col justify-between">
+                                        <div className="min-w-0 flex-1 flex flex-col justify-between">
                                             <div>
-                                                <h3 className="font-bold text-sm leading-tight">{item.name}</h3>
+                                                <h3 className="break-words font-bold text-sm leading-tight">{item.title || item.name}</h3>
                                                 <p className="text-sm font-black mt-1" style={{ color: cyberNeon }}>${((item.price_mxn || item.price || 0)).toFixed(0)}</p>
                                             </div>
-                                            <div className="flex justify-between items-center">
-                                                <div className="flex items-center gap-2 px-2 py-1 rounded border" style={{ borderColor: cyberBorder }}>
-                                                    <button onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))} className="font-black w-4" style={{ color: cyberNeon }}>−</button>
+                                            <div className="flex flex-wrap justify-between items-center gap-2">
+                                                <div className="flex items-center gap-1 px-1 rounded border" style={{ borderColor: cyberBorder }}>
+                                                    <button aria-label={`Disminuir cantidad de ${item.title || item.name}`} onClick={() => updateQuantity(item.id, Math.max(0, item.quantity - 1))} className="h-11 w-11 shrink-0 font-black" style={{ color: cyberNeon }}>−</button>
                                                     <span className="font-bold w-4 text-center text-xs">{item.quantity}</span>
-                                                    <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="font-black w-4" style={{ color: cyberNeon }}>+</button>
+                                                    <button aria-label={`Aumentar cantidad de ${item.title || item.name}`} onClick={() => updateQuantity(item.id, item.quantity + 1)} className="h-11 w-11 shrink-0 font-black" style={{ color: cyberNeon }}>+</button>
                                                 </div>
-                                                <button onClick={() => removeItem(item.id)} className="text-[10px] font-bold tracking-widest uppercase" style={{ color: cyberMagenta }}>Eliminar</button>
+                                                <button aria-label={`Eliminar ${item.title || item.name}`} onClick={() => removeItem(item.id)} className="min-h-11 text-[10px] font-bold tracking-widest uppercase" style={{ color: cyberMagenta }}>Eliminar</button>
                                             </div>
                                         </div>
                                     </li>
@@ -609,7 +612,7 @@ export const CyberTemplate = (props: any) => {
                         )}
                     </div>
                     {cartItems.length > 0 && (
-                        <div className="p-6 border-t" style={{ borderColor: cyberBorder }}>
+                        <div className="p-6 shrink-0 border-t" style={{ borderColor: cyberBorder }}>
                             <div className="flex justify-between mb-4">
                                 <span className="text-xs tracking-widest uppercase" style={{ color: cyberMuted }}>// Subtotal</span>
                                 <span className="font-black text-2xl" style={{ color: cyberNeon }}>${(cartTotal || 0).toFixed(0)}</span>
