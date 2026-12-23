@@ -26,9 +26,9 @@ serve(async (req) => {
         <style>
           body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
           .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-          .header { background: #8246C0; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+          .header { background: #2671DE; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
           .content { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
-          .dns-record { background: white; padding: 15px; margin: 10px 0; border-left: 4px solid #8246C0; }
+          .dns-record { background: white; padding: 15px; margin: 10px 0; border-left: 4px solid #2671DE; }
           .code { font-family: monospace; background: #eee; padding: 2px 6px; border-radius: 3px; }
           .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 15px 0; }
           .step { margin: 20px 0; padding: 15px; background: white; border-radius: 6px; }

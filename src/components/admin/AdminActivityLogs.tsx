@@ -139,7 +139,7 @@ export const AdminActivityLogs = () => {
       case 'email_contact':
         return <Mail className="w-4 h-4 text-blue-500" />;
       case 'export_users':
-        return <Building className="w-4 h-4 text-purple-500" />;
+        return <Building className="w-4 h-4 text-primary" />;
       default:
         return <Shield className="w-4 h-4 text-gray-500" />;
     }

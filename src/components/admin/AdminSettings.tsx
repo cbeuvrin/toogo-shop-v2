@@ -353,7 +353,7 @@ export const AdminSettings = () => {
                       />
                     </div>
                   </div>
-                  <Button onClick={handleSaveSettings} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+                  <Button onClick={handleSaveSettings} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-[30px]">
                     Guardar Configuración
                   </Button>
                 </CardContent>
@@ -492,7 +492,7 @@ export const AdminSettings = () => {
                     </div>
                   </div>
                   
-                  <Button onClick={handleSaveSettings} className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]">
+                  <Button onClick={handleSaveSettings} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-[30px]">
                     Guardar Configuración de Seguridad
                   </Button>
                 </CardContent>
@@ -665,7 +665,7 @@ export const AdminSettings = () => {
                       <Button 
                         onClick={handleSaveTemplates} 
                         disabled={templatesLoading}
-                        className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]"
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-[30px]"
                       >
                         {templatesLoading ? (
                           <>
@@ -833,7 +833,7 @@ export const AdminSettings = () => {
 
                       <Button 
                         onClick={savePricing} 
-                        className="bg-purple-600 hover:bg-purple-700 text-white rounded-[30px]"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-[30px]"
                       >
                         Guardar Precios
                       </Button>

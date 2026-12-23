@@ -58,7 +58,7 @@ export const PlanPromoAdmin = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Gift className="w-5 h-5 text-purple-600" />
+          <Gift className="w-5 h-5 text-primary" />
           Promo de lanzamiento — {PROMO_CODE}
         </CardTitle>
         <CardDescription>
@@ -89,7 +89,7 @@ export const PlanPromoAdmin = () => {
                 <span className="text-muted-foreground">{used} / {max} · quedan {remaining}</span>
               </div>
               <div className="h-3 rounded-full bg-muted overflow-hidden">
-                <div className="h-full rounded-full bg-purple-600 transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
               </div>
               {remaining === 0 && <p className="text-sm text-amber-600 mt-2">Se agotaron los cupos. La promo ya no otorga planes.</p>}
             </div>

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { Gift, Check, Loader2 } from "lucide-react";
 
-const PURPLE = "#8346C1";
+const BLUE = "#2671DE"; // azul de Toogi
 
 interface PlanPromoModalProps {
   /** Se abre cuando hay un tenant recién creado. */
@@ -86,7 +86,7 @@ export const PlanPromoModal = ({ open, tenantId, onDone }: PlanPromoModalProps) 
       <DialogContent className="sm:max-w-md rounded-3xl text-center p-8">
         {success ? (
           <div className="py-6">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5" style={{ backgroundColor: PURPLE }}>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5" style={{ backgroundColor: BLUE }}>
               <Check className="w-8 h-8 text-white" />
             </div>
             <h2 className="text-2xl font-black mb-2">¡Listo! 🎉</h2>
@@ -95,14 +95,14 @@ export const PlanPromoModal = ({ open, tenantId, onDone }: PlanPromoModalProps) 
         ) : (
           <>
             <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#F3EDFB" }}>
-              <Gift className="w-8 h-8" style={{ color: PURPLE }} />
+              <Gift className="w-8 h-8" style={{ color: BLUE }} />
             </div>
             <h2 className="text-2xl font-black mb-2">¡Eres de las primeras tiendas! 🎁</h2>
             <p className="text-gray-600 mb-1">
               {promo.title || `Llévate el plan ${promo.plan_grant} gratis por 1 año.`}
             </p>
             {typeof promo.remaining === "number" && (
-              <p className="text-sm font-semibold mb-5" style={{ color: PURPLE }}>
+              <p className="text-sm font-semibold mb-5" style={{ color: BLUE }}>
                 Quedan {promo.remaining} de 100 lugares
               </p>
             )}
@@ -117,7 +117,7 @@ export const PlanPromoModal = ({ open, tenantId, onDone }: PlanPromoModalProps) 
                 onClick={apply}
                 disabled={applying || !code.trim()}
                 className="rounded-full px-6 font-bold text-white"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: BLUE }}
               >
                 {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : "Aplicar"}
               </Button>

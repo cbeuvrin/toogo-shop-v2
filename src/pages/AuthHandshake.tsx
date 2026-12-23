@@ -77,10 +77,10 @@ const AuthHandshake = () => {
   }, [status, navigate, toast]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-pink-50">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#8246C0]" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
         
         {status === 'processing' && (

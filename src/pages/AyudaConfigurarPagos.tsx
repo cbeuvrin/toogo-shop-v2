@@ -40,7 +40,7 @@ const AyudaConfigurarPagos = () => {
   }, [searchParams]);
 
   const tabClass = (tab: Provider) =>
-    `rounded-[30px] min-w-[180px] ${activeTab === tab ? 'bg-purple-600 hover:bg-purple-700 text-white' : ''}`;
+    `rounded-[30px] min-w-[180px] ${activeTab === tab ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : ''}`;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#E0E0E0' }}>
@@ -165,7 +165,7 @@ const AyudaConfigurarPagos = () => {
                   aprueba, el pedido aparece en <strong>Órdenes</strong> como pagado.
                 </p>
                 <div className="bg-muted/50 border rounded-lg p-4 flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p className="text-sm">
                     ¿Lo tenías configurado con claves? Si en <strong>Pagos</strong> ves{' '}
                     <strong>«Método antiguo»</strong>, da clic en <strong>«Reconectar con MercadoPago»</strong>.
@@ -217,7 +217,7 @@ const AyudaConfigurarPagos = () => {
                   <strong>Órdenes</strong>, o pídeselo a Toogi por WhatsApp: «marca el pedido de Ana como pagado».
                 </p>
                 <div className="bg-muted/50 border rounded-lg p-4 flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <p className="text-sm">
                     Antes de enviar, revisa en la app de tu banco que el dinero sí llegó. Una captura de
                     pantalla no es un pago.

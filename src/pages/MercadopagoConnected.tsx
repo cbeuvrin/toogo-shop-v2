@@ -55,12 +55,12 @@ export default function MercadopagoConnected() {
   }, [searchParams, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="max-w-md w-full">
         <CardContent className="p-8 text-center">
           {status === "processing" && (
             <>
-              <Loader2 className="w-12 h-12 text-purple-600 mx-auto mb-4 animate-spin" />
+              <Loader2 className="w-12 h-12 text-primary mx-auto mb-4 animate-spin" />
               <h2 className="text-xl font-bold text-gray-900 mb-2">Conectando MercadoPago...</h2>
               <p className="text-sm text-gray-600">Estamos guardando tu autorización. Esto toma unos segundos.</p>
             </>

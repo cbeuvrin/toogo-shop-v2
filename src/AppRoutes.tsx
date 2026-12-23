@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import React, { Suspense } from "react";
 import { LoadingScreen } from "./components/ui/LoadingScreen";
 import { SmartHomePage } from "./components/SmartHomePage";
+import { ToogoPage } from "./components/ToogoPage";
 
 // Lazy loading of pages for code splitting optimization
 const Index = React.lazy(() => import("./pages/Index"));
@@ -48,25 +49,25 @@ export const AppRoutes = () => {
                 <Route path="/landing-original" element={<LandingOriginal />} />
 
                 {/* Lazy loaded routes */}
-                <Route path="/auth" element={<Auth />} />
+                <Route path="/auth" element={<ToogoPage><Auth /></ToogoPage>} />
                 <Route path="/tienda" element={<Tienda />} />
                 <Route path="/catalogo" element={<Catalogo />} />
                 <Route path="/dashboard" element={<Dashboard3 />} />
-                <Route path="/admin" element={<Admin />} />
+                <Route path="/admin" element={<ToogoPage><Admin /></ToogoPage>} />
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/payment-error" element={<PaymentError />} />
-                <Route path="/store-being-created" element={<StoreBeingCreated />} />
-                <Route path="/auth/handshake" element={<AuthHandshake />} />
+                <Route path="/store-being-created" element={<ToogoPage><StoreBeingCreated /></ToogoPage>} />
+                <Route path="/auth/handshake" element={<ToogoPage><AuthHandshake /></ToogoPage>} />
                 <Route path="/subdomain-demo" element={<SubdomainAvailablePage subdomain="test123" />} />
-                <Route path="/terminos-condiciones" element={<TerminosCondiciones />} />
-                <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
-                <Route path="/liberacion-responsabilidad" element={<LiberacionResponsabilidad />} />
-                <Route path="/ayuda/configurar-pagos" element={<AyudaConfigurarPagos />} />
-                <Route path="/mercadopago-connected" element={<MercadopagoConnected />} />
+                <Route path="/terminos-condiciones" element={<ToogoPage><TerminosCondiciones /></ToogoPage>} />
+                <Route path="/politica-privacidad" element={<ToogoPage><PoliticaPrivacidad /></ToogoPage>} />
+                <Route path="/liberacion-responsabilidad" element={<ToogoPage><LiberacionResponsabilidad /></ToogoPage>} />
+                <Route path="/ayuda/configurar-pagos" element={<ToogoPage><AyudaConfigurarPagos /></ToogoPage>} />
+                <Route path="/mercadopago-connected" element={<ToogoPage><MercadopagoConnected /></ToogoPage>} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/precios" element={<Precios />} />
-                <Route path="/soporte" element={<Soporte />} />
+                <Route path="/soporte" element={<ToogoPage><Soporte /></ToogoPage>} />
                 <Route path="/product/:slug" element={<ProductDetail />} />
                 <Route path="/crear" element={<StudioPage />} />
                 <Route path="/crear/preview" element={<StudioPreviewPage />} />
