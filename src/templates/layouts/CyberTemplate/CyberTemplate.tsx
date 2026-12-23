@@ -11,7 +11,7 @@ import { heroFontFamily } from "@/lib/heroFonts";
 import { makeStyleFor } from "@/lib/heroStyleFor";
 import { storeDisplayName } from "@/utils/storeDisplayName";
 import { tickerTextFor } from "@/templates/storeTexts";
-import { footerTextColors } from "@/utils/contrastColor";
+import { footerTextColors, readableOn } from "@/utils/contrastColor";
 
 export const CyberTemplate = (props: any) => {
     const {
@@ -71,8 +71,10 @@ export const CyberTemplate = (props: any) => {
     const cyberBg = settings?.store_background_color || '#0A0A14';
     const cyberSurface = '#13131E';
     const cyberBorder = '#2A2A3E';
-    const cyberNeon = settings?.primary_color || '#00F5FF';
-    const cyberMagenta = settings?.secondary_color || '#FF00E5';
+    // Los acentos se leen sobre el fondo oscuro: un color de marca muy oscuro
+    // (p. ej. negro) se aclara lo justo; si ya se lee, se queda igual.
+    const cyberNeon = readableOn(settings?.primary_color || '#00F5FF', cyberBg, 4.5);
+    const cyberMagenta = readableOn(settings?.secondary_color || '#FF00E5', cyberBg, 3);
     const cyberText = '#E8E8F0';
     const cyberMuted = '#8888A0';
     // Footer adapta sus colores SOLO si el dueño cambia el fondo del footer
@@ -86,6 +88,11 @@ export const CyberTemplate = (props: any) => {
 
     const heroTitle = props.welcomeTitle || settings?.welcome_title || 'FUTURO\nDIGITAL.\nDISEÑADO\nHOY.';
     const heroMessage = props.welcomeMessage || settings?.welcome_message || 'Productos del mañana. Tecnología que se adelanta. Bienvenido al perímetro.';
+
+    // El título va grande, pero ninguna palabra se parte a la mitad («BIENVENID-O»):
+    // en escritorio (media pantalla) el tamaño baja según la palabra más larga.
+    const longestWord = Math.max(0, ...String(heroTitle).split(/\s+/).map((w) => w.length));
+    const heroTitleSize = longestWord <= 8 ? 'lg:text-7xl xl:text-8xl' : longestWord <= 10 ? 'lg:text-6xl xl:text-7xl 2xl:text-8xl' : 'lg:text-5xl xl:text-6xl 2xl:text-7xl';
 
     const heroBanner = banners?.[0];
     const topCategories = categories?.filter((c: any) => !c.parent_id && c.show_on_home !== false).slice(0, 5) || [];
@@ -205,7 +212,7 @@ export const CyberTemplate = (props: any) => {
                                     {els?.heroBadge?.text || 'SYSTEM ONLINE'}
                                 </div>
                                 )}
-                                <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black leading-[0.95] tracking-tight uppercase whitespace-pre-line break-words mb-6"
+                                <h1 className={`text-4xl sm:text-5xl md:text-7xl ${heroTitleSize} font-black leading-[0.95] tracking-tight uppercase whitespace-pre-line break-words mb-6`}
                                     style={styleFor('title').color ? styleFor('title') : {
                                         background: `linear-gradient(135deg, ${cyberText} 0%, ${cyberNeon} 50%, ${cyberMagenta} 100%)`,
                                         WebkitBackgroundClip: 'text',
@@ -340,7 +347,7 @@ export const CyberTemplate = (props: any) => {
                                         )}
                                     </div>
                                     <div className="p-4">
-                                        <h3 className="text-sm font-bold uppercase tracking-tight line-clamp-1 mb-1" style={cardTextStyle}>{product.title || product.name}</h3>
+                                        <h3 className="text-sm font-bold uppercase tracking-tight line-clamp-2 mb-1" style={cardTextStyle}>{product.title || product.name}</h3>
                                         <div className="flex items-center justify-between">
                                             {isQuoteOnly ? (
                                                 <span className="text-base font-black italic" style={{ color: cyberNeon }}>A cotizar</span>
@@ -444,7 +451,7 @@ export const CyberTemplate = (props: any) => {
                                         )}
                                     </div>
                                     <div className="p-4">
-                                        <h3 className="text-sm font-bold uppercase tracking-tight line-clamp-1 mb-1" style={cardTextStyle}>{product.title || product.name}</h3>
+                                        <h3 className="text-sm font-bold uppercase tracking-tight line-clamp-2 mb-1" style={cardTextStyle}>{product.title || product.name}</h3>
                                         <div className="flex items-center justify-between">
                                             {isQuoteOnly ? (
                                                 <span className="text-base font-black italic" style={{ color: cyberNeon }}>A cotizar</span>

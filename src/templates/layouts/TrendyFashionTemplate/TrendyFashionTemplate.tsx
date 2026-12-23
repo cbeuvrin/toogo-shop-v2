@@ -14,6 +14,17 @@ import { storeDisplayName } from "@/utils/storeDisplayName";
 import { tickerTextFor } from "@/templates/storeTexts";
 import { getHeroShapeRadius } from "@/lib/heroShapes";
 
+
+// Insignia giratoria del hero: el nombre da la vuelta completa al círculo sin
+// encimarse ni cortarse, sea corto («Moda») o largo (varias palabras).
+const BADGE_LEN = 228; // ≈ largo del círculo (r = 37)
+const badgeText = (name?: string) => {
+    const unit = `${name || 'Fashion'} • `;
+    const text = unit.repeat(Math.max(1, Math.round(26 / unit.length)));
+    const fontSize = Math.min(10.5, BADGE_LEN / (text.length * 0.93));
+    return { text, fontSize, letterSpacing: fontSize / 3 };
+};
+
 export const TrendyFashionTemplate = (props: any) => {
     const {
         storeData,
@@ -294,9 +305,14 @@ export const TrendyFashionTemplate = (props: any) => {
                                 <defs>
                                     <path id="circle-path" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
                                 </defs>
-                                <text className="fill-gray-600" fontSize="10.5" letterSpacing="3.5">
-                                    <textPath href="#circle-path">{settings?.store_name ? `${settings.store_name} • ${settings.store_name} • ` : 'Fashion • Fashion • Fashion • '}</textPath>
-                                </text>
+                                {(() => {
+                                    const b = badgeText(settings?.store_name);
+                                    return (
+                                        <text className="fill-gray-600" fontSize={b.fontSize} letterSpacing={b.letterSpacing}>
+                                            <textPath href="#circle-path" textLength={BADGE_LEN} lengthAdjust="spacing">{b.text}</textPath>
+                                        </text>
+                                    );
+                                })()}
                                 <circle cx="50" cy="50" r="8" fill="#f5e6d3" />
                             </svg>
                         </div>

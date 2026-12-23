@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 're
 import { X } from 'lucide-react';
 
 // En el celular no cabe la tienda al lado del chat, y partir la pantalla
-// estorbaba: en cuanto sale la tienda (paso Diseño) aparece un botón debajo de
-// la barra de avance que sube la vista previa (MobilePreviewSheet); se cierra
-// con la X, tocando fuera o deslizando.
+// estorbaba: la vista previa sube desde abajo (MobilePreviewSheet). En el paso
+// Diseño sube sola y ahí mismo se elige el diseño (MobileDesignPicker); después
+// se vuelve a abrir con el botón debajo de la barra de avance. Se cierra con la
+// X, tocando fuera o deslizando.
 
 // Desde qué ancho el Estudio usa el diseño de escritorio (lg de Tailwind).
 const DESKTOP_QUERY = '(min-width: 1024px)';
@@ -35,7 +36,7 @@ export const MobilePreviewButton = ({ onOpen, label = 'Mira cómo va tu tienda' 
   </div>
 );
 
-export const MobilePreviewSheet = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => {
+export const MobilePreviewSheet = ({ onClose, children, label = 'Vista previa de tu tienda' }: { onClose: () => void; children: ReactNode; label?: string }) => {
   const [dragY, setDragY] = useState(0);
   const startY = useRef<number | null>(null);
 
@@ -62,7 +63,7 @@ export const MobilePreviewSheet = ({ onClose, children }: { onClose: () => void;
       <div className="absolute inset-0 bg-black/40 duration-200 animate-in fade-in" onClick={onClose} />
       <div
         role="dialog"
-        aria-label="Vista previa de tu tienda"
+        aria-label={label}
         className="absolute inset-x-0 bottom-0 top-[5dvh] flex flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl duration-300 animate-in slide-in-from-bottom"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: startY.current == null ? 'transform .2s' : 'none' }}
       >

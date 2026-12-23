@@ -30,7 +30,7 @@ function productImage(p: DesignProposal, index: number): string {
   <rect width="800" height="1000" fill="url(#g)"/>
   <circle cx="${cx}" cy="260" r="220" fill="#FFFFFF" fill-opacity="0.18"/>
   <circle cx="${800 - cx}" cy="820" r="260" fill="#FFFFFF" fill-opacity="0.12"/>
-  <text x="400" y="560" font-size="260" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>
+  <text x="400" y="430" font-size="240" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>
 </svg>`);
 }
 
@@ -81,6 +81,25 @@ const NARROW_HERO: Record<string, NarrowHero> = {
   },
 };
 
+// Banners de en medio (no el hero) cuando la caja es angosta, como en celular.
+// Con texto encima (Mediterráneo, Adriático, Índico, Pacífico, Bauhaus) el emoji
+// va chico en la esquina para no taparlo; sin texto (carrusel de Atlántico,
+// collage de Nature) va al centro para que no quede cortado en la orilla.
+const CORNER_EMOJI = new Set(['minimal', 'fashion', 'fashion_hero', 'simple_live', 'bauhaus']);
+const CENTER_EMOJI = new Set(['default', 'nature']);
+
+// Parte un texto en renglones de hasta `max` letras (sin cortar palabras); como
+// mucho `limit` renglones. Los SVG no acomodan el texto solos.
+const wrapWords = (text: string, max: number, limit: number): string[] => {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return lines.slice(0, limit);
+};
+
 // Banner de muestra: un degradado suave (claro u oscuro según la paleta) para
 // que el título del hero, que va encima en casi todas las plantillas, se lea.
 // Atlántico no pone texto encima del banner, así que ahí el título va dentro.
@@ -111,6 +130,62 @@ function bannerImage(p: DesignProposal, variant: number, isHero = false): string
   <circle cx="180" cy="760" r="260" ${shade}/>
   <text x="1250" y="400" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>`;
   const gradient = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`;
+  if (withTitle) {
+    // Atlántico lleva el título dentro de la imagen. En celular la caja es casi
+    // cuadrada (4:3) y la imagen ancha se recortaba a los lados, con todo y
+    // título; ahí se usa un lienzo de 800×600 con el texto en renglones cortos,
+    // escalado completo (meet) para que nunca se corte.
+    // Las flechas del carrusel van a media altura (≈ y 255–345 de este lienzo):
+    // título y subtítulo quedan arriba de ellas.
+    const titleLines = p.heroTitle.split('\n').flatMap((l) => wrapWords(l, 15, 3)).slice(0, 3);
+    const subLines = wrapWords(p.heroMessage, 40, 2);
+    const subTop = 88 + (titleLines.length - 1) * 72 + 46;
+    const narrowText = `${titleLines.map((l, i) => `<text x="56" y="${88 + i * 72}" font-size="64" font-weight="700" font-family="Georgia, 'Times New Roman', serif" fill="${titleColor}">${escapeXml(l)}</text>`).join('')}
+  ${subLines.map((l, i) => `<text x="58" y="${subTop + i * 34}" font-size="26" font-family="Helvetica, Arial, sans-serif" fill="${subColor}">${escapeXml(l)}</text>`).join('')}`;
+    const narrowArt = `<circle cx="660" cy="490" r="95" ${light(0.22)}/>
+  <circle cx="760" cy="380" r="45" ${light(0.16)}/>
+  <circle cx="60" cy="600" r="150" ${shade}/>
+  <text x="660" y="500" font-size="120" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>`;
+    return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">
+  <style>.n{display:none}@media (max-aspect-ratio: 2/1){.w{display:none}.n{display:inline}}</style>
+  ${gradient}
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <svg class="w" width="100%" height="100%" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice">
+  ${art}${title}
+  </svg>
+  <svg class="n" width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+  ${narrowArt}
+  ${narrowText}
+  </svg>
+</svg>`);
+  }
+  const sideMode = !isHero && !withTitle ? (CORNER_EMOJI.has(p.templateId) ? 'corner' : CENTER_EMOJI.has(p.templateId) ? 'center' : null) : null;
+  if (sideMode) {
+    const ratio = sideMode === 'corner' ? '4/1' : '2/1';
+    const narrowArt = sideMode === 'corner'
+      ? `<svg class="n" width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+  <circle cx="820" cy="160" r="260" ${light(0.18)}/>
+  <circle cx="140" cy="900" r="300" ${shade}/>
+  </svg>
+  <svg class="n" width="100%" height="100%" viewBox="0 0 400 400" preserveAspectRatio="xMaxYMin meet">
+  <circle cx="335" cy="65" r="48" ${light(0.3)}/>
+  <text x="335" y="70" font-size="56" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>
+  </svg>`
+      : `<svg class="n" width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+  <circle cx="500" cy="500" r="300" ${light(0.22)}/>
+  <circle cx="760" cy="230" r="110" ${light(0.16)}/>
+  <text x="500" y="520" font-size="300" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text>
+  </svg>`;
+    return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">
+  <style>.n{display:none}@media (max-aspect-ratio: ${ratio}){.w{display:none}.n{display:inline}}</style>
+  ${gradient}
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <svg class="w" width="100%" height="100%" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice">
+  ${art}
+  </svg>
+  ${narrowArt}
+</svg>`);
+  }
   const narrow = isHero ? NARROW_HERO[p.templateId] : undefined;
   if (narrow) {
     // Sin width/height/viewBox en la raíz: la imagen toma el tamaño de su caja y
