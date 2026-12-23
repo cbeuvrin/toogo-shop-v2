@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Camera, ChevronDown, ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, Share2, ShoppingBag, Truck, Wallet, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
@@ -189,15 +189,31 @@ const firstNameOf = (meta: Record<string, unknown> | undefined) => {
 const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\s+/gm, '');
 
 // Saludo grande, el mensaje y una tarjeta que abre la cámara o la galería.
+// Bienvenida y pasos: la carita de Toogi a un lado, como sus mensajes del chat.
+// El saludo va grande; lo que dice, en su burbuja; debajo, la tarjeta y los botones.
+const ToogiSide = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-start gap-2 pt-1 duration-300 animate-in fade-in slide-in-from-bottom-2 lg:gap-2.5">
+    <div className="w-8 shrink-0 lg:w-10"><ToogiAvatar className="h-8 w-8 lg:h-10 lg:w-10" /></div>
+    <div className="min-w-0 flex-1 space-y-3">{children}</div>
+  </div>
+);
+
+const ToogiSays = ({ greet, name, ink, text }: { greet: boolean; name: string; ink: string; text: string }) => (
+  <>
+    {greet && <p className="pt-0.5 text-[28px] font-light leading-tight tracking-tight" style={{ color: ink }}>{name ? `Hola, ${name}` : 'Hola'}</p>}
+    <div className={`relative w-fit rounded-[22px] bg-white px-3.5 py-2.5 text-[13px] leading-[1.6] text-gray-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ${greet ? '' : 'rounded-tl-lg'}`}>
+      {!greet && <span aria-hidden className="absolute -left-1.5 top-2.5 h-4 w-4 rounded-full bg-white" />}
+      <span className="relative">{text}</span>
+    </div>
+  </>
+);
+
 const StartBlock = ({ kind, name, accent, disabled, onPhoto }: { kind: StartKind; name: string; accent: string; disabled: boolean; onPhoto: () => void }) => {
   const ink = inkFor(accent);
   const copy = START[kind];
   return (
-    <div className="space-y-3 pt-1 duration-300 animate-in fade-in slide-in-from-bottom-2">
-      <div className="px-0.5">
-        <p className="text-[28px] font-light leading-tight tracking-tight" style={{ color: ink }}>{name ? `Hola, ${name}` : 'Hola'}</p>
-        <p className="mt-2 text-[14px] leading-[1.6] text-gray-800">{copy.text}</p>
-      </div>
+    <ToogiSide>
+      <ToogiSays greet name={name} ink={ink} text={copy.text} />
       <button
         onClick={onPhoto}
         disabled={disabled}
@@ -215,7 +231,7 @@ const StartBlock = ({ kind, name, accent, disabled, onPhoto }: { kind: StartKind
           <span className="mt-1 block text-[13px] leading-[1.5] text-gray-600">{copy.hint}</span>
         </span>
       </button>
-    </div>
+    </ToogiSide>
   );
 };
 
@@ -249,11 +265,8 @@ const StepBlock = ({ view, greet, name, accent, disabled, labelFor, onChoose }: 
   );
   const below = [...view.more, ...(view.canSkip ? [{ id: 'skip', label: 'Ahora no' }] : [])];
   return (
-    <div className="space-y-3 pt-1 duration-300 animate-in fade-in slide-in-from-bottom-2">
-      <div className="px-0.5">
-        {greet && <p className="text-[28px] font-light leading-tight tracking-tight" style={{ color: ink }}>{name ? `Hola, ${name}` : 'Hola'}</p>}
-        <p className={`${greet ? 'mt-2 ' : ''}text-[14px] leading-[1.6] text-gray-800`}>{view.toogi}</p>
-      </div>
+    <ToogiSide>
+      <ToogiSays greet={greet} name={name} ink={ink} text={view.toogi} />
       {view.primary ? (
         <button
           onClick={() => onChoose(view.primary!)}
@@ -266,7 +279,7 @@ const StepBlock = ({ view, greet, name, accent, disabled, labelFor, onChoose }: 
       ) : (
         <div className="rounded-[22px] border-2 border-dashed bg-white/80 p-4" style={{ borderColor: soft }}>
           <div className="flex items-center gap-3.5">{head}</div>
-          <div className="mt-3 flex flex-wrap gap-2 sm:pl-[62px]">
+          <div className="mt-3 flex flex-wrap gap-2">
             {view.options.map((c) => (
               <button
                 key={c.id}
@@ -295,7 +308,7 @@ const StepBlock = ({ view, greet, name, accent, disabled, labelFor, onChoose }: 
           ))}
         </div>
       )}
-    </div>
+    </ToogiSide>
   );
 };
 
@@ -708,7 +721,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                 </div>
               )}
               {i === welcomeAt && m.start && (
-                <div className="flex flex-col items-start gap-2 pt-0.5">
+                <div className="flex flex-col items-start gap-2 pl-10 pt-0.5 lg:pl-[50px]">
                   {suggestions.map((s) => (
                     <button
                       key={s.label}
