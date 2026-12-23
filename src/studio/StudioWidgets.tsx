@@ -366,17 +366,12 @@ export const DesignsWidget = ({
           <button onClick={() => go(-1)} aria-label="Diseño anterior" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <div className="relative hidden min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-900 bg-gray-100 ring-2 ring-gray-900/10 lg:block">
+          <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-900 bg-gray-100 ring-2 ring-gray-900/10">
             {tpl && <img key={tpl.id} src={tpl.thumbnail} alt="" className="aspect-[16/10] w-full object-cover object-top duration-300 animate-in fade-in" />}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2 pt-7 text-white">
               <p className="text-sm font-semibold leading-tight">{templateLabel(current.templateId)}</p>
               <p className="truncate text-[11px] opacity-90">{TEMPLATE_HINTS[current.templateId]}</p>
             </div>
-          </div>
-          {/* Celular: la tienda real ya se ve arriba; aquí solo el nombre del diseño */}
-          <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-center lg:hidden">
-            <p className="text-sm font-semibold leading-tight text-gray-900">{templateLabel(current.templateId)}</p>
-            <p className="truncate text-[11px] text-gray-500">{TEMPLATE_HINTS[current.templateId]}</p>
           </div>
           <button onClick={() => go(1)} aria-label="Siguiente diseño" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-900">
             <ChevronRight className="h-4 w-4" />

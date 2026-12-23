@@ -13,7 +13,7 @@ import { directionsKey, directionToProposal, fetchDirections } from './aiDirecti
 import { logoKey, logoSizes, logoSpecFor, makeLogo, type MadeLogo } from './logoMaker';
 import { createStoreFromStudio, dashboardHandshakeUrl, type CreateProgress, type CreateStepId } from './studioCreate';
 import { PreviewCanvas, type CanvasView, type Device } from './PreviewCanvas';
-import { MobileLivePreview, MobilePreviewSheet, MobilePreviewTab, useIsDesktop } from './MobilePreview';
+import { MobilePreviewButton, MobilePreviewSheet, useIsDesktop } from './MobilePreview';
 import { DesignsWidget, LogoWidget, NameWidget, PaymentsWidget, ProductsWidget, StyleWidget } from './StudioWidgets';
 import { AccountWidget, CreatingWidget } from './AccountStep';
 import { canUseGoogleHere, isGoogleAuthEnabled } from '@/lib/googleAuth';
@@ -995,9 +995,9 @@ const StudioPage = () => {
             </div>
           </div>
 
-          {/* Celular, paso Diseño: la tienda en vivo arriba de los controles */}
-          {!isDesktop && step === 'diseno' && payload && (
-            <MobileLivePreview payload={payload} onExpand={() => { setView('tienda'); setMobilePreview(true); }} />
+          {/* Celular: en cuanto sale la tienda, un botón para verla (sin partir la pantalla) */}
+          {!isDesktop && payload && !busy && (
+            <MobilePreviewButton onOpen={() => setMobilePreview(true)} />
           )}
 
           <div className="relative flex-1 space-y-3 overflow-y-auto px-4 py-5">
@@ -1016,11 +1016,6 @@ const StudioPage = () => {
             <div ref={endRef} />
           </div>
 
-          {/* Celular, pasos después de Diseño: pestaña que sube la vista previa */}
-          {!isDesktop && payload && step !== 'diseno' && !busy && (
-            <MobilePreviewTab onOpen={() => setMobilePreview(true)} label={view === 'panel' ? 'Ver mi panel' : 'Ver mi tienda'} />
-          )}
-
           {!busy && step !== 'cuenta' && (
             <div className="relative px-3 pb-3 pt-1">
               <Composer
@@ -1035,7 +1030,7 @@ const StudioPage = () => {
           )}
         </section>
 
-        {/* Vista previa (escritorio). En el celular no se monta: ahí va la de arriba o la pestaña. */}
+        {/* Vista previa (escritorio). En el celular no se monta: ahí va el botón «Mira cómo va tu tienda». */}
         {isDesktop && (
         <section className="min-w-0 flex-1">
           <PreviewCanvas
