@@ -352,7 +352,7 @@ export const FashionHeroTemplate = (props: any) => {
                     Indico per-element editor (props.heroStyles.{eyebrow|title|message|cta1|cta2}). */}
                 {(() => {
                   const s = props.heroStyles || {};
-                  const styleFor = makeStyleFor(s, { heroSurface: props.sectionBg?.hero || '#ffffff' });
+                  const styleFor = makeStyleFor(s, { heroSurface: props.sectionBg?.hero || '#ffffff', heroInk: '#000000' });
                   return (
                     <div className="w-full lg:w-2/5 flex flex-col justify-center px-6 sm:px-8 md:px-14 py-12 sm:py-16 bg-white min-w-0" style={{ backgroundColor: props.sectionBg?.hero || undefined }}>
                         <p

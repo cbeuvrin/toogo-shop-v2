@@ -82,7 +82,24 @@ export interface StyleForOptions {
   heroSurface?: string | null;
   /** Fondo del pie de página. */
   footerSurface?: string | null;
+  /**
+   * Color propio del diseño para los textos del hero cuando no hay uno guardado
+   * (el de sus clases, p. ej. text-gray-900). Si no se lee sobre `heroSurface`
+   * (el vendedor oscureció la portada), esos textos pasan a negro o blanco. Si se
+   * lee, no se toca nada y el diseño se ve como siempre.
+   */
+  heroInk?: string;
 }
+
+/** Negro o blanco, el que mejor se lea sobre `surface`. */
+export function inkOn(surface?: string | null): '#111111' | '#FFFFFF' {
+  const dark = contrastRatio('#111111', surface) ?? 21;
+  const light = contrastRatio('#FFFFFF', surface) ?? 0;
+  return dark >= light ? '#111111' : '#FFFFFF';
+}
+
+// El color propio del diseño debe leerse como texto grande (3:1).
+const DESIGN_INK_MIN_CONTRAST = 3;
 
 export type StyleFor = (k: string) => CSSProperties;
 
@@ -107,6 +124,12 @@ export function makeStyleFor(els: any, opts: StyleForOptions = {}): StyleFor {
         color = surface === 'photo' ? readableOn(color, '#000000', PHOTO_MIN_CONTRAST) : readableOn(color, surface);
       }
       if (color) st.color = color;
+    }
+    const surface = opts.heroSurface;
+    if (!st.color && !e.bgColor && opts.heroInk && surface && surface !== 'photo'
+      && TEXT_KEYS_ON_SURFACE.test(k) && !k.startsWith('footer')
+      && !readableOn(opts.heroInk, surface, DESIGN_INK_MIN_CONTRAST)) {
+      st.color = inkOn(surface);
     }
     return st;
   };

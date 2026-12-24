@@ -84,7 +84,7 @@ export const FashionTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     // All optional overrides — undefined keeps the template's default look.
     const els = props.heroStyles || {};
-    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || '#ffffff', footerSurface: props.sectionBg?.footer || footerBgColor });
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || '#ffffff', heroInk: '#000000', footerSurface: props.sectionBg?.footer || footerBgColor });
     // Buttons route to catalog / a category / a custom link (same as Indico).
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};

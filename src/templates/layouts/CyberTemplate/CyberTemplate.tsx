@@ -106,7 +106,7 @@ export const CyberTemplate = (props: any) => {
     // Indico-level per-element styles (hero.styles[key]) + per-section backgrounds.
     const els = props.heroStyles || {};
     const { style: cardTextStyle } = useCardStyle();
-    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || cyberBg, footerSurface: footerCustomBg || cyberSurface });
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || cyberBg, heroInk: '#E8E8F0', footerSurface: footerCustomBg || cyberSurface });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) { window.open(cfg.customUrl, '_blank', 'noopener,noreferrer'); return; }

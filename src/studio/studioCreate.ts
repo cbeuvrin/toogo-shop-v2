@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { applyThemeProposal, mergeVisual } from '@/lib/applyThemeProposal';
+import { TEMPLATES } from '@/lib/templatesCatalog';
 import { cleanLogoBlob } from '@/utils/cleanLogo';
 import { luminance, styleById } from './designEngine';
 import { dataUrlToBlob, logoSizes, logoSpecFor, makeLogo, type LogoSpec, type MadeLogo } from './logoMaker';
@@ -102,8 +103,6 @@ function describeForAI(brief: StudioBrief): string {
 // la IA les hace fotos de ejemplo (con el aviso encima) y Toogi pregunta en el
 // panel si se quedan. Nature: las 3 de «Nuestra Historia» (espacios 1 a 3).
 const STORY_PHOTOS: Record<string, number> = { nature: 3 };
-// Diseños con el título de la portada junto a la foto, sobre fondo liso.
-const TITLE_BESIDE_PHOTO = new Set(['aurora', 'terracota', 'orbita', 'bazar', 'glow']);
 
 export interface CreateResult {
   tenantId: string;
@@ -244,10 +243,9 @@ export async function createStoreFromStudio(
     // La vista previa pinta el título del hero con el color de la marca sobre un
     // banner claro de muestra; el banner real de la IA es una foto (casi siempre
     // oscura), donde ese color no se lee. Con banner de IA, el título va blanco,
-    // salvo en los diseños donde el título va junto a la foto sobre fondo liso
-    // (Aurora, Terracota, Órbita, Bazar, Glow): ahí el blanco no se lee y se
-    // queda el color de la vista previa.
-    const whiteTitle = bannerMade && !TITLE_BESIDE_PHOTO.has(proposal.templateId);
+    // pero solo en los diseños con el título encima de la foto (heroText del
+    // catálogo); en los demás el blanco no se lee y se queda el de la vista previa.
+    const whiteTitle = bannerMade && TEMPLATES.find((t) => t.id === proposal.templateId)?.heroText === 'sobre_foto';
     await applyThemeProposal(tenantId, whiteTitle ? { ...proposal, heroTitleColor: '#FFFFFF' } : proposal);
     await applyAnnouncementColors(tenantId, proposal);
     // ai-quick-setup renombra la tienda con lo que propuso la IA: se respeta el nombre elegido.

@@ -80,7 +80,7 @@ export const BauhausTemplate = (props: any) => {
     const { style: cardTextStyle } = useCardStyle();
     // Only include keys that actually have a value, so merging with a base style
     // (e.g. { color: bauhausRed, ...styleFor(k) }) never wipes the base with undefined.
-    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || bauhausBg, footerSurface: props.sectionBg?.footer || bauhausBg });
+    const styleFor = makeStyleFor(els, { heroSurface: props.sectionBg?.hero || bauhausBg, heroInk: '#0A0A0A', footerSurface: props.sectionBg?.footer || bauhausBg });
     const ctaClick = (k: string) => () => {
         const cfg = els?.[k] || {};
         if (cfg.action === 'link' && cfg.customUrl) {
