@@ -30,6 +30,7 @@ const Blog = React.lazy(() => import("./pages/Blog"));
 const BlogPost = React.lazy(() => import("./pages/BlogPost"));
 const Soporte = React.lazy(() => import("./pages/Soporte"));
 const BajaRecordatorios = React.lazy(() => import("./pages/BajaRecordatorios"));
+const Invitacion = React.lazy(() => import("./pages/Invitacion"));
 const ProductDetail = React.lazy(() => import("./pages/ProductDetail"));
 // Estudio IA (rama studio): crear la tienda conversando, estilo Lovable.
 const StudioPage = React.lazy(() => import("./studio/StudioPage"));
@@ -70,6 +71,7 @@ export const AppRoutes = () => {
                 <Route path="/precios" element={<Precios />} />
                 <Route path="/soporte" element={<ToogoPage><Soporte /></ToogoPage>} />
                 <Route path="/baja" element={<ToogoPage><BajaRecordatorios /></ToogoPage>} />
+                <Route path="/invitacion" element={<ToogoPage><Invitacion /></ToogoPage>} />
                 <Route path="/product/:slug" element={<ProductDetail />} />
                 <Route path="/crear" element={<StudioPage />} />
                 <Route path="/crear/preview" element={<StudioPreviewPage />} />

@@ -5,6 +5,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { DEMO_STORE_ID } from '@/lib/constants';
 import type { Database } from '@/integrations/supabase/types';
+import { myStaffStores, type StoreAccess } from '@/lib/staff';
 
 type AppRole = Database['public']['Enums']['app_role'];
 type PlanType = Database['public']['Enums']['plan_type'];
@@ -14,6 +15,8 @@ interface Tenant {
   name: string;
   plan?: PlanType | 'pro';
   primary_host?: string;
+  /** Qué es la persona en esta tienda: dueño o empleado (con su rol). */
+  access?: StoreAccess;
 }
 
 // Helper to safely cast plan
@@ -31,6 +34,8 @@ interface TenantContextType {
   isLoading: boolean;
   userRole: AppRole | string | null; // Allow string for flexibility if DB has other values
   isSuperAdmin: boolean;
+  /** Qué es la persona en la tienda que está viendo (dueño, empleado con su rol o superadmin). */
+  access: StoreAccess | null;
 }
 
 const TenantContext = createContext<TenantContextType | undefined>(undefined);
@@ -191,7 +196,11 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
         return;
       }
 
-      if (!userRoles || userRoles.length === 0) {
+      // Tiendas donde es empleado (tenant_members). Solo las que tienen plan
+      // pagado: si el dueño vuelve al plan gratis, el empleado no entra.
+      const staffStores = (await myStaffStores()).filter((s) => s.activa);
+
+      if ((!userRoles || userRoles.length === 0) && staffStores.length === 0) {
         console.log('No roles found for user');
         setUserRole(null);
         setIsSuperAdmin(false);
@@ -200,7 +209,7 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
       }
 
       // Check if user is superadmin
-      const superAdminRole = userRoles.find(role => role.role === 'superadmin');
+      const superAdminRole = (userRoles ?? []).find(role => role.role === 'superadmin');
       const isSuperAdminUser = !!superAdminRole;
       setIsSuperAdmin(isSuperAdminUser);
 
@@ -269,7 +278,7 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
       } else {
         // Regular user: only their assigned tenants
         // Need to cast userRoles to access the joined 'tenants' property safely
-        const typedUserRoles = userRoles as Array<{
+        const typedUserRoles = (userRoles ?? []) as Array<{
           role: AppRole;
           tenant_id: string | null;
           tenants: { id: string; name: string; plan: PlanType; primary_host: string } | null | { id: string; name: string; plan: PlanType; primary_host: string }[];
@@ -313,24 +322,42 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
                 id: role.tenant_id!,
                 name: tenantDataRaw.name || 'Unnamed Tenant',
                 plan: plan,
-                primary_host: tenantDataRaw.primary_host
+                primary_host: tenantDataRaw.primary_host,
+                access: 'owner' as const
               };
             })
         );
 
         const validUserTenants = userTenants.filter((t): t is Tenant => t !== null);
+        // Las tiendas donde es empleado van después de las suyas.
+        for (const s of staffStores) {
+          if (validUserTenants.some(t => t.id === s.tenant_id)) continue;
+          validUserTenants.push({
+            id: s.tenant_id,
+            name: s.name || 'Tienda',
+            plan: safelyCastPlan(s.plan),
+            primary_host: s.primary_host ?? undefined,
+            access: s.role
+          });
+        }
 
         setAvailableTenants(validUserTenants);
 
-        // Set primary tenant (prioritize domain match, then non-demo, then first available)
+        // Set primary tenant (prioritize domain match, then the one chosen last
+        // time in the selector, then non-demo, then first available)
+        let targetTenantId: string | null = null;
         if (validUserTenants.length > 0) {
-          let targetTenantId = validUserTenants[0].id;
+          targetTenantId = validUserTenants[0].id;
 
           // 1. If we are on a specific subdomain (tenantId is set), try to match it
           const domainMatch = tenantId ? validUserTenants.find(t => t.id === tenantId) : null;
+          const savedTenantId = validUserTenants.length > 1 ? localStorage.getItem('selectedTenantId') : null;
+          const savedMatch = savedTenantId ? validUserTenants.find(t => t.id === savedTenantId) : null;
 
           if (domainMatch) {
             targetTenantId = domainMatch.id;
+          } else if (savedMatch) {
+            targetTenantId = savedMatch.id;
           } else {
             // 2. If no domain match, prefer any tenant that is NOT the Demo Store
             const realTenant = validUserTenants.find(t => t.id !== DEMO_STORE_ID);
@@ -358,7 +385,9 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
             return priorityA - priorityB;
           })[0];
 
-        const finalRole = highestRole?.role || null;
+        // Solo empleado (sin tienda propia): 'tenant_staff' para lo que pregunta
+        // por userRole; lo que ve en cada tienda lo dice `access`.
+        const finalRole = highestRole?.role || (staffStores.length > 0 ? 'tenant_staff' : null);
         setUserRole(finalRole);
 
         // Cache regular user data
@@ -366,7 +395,7 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
           role: finalRole,
           isSuperAdmin: false,
           tenants: validUserTenants,
-          currentTenantId: validUserTenants.length > 0 ? validUserTenants[0].id : null
+          currentTenantId: targetTenantId
         };
         localStorage.setItem(`user-role-${user.id}`, JSON.stringify(cacheData));
         localStorage.setItem(`user-role-timestamp-${user.id}`, Date.now().toString());
@@ -384,13 +413,19 @@ export const TenantProvider = ({ children }: TenantProviderProps) => {
     localStorage.setItem('selectedTenantId', tenantId);
   };
 
+  // Sin dato de la tienda (cache anterior a los empleados) es dueño, como siempre.
+  const access: StoreAccess | null = isSuperAdmin
+    ? 'superadmin'
+    : (availableTenants.find(t => t.id === currentTenantId)?.access ?? (userRole ? 'owner' : null));
+
   const value = {
     currentTenantId,
     availableTenants,
     setCurrentTenantId: handleSetCurrentTenantId,
     isLoading,
     userRole,
-    isSuperAdmin
+    isSuperAdmin,
+    access
   };
 
   return (

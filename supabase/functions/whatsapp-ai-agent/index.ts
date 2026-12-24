@@ -292,7 +292,10 @@ serve(async (req) => {
         .maybeSingle();
 
       if (!role) {
-        const { data: superAdminRole } = await supabase
+        // Empleado administrador de la tienda (tenant_members). Toogi solo hace
+        // cosas de productos, pedidos, cupones, banners, imágenes y marca.
+        const { data: staffRole } = await supabase.rpc('staff_member_role', { _user_id: callerUserId, _tenant_id: tenantId });
+        const { data: superAdminRole } = staffRole === 'admin' ? { data: true } : await supabase
           .from('user_roles')
           .select('role')
           .eq('user_id', callerUserId)

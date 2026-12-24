@@ -27,6 +27,11 @@ verify_jwt = true
 [functions.import-product-image]
 verify_jwt = true
 
+# Empleados de la tienda: invitar, cambiar rol, quitar y aceptar la invitación.
+# La página de invitación la llama sin sesión con la llave pública (también es un JWT).
+[functions.store-staff]
+verify_jwt = true
+
 [functions.gemini-image-processor]
 verify_jwt = false
 

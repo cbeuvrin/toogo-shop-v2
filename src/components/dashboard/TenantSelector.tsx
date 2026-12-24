@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { accessLabel } from "@/lib/staff";
 
 export const TenantSelector = () => {
   // Guard against missing TenantProvider to prevent runtime crashes
@@ -24,8 +25,10 @@ export const TenantSelector = () => {
     availableTenants,
     setCurrentTenantId,
     isSuperAdmin,
-    userRole,
+    access,
   } = ctx;
+  // Dueño, Administrador, Ventas, Catálogo o Super Admin en la tienda que ve.
+  const badge = accessLabel(access);
 
   const handleTenantChange = (value: string) => {
     setCurrentTenantId(value);
@@ -40,11 +43,9 @@ export const TenantSelector = () => {
         <span className="text-sm font-medium hidden md:inline truncate max-w-[150px]">
           {currentTenant?.name}
         </span>
-        {userRole && (
+        {badge && (
           <Badge variant={isSuperAdmin ? "destructive" : "outline"} className="text-xs">
-            {userRole === 'tenant_admin' ? 'Admin' :
-              userRole === 'tenant_staff' ? 'Staff' :
-                userRole === 'superadmin' ? 'Super Admin' : userRole}
+            {badge}
           </Badge>
         )}
       </div>
@@ -66,11 +67,9 @@ export const TenantSelector = () => {
         </SelectContent>
       </Select>
 
-      {userRole && (
+      {badge && (
         <Badge variant={isSuperAdmin ? "destructive" : "outline"} className="text-xs hidden md:inline-flex">
-          {userRole === 'tenant_admin' ? 'Admin' :
-            userRole === 'tenant_staff' ? 'Staff' :
-              userRole === 'superadmin' ? 'Super Admin' : userRole}
+          {badge}
         </Badge>
       )}
     </div>

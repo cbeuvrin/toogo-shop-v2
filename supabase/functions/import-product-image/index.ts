@@ -4,7 +4,8 @@
 // foto subida a mano. No escribe nada.
 //
 // Protecciones (la URL la escribe el usuario):
-// - Solo dueños o personal de la tienda (o superadmin), con sesión válida.
+// - Solo dueños, empleados de catálogo o administradores de la tienda (o
+//   superadmin), con sesión válida.
 // - Solo http/https, puertos 80/443, y nunca direcciones internas o privadas
 //   (también después de cada redirección y tras resolver el nombre).
 // - Máximo 10 MB, 15 s, y solo si los bytes son de verdad una imagen
@@ -181,7 +182,11 @@ Deno.serve(async (req) => {
 
   const role = (r: string, tenant: string | null) =>
     admin.rpc("has_role", { _user_id: user.id, _role: r, _tenant_id: tenant }).then(({ data }) => data === true);
-  const allowed = (await role("tenant_admin", tenant_id)) || (await role("tenant_staff", tenant_id)) || (await role("superadmin", null));
+  // Empleados (tenant_members) con rol de catálogo o administrador también.
+  const staffRole = () =>
+    admin.rpc("staff_member_role", { _user_id: user.id, _tenant_id: tenant_id })
+      .then(({ data }) => data === "admin" || data === "catalogo");
+  const allowed = (await role("tenant_admin", tenant_id)) || (await role("tenant_staff", tenant_id)) || (await staffRole()) || (await role("superadmin", null));
   if (!allowed) return json({ error: "No tienes permiso en esta tienda." }, 403);
 
   try {

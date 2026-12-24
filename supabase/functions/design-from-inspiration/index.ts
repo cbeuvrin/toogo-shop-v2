@@ -109,7 +109,9 @@ serve(async (req) => {
       .eq('tenant_id', tenantId)
       .maybeSingle();
     if (!role) {
-      const { data: superAdmin } = await supabase
+      // Empleado administrador de la tienda (tenant_members).
+      const { data: staffRole } = await supabase.rpc('staff_member_role', { _user_id: callerUserId, _tenant_id: tenantId });
+      const { data: superAdmin } = staffRole === 'admin' ? { data: true } : await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', callerUserId)

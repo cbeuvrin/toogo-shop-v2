@@ -13,6 +13,7 @@ import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
 import { useGoogleAuthAvailable } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import type { User } from "@supabase/supabase-js";
+import { myStaffStores } from "@/lib/staff";
 
 // Función helper para traducir errores de autenticación
 const getAuthErrorMessage = (error: any): string => {
@@ -79,6 +80,35 @@ const Auth = () => {
       toast({
         title: "Error",
         description: "Error al verificar permisos de usuario",
+        variant: "destructive",
+      });
+      setLoading(false);
+      return;
+    }
+
+    // ¿Es empleado de alguna tienda? (tenant_members; no tiene fila en user_roles)
+    const staffStores = roleData ? [] : await myStaffStores();
+    const staffActive = staffStores.filter((s) => s.activa && (!tenant || s.tenant_id === tenant.id));
+
+    if (!roleData && staffActive.length > 0) {
+      toast({ title: "Éxito", description: "Has iniciado sesión correctamente" });
+      // Abre el panel en la tienda donde trabaja (la primera, si son varias).
+      if (!localStorage.getItem('selectedTenantId') || !staffActive.some((s) => s.tenant_id === localStorage.getItem('selectedTenantId'))) {
+        localStorage.setItem('selectedTenantId', staffActive[0].tenant_id);
+      }
+      navigate("/dashboard");
+      return;
+    }
+
+    if (!roleData && staffStores.length > 0) {
+      // Es empleado, pero la tienda ya no tiene plan con empleados (o es otra tienda).
+      await supabase.auth.signOut();
+      setPassword("");
+      toast({
+        title: "No puedes entrar por ahora",
+        description: tenant && !staffStores.some((s) => s.tenant_id === tenant.id)
+          ? "No tienes permisos para esta tienda"
+          : "La tienda donde trabajas ya no tiene un plan con empleados. Pídele al dueño que lo active.",
         variant: "destructive",
       });
       setLoading(false);

@@ -294,9 +294,13 @@ serve(async (req) => {
     const { data: role } = await admin.from('user_roles').select('role').eq('user_id', userId).eq('tenant_id', tenantId).maybeSingle();
     let isSuper = false;
     if (!role) {
-      const { data: sa } = await admin.from('user_roles').select('role').eq('user_id', userId).eq('role', 'super_admin').maybeSingle();
-      if (!sa) return json({ error: 'Forbidden: no access to this tenant' }, 403);
-      isSuper = true;
+      // Empleado administrador de la tienda (tenant_members): mismas reglas de plan que el dueño.
+      const { data: staffRole } = await admin.rpc('staff_member_role', { _user_id: userId, _tenant_id: tenantId });
+      if (staffRole !== 'admin') {
+        const { data: sa } = await admin.from('user_roles').select('role').eq('user_id', userId).eq('role', 'super_admin').maybeSingle();
+        if (!sa) return json({ error: 'Forbidden: no access to this tenant' }, 403);
+        isSuper = true;
+      }
     }
 
     // Plan de pago (cualquiera que no sea free).

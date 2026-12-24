@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useTenantByDomain } from './useTenantByDomain';
 import { supabase } from '@/integrations/supabase/client';
+import { myStaffStores } from '@/lib/staff';
 
 interface TenantAuthResult {
   isAuthenticated: boolean;
@@ -58,7 +59,13 @@ export const useTenantAuth = (): TenantAuthResult => {
         }
 
         if (!roles || roles.length === 0) {
-          setUserRole(null);
+          // ¿Es empleado de alguna tienda con plan pagado? (tenant_members)
+          const staff = (await myStaffStores()).filter((s) => s.activa);
+          const staffRole = staff.length > 0 ? 'tenant_staff' : null;
+          setUserRole(staffRole);
+          if (staffRole) {
+            localStorage.setItem(cacheKey, JSON.stringify({ role: staffRole, timestamp: Date.now() }));
+          }
           setRoleChecked(true);
           return;
         }
