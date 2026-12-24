@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 
 // Baja de los recordatorios por correo (enlace al pie de cada recordatorio).
+// Con ?tipo=inventario, baja de los avisos de inventario bajo de una tienda.
 // Pide confirmar con un botón: algunos correos abren los enlaces solos para
 // revisarlos y eso no debe dar de baja a nadie.
 
@@ -18,16 +19,28 @@ type State = 'idle' | 'sending' | 'done' | 'invalid' | 'error';
 const BajaRecordatorios = () => {
   const [params] = useSearchParams();
   const token = (params.get('t') ?? '').trim();
+  const stock = params.get('tipo') === 'inventario';
   const [state, setState] = useState<State>(UUID.test(token) ? 'idle' : 'invalid');
 
   const confirm = async () => {
     setState('sending');
-    const { data, error } = await rpc.rpc('followup_unsubscribe', { p_token: token });
+    const { data, error } = await rpc.rpc(stock ? 'low_stock_unsubscribe' : 'followup_unsubscribe', { p_token: token });
     if (error) setState('error');
     else setState(data === true ? 'done' : 'invalid');
   };
 
-  const text = {
+  const stockText = {
+    idle: {
+      title: 'Dejar de recibir avisos de inventario',
+      body: 'Ya no te mandaremos correos cuando se esté acabando un producto de tu tienda. Los vas a seguir viendo en tu panel, en Productos, y ahí mismo puedes volver a encender el correo.',
+    },
+    sending: { title: 'Dejar de recibir avisos de inventario', body: 'Un momento…' },
+    done: {
+      title: 'Listo',
+      body: 'Ya no te mandaremos avisos de inventario por correo. Si cambias de opinión, enciéndelos en tu panel, en Productos → Ajustes.',
+    },
+  };
+  const text = (stock && state in stockText ? stockText[state as keyof typeof stockText] : null) ?? {
     idle: {
       title: 'Dejar de recibir recordatorios',
       body: 'Ya no te mandaremos correos para recordarte los pasos pendientes de tu tienda. Tu tienda sigue igual y te seguirán llegando los avisos de tus pedidos y de tu cuenta.',
@@ -62,7 +75,7 @@ const BajaRecordatorios = () => {
             disabled={state === 'sending'}
             className="w-full bg-[#2671DE] text-white hover:bg-[#1f5fbd]"
           >
-            {state === 'error' ? 'Intentar de nuevo' : 'Sí, ya no quiero recordatorios'}
+            {state === 'error' ? 'Intentar de nuevo' : stock ? 'Sí, ya no quiero estos avisos' : 'Sí, ya no quiero recordatorios'}
           </Button>
         )}
         <Link to="/" className="mt-6 inline-block text-sm text-gray-500 underline-offset-4 hover:underline">

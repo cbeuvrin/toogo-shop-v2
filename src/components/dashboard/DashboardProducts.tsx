@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,9 @@ import { usePlanRestrictions } from "@/hooks/usePlanRestrictions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useOnboardingInteraction } from "@/hooks/useOnboardingInteraction";
 import { ProductsTutorialModal } from "./ProductsTutorialModal";
+import { useTenantContext } from "@/contexts/TenantContext";
+import { loadLowStock, stockLabel, type LowStockOverview } from "@/lib/lowStock";
+import LowStockCard from "./LowStockCard";
 
 // La importación (lector de Excel incluido) se carga solo al abrirla.
 const ProductImportDialog = lazy(() => import("./ProductImportDialog"));
@@ -38,18 +41,45 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
   // El tutorial ya no salta solo (Toogi acompaña); queda detrás del botón "?".
   const [showProductsTutorial, setShowProductsTutorial] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const { currentTenantId } = useTenantContext();
+
+  // Inventario bajo (Basic y Premium): se vuelve a pedir cada vez que cambian los productos.
+  const [lowStock, setLowStock] = useState<LowStockOverview | null>(null);
+  const [lowOnly, setLowOnly] = useState(false);
+  useEffect(() => {
+    if (!currentTenantId) return;
+    let off = false;
+    void loadLowStock(currentTenantId).then((d) => { if (!off) setLowStock(d); });
+    return () => { off = true; };
+  }, [currentTenantId, products]);
+  // Por producto: sus existencias (simple) o cuántas variantes van por acabarse.
+  const lowByProduct = useMemo(() => {
+    const m = new Map<string, { stock?: number; variants: number }>();
+    if (!lowStock?.paid) return m;
+    for (const i of lowStock.items) {
+      const cur = m.get(i.product_id) ?? { variants: 0 };
+      if (i.variation_id) cur.variants += 1;
+      else cur.stock = i.stock;
+      m.set(i.product_id, cur);
+    }
+    return m;
+  }, [lowStock]);
+  useEffect(() => {
+    if (lowOnly && lowByProduct.size === 0) setLowOnly(false);
+  }, [lowOnly, lowByProduct]);
 
   // Filter products based on search term
   const filteredProducts = useMemo(() => {
-    if (!searchTerm.trim()) return products;
+    const base = lowOnly ? products.filter((p) => lowByProduct.has(p.id)) : products;
+    if (!searchTerm.trim()) return base;
     
     const term = searchTerm.toLowerCase();
-    return products.filter(product => 
+    return base.filter(product => 
       product.title.toLowerCase().includes(term) ||
       product.sku?.toLowerCase().includes(term) ||
       product.description.toLowerCase().includes(term)
     );
-  }, [products, searchTerm]);
+  }, [products, searchTerm, lowOnly, lowByProduct]);
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
@@ -222,15 +252,38 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
         </Alert>
       )}
 
-      {/* Search Bar */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-        <Input
-          placeholder="Buscar productos por título, SKU o descripción..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10"
+      {currentTenantId && lowStock && (
+        <LowStockCard
+          tenantId={currentTenantId}
+          data={lowStock}
+          onChange={setLowStock}
+          onEdit={(id) => { const p = products.find((x) => x.id === id); if (p) handleEdit(p); }}
+          onShowAll={() => { setLowOnly(true); setSearchTerm(""); }}
+          onUpgrade={onNavigateToUpgrade}
         />
+      )}
+
+      {/* Search Bar */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+          <Input
+            placeholder="Buscar productos por título, SKU o descripción..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        {lowByProduct.size > 0 && (
+          <Button
+            variant={lowOnly ? "default" : "outline"}
+            onClick={() => setLowOnly((v) => !v)}
+            className="shrink-0 rounded-[30px]"
+            aria-pressed={lowOnly}
+          >
+            Poco inventario ({lowByProduct.size})
+          </Button>
+        )}
       </div>
 
       {/* Products Table */}
@@ -244,15 +297,15 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
       ) : filteredProducts.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            {searchTerm ? (
+            {searchTerm || lowOnly ? (
               <>
                 <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
                 <h3 className="text-lg font-semibold mb-2">No se encontraron productos</h3>
                 <p className="text-muted-foreground mb-4">
-                  No hay productos que coincidan con "{searchTerm}"
+                  {searchTerm ? <>No hay productos que coincidan con "{searchTerm}"{lowOnly ? " entre los de poco inventario" : ""}</> : "Ya no hay productos con poco inventario."}
                 </p>
                 <Button 
-                  onClick={() => setSearchTerm("")} 
+                  onClick={() => { setSearchTerm(""); setLowOnly(false); }} 
                   variant="outline" 
                   className="rounded-[30px]"
                 >
@@ -323,6 +376,18 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
                       <div className="font-medium line-clamp-2 max-w-[200px] lg:line-clamp-1">
                         {product.title}
                       </div>
+                      {(() => {
+                        const low = lowByProduct.get(product.id);
+                        if (!low) return null;
+                        const out = low.stock !== undefined && low.stock <= 0;
+                        return (
+                          <span className={`mt-0.5 block text-xs font-medium ${out ? "text-red-600" : "text-amber-700"}`}>
+                            {low.stock !== undefined
+                              ? stockLabel(low.stock)
+                              : `${low.variants} ${low.variants === 1 ? "variante" : "variantes"} con poco inventario`}
+                          </span>
+                        );
+                      })()}
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <div className="text-sm text-muted-foreground">

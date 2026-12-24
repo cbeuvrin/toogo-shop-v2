@@ -24,6 +24,7 @@ import {
   useActivation,
 } from '@/lib/activation';
 import { type StepChoice, type StepIcon, type StepView, runChoice, stepView } from '@/lib/activationSteps';
+import { toogiLowStock, toogiStockMessage } from '@/lib/lowStock';
 import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, inkFor, wallStyle } from './ChatUI';
 import { mixColors } from './designEngine';
 
@@ -48,6 +49,8 @@ interface DockMsg {
   nudge?: ActivationStep;
   /** Lo dijo al abrir el panel: lleva el saludo grande. */
   greet?: boolean;
+  /** Aviso de inventario bajo: lleva el botón «Ver productos». */
+  stock?: boolean;
 }
 
 // Tienda recién creada en el Estudio: con productos de ejemplo (new) o con los suyos (own).
@@ -380,6 +383,22 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collapsed, mobileOpen]);
 
+  // Inventario bajo (Basic y Premium): Toogi dice una vez lo que se empezó a
+  // acabar desde la última vez (la base lo marca como dicho). Un poco después
+  // de abrir, para que no se encime con el saludo o el paso de bienvenida.
+  useEffect(() => {
+    let off = false;
+    const t = window.setTimeout(() => {
+      void toogiLowStock(tenantId).then((s) => {
+        if (off || !s) return;
+        setMessages((m) => [...m, { role: 'assistant', content: toogiStockMessage(s), stock: true }]);
+        if (!chatVisible()) setUnread(true);
+      });
+    }, 1500);
+    return () => { off = true; window.clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId]);
+
   // «¿Qué me falta para vender?» (menú): el paso pendiente aunque ya lo haya visto o descartado.
   const askMissing = async () => {
     setMessages((m) => [...m, { role: 'user', content: ASK_MISSING }]);
@@ -613,6 +632,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   const demoAt = demoPhotos > 0 ? messages.reduce((at, m, i) => (m.role === 'assistant' && m.content.startsWith(DEMO_Q_START) ? i : at), -1) : -1;
   // Botones del paso: solo en la última sugerencia y mientras ese paso siga sin hacer.
   const nudgeAt = messages.reduce((at, m, i) => (m.nudge ? i : at), -1);
+  const stockAt = messages.reduce((at, m, i) => (m.stock ? i : at), -1);
   const nudgeStep = nudgeAt >= 0 ? messages[nudgeAt].nudge! : null;
   const nudgePending = !!nudgeStep && !!activation && (nudgeStep === 'first_sale' ? activation.next === 'first_sale' : !activation.done?.[nudgeStep]);
   const nudgeView = nudgePending ? stepView(activation, nudgeStep) : null;
@@ -718,6 +738,16 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                       {label}
                     </button>
                   ))}
+                </div>
+              )}
+              {i === stockAt && onOpenPanel && (
+                <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
+                  <button
+                    onClick={() => { setMobileOpen(false); onOpenPanel('productos'); }}
+                    className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
+                  >
+                    Ver productos
+                  </button>
                 </div>
               )}
               {i === welcomeAt && m.start && (

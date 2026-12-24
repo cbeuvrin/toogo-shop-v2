@@ -181,3 +181,8 @@ verify_jwt = true
 verify_jwt = false
 # Recordatorios a tiendas inactivas. Solo la llama la tarea diaria store-followups-daily
 # (pg_cron) con la cabecera x-cron-secret. En modo de prueba (sin FOLLOWUP_LIVE=si) no manda correos.
+
+[functions.low-stock-alerts]
+verify_jwt = false
+# Avisos de inventario bajo por correo. Solo la llama la tarea low-stock-alerts-hourly
+# (pg_cron) con la cabecera x-cron-secret. { "dry": true } no manda nada.
