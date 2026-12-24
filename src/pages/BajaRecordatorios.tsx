@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+
+// Baja de los recordatorios por correo (enlace al pie de cada recordatorio).
+// Pide confirmar con un botón: algunos correos abren los enlaces solos para
+// revisarlos y eso no debe dar de baja a nadie.
+
+// La función nueva aún no está en los tipos generados de Supabase.
+type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> };
+const rpc = supabase as unknown as RpcClient;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type State = 'idle' | 'sending' | 'done' | 'invalid' | 'error';
+
+const BajaRecordatorios = () => {
+  const [params] = useSearchParams();
+  const token = (params.get('t') ?? '').trim();
+  const [state, setState] = useState<State>(UUID.test(token) ? 'idle' : 'invalid');
+
+  const confirm = async () => {
+    setState('sending');
+    const { data, error } = await rpc.rpc('followup_unsubscribe', { p_token: token });
+    if (error) setState('error');
+    else setState(data === true ? 'done' : 'invalid');
+  };
+
+  const text = {
+    idle: {
+      title: 'Dejar de recibir recordatorios',
+      body: 'Ya no te mandaremos correos para recordarte los pasos pendientes de tu tienda. Tu tienda sigue igual y te seguirán llegando los avisos de tus pedidos y de tu cuenta.',
+    },
+    sending: {
+      title: 'Dejar de recibir recordatorios',
+      body: 'Un momento…',
+    },
+    done: {
+      title: 'Listo',
+      body: 'Ya no te mandaremos recordatorios. Tu tienda sigue igual. Si cambias de opinión, escríbenos a soporte@toogo.store.',
+    },
+    invalid: {
+      title: 'Este enlace no funciona',
+      body: 'Puede que esté incompleto. Copia el enlace completo del correo o escríbenos a soporte@toogo.store y te damos de baja.',
+    },
+    error: {
+      title: 'No se pudo completar',
+      body: 'Algo falló de nuestro lado. Inténtalo de nuevo en un momento o escríbenos a soporte@toogo.store.',
+    },
+  }[state];
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
+        <img src="/assets/toogo-logo.png" alt="Toogo" className="mx-auto mb-8 h-10 w-auto" />
+        <h1 className="mb-3 text-2xl font-semibold text-gray-900">{text.title}</h1>
+        <p className="mb-8 text-base leading-relaxed text-gray-600" aria-live="polite">{text.body}</p>
+        {(state === 'idle' || state === 'sending' || state === 'error') && (
+          <Button
+            onClick={confirm}
+            disabled={state === 'sending'}
+            className="w-full bg-[#2671DE] text-white hover:bg-[#1f5fbd]"
+          >
+            {state === 'error' ? 'Intentar de nuevo' : 'Sí, ya no quiero recordatorios'}
+          </Button>
+        )}
+        <Link to="/" className="mt-6 inline-block text-sm text-gray-500 underline-offset-4 hover:underline">
+          Ir a Toogo
+        </Link>
+      </div>
+    </main>
+  );
+};
+
+export default BajaRecordatorios;

@@ -167,3 +167,8 @@ verify_jwt = true
 verify_jwt = true
 # Director creativo del Estudio (/crear): brief + direcciones creativas. Lo usan visitantes sin
 # cuenta con la llave anon; la función limita origen, largo de los datos y peticiones por IP.
+
+[functions.store-followups]
+verify_jwt = false
+# Recordatorios a tiendas inactivas. Solo la llama la tarea diaria store-followups-daily
+# (pg_cron) con la cabecera x-cron-secret. En modo de prueba (sin FOLLOWUP_LIVE=si) no manda correos.

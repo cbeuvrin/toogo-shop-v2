@@ -9,6 +9,7 @@ import { Users, Building, DollarSign, TrendingUp, Shield, Settings, MessageSquar
 import { Button } from '@/components/ui/button';
 import { AdminMetrics } from '@/components/admin/AdminMetrics';
 import { ActivationFunnel } from '@/components/admin/ActivationFunnel';
+import { FollowupReport } from '@/components/admin/FollowupReport';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 import { AdminTenantManagement } from '@/components/admin/AdminTenantManagement';
 import { AdminActivityLogs } from '@/components/admin/AdminActivityLogs';
@@ -182,6 +183,7 @@ const Admin = () => {
 
           <TabsContent value="funnel" className="space-y-6">
             <ActivationFunnel />
+            <FollowupReport />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-6">
