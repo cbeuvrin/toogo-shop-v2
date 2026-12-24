@@ -279,6 +279,7 @@ export function buildMockStoreProps({ proposal: p, storeName, logoDataUrl, logoS
   const hero = {
     title: p.heroTitle,
     message: p.heroMessage,
+    ...(p.ctaLabel ? { cta1Label: p.ctaLabel } : {}),
     styles: {
       title: {
         ...(p.heroTitleFont ? { fontFamily: p.heroTitleFont } : {}),

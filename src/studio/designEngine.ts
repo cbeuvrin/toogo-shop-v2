@@ -18,12 +18,13 @@ interface BusinessKind {
   products: Omit<SampleProduct, 'category'>[];
   heroTitles: string[];       // usa \n para cortar líneas
   heroMessage: string;
+  cta?: string;               // texto del botón de la portada; sin valor, el del diseño
 }
 
 const KINDS: BusinessKind[] = [
   {
     id: 'ropa', label: 'ropa y moda', emoji: '👗',
-    keywords: ['ropa', 'playera', 'vestido', 'moda', 'boutique', 'blusa', 'pantal', 'sudadera', 'jeans', 'tenis', 'zapato', 'calzado', 'lencería', 'traje de baño', 'streetwear', 'vintage', 'segunda mano', 'bazar', 'ropa usada'],
+    keywords: ['ropa', 'playera', 'vestido', 'moda', 'boutique', 'blusa', 'pantal', 'sudadera', 'jeans', 'lencería', 'traje de baño', 'streetwear', 'vintage', 'segunda mano', 'bazar', 'ropa usada'],
     templates: ['bazar', 'fashion', 'trendy_fashion', 'fashion_hero', 'minimal'],
     categories: ['Novedades', 'Mujer', 'Hombre', 'Accesorios'],
     products: [
@@ -34,6 +35,23 @@ const KINDS: BusinessKind[] = [
     ],
     heroTitles: ['Nueva\ncolección', 'Tu estilo,\ntodos los días', 'Viste lo\nque eres'],
     heroMessage: 'Prendas pensadas para verse bien y sentirse mejor.',
+  },
+  {
+    // Va después de ropa: en un empate («ropa y tenis») gana ropa.
+    id: 'calzado', label: 'calzado', emoji: '👟',
+    // Sin «bota» suelta: también está en «botana».
+    keywords: ['zapat', 'calzado', 'tenis', 'sneaker', 'botas', 'botines', 'botín', 'sandalia', 'huarache', 'chancla', 'mocasín', 'mocasin', 'tacones', 'tacón', 'pantufla'],
+    templates: ['bazar', 'minimal', 'fashion', 'trendy_fashion', 'fashion_hero'],
+    categories: ['Tenis', 'Botas', 'Sandalias', 'Casual'],
+    products: [
+      { title: 'Tenis urbanos blancos', price: 1199, description: 'Suela de goma y plantilla acolchada; combinan con todo.' },
+      { title: 'Botines de piel', price: 1490, description: 'Piel genuina, forro suave y tacón bajo.' },
+      { title: 'Sandalias de piso', price: 549, description: 'Ligeras y cómodas para todo el día.' },
+      { title: 'Mocasines casuales', price: 990, description: 'Hechos a mano, flexibles desde el primer día.' },
+    ],
+    heroTitles: ['Pasos\nque se notan', 'Camina\na tu estilo', 'Hechos\npara andar'],
+    heroMessage: 'Calzado cómodo y con estilo para todos los días.',
+    cta: 'Ver modelos',
   },
   {
     id: 'velas', label: 'velas, aromas y hogar', emoji: '🕯️',
@@ -281,7 +299,7 @@ export const styleById = (id: StyleId | null) => STYLES.find((s) => s.id === id)
 export function suggestStyle(idea: string): StyleId {
   const kind = detectBusiness(idea).id;
   const map: Record<string, StyleId> = {
-    ropa: 'editorial', velas: 'natural', cafe: 'elegante', postres: 'divertido',
+    ropa: 'editorial', calzado: 'editorial', velas: 'natural', cafe: 'elegante', postres: 'divertido',
     joyeria: 'elegante', belleza: 'minimalista', tech: 'atrevido', deporte: 'atrevido',
     arte: 'editorial', mascotas: 'divertido', general: 'minimalista',
   };
@@ -383,6 +401,7 @@ export function buildProposals(brief: StudioBrief): DesignProposal[] {
       categories: kind.categories,
       products,
       emoji: kind.emoji,
+      ...(kind.cta ? { ctaLabel: kind.cta } : {}),
     };
   });
 }
@@ -452,6 +471,7 @@ export function suggestNames(idea: string): string[] {
   const kind = detectBusiness(idea);
   const base: Record<string, string[]> = {
     ropa: ['Hilo Norte', 'Casa Vestir', 'Tela & Co'],
+    calzado: ['Paso Firme', 'Suela Norte', 'Andar & Co'],
     velas: ['Luz de Soya', 'Calma Casa', 'Cera Viva'],
     cafe: ['Grano Alto', 'Tueste Lento', 'Taza Norte'],
     postres: ['Horno Dulce', 'La Antojería', 'Miga y Azúcar'],

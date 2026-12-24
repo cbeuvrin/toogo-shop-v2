@@ -50,6 +50,8 @@ export interface DesignProposal extends ThemeProposal {
   categories: string[];
   products: SampleProduct[];
   emoji: string;
+  /** Texto del botón de la portada según el giro (p. ej. calzado: «Ver modelos»); sin valor, el del diseño. */
+  ctaLabel?: string;
   /** 'ia' = dirección creativa de studio-directions; sin valor = motor local. */
   source?: 'ia' | 'local';
   /** Id de la dirección del catálogo (minimalista, editorial, lujo…). */

@@ -257,6 +257,9 @@ export async function createStoreFromStudio(
     }
     await removeDefaultBanner(tenantId);
   }
+  // El botón de la portada con el texto del giro (calzado: «Ver modelos» y no el
+  // «Explorar prendas» de bazar), igual que en la vista previa.
+  if (proposal.ctaLabel) await mergeVisual(tenantId, 'hero', 'main_hero', { cta1Label: proposal.ctaLabel });
   await saveDashboardDesign(tenantId, dashboard);
   onProgress({ step: 'panel', status: 'listo' });
 
