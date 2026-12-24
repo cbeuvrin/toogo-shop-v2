@@ -15,6 +15,10 @@
 //
 // La tabla tenant_members solo se toca aquí (llave de servicio). Los permisos
 // de cada rol los pone la base (staff_can) y el panel solo esconde secciones.
+//
+// Historial: invitar, cambiar rol, quitar y aceptar quedan en staff_activity
+// (lo demás lo anotan los disparadores de la base). Anotar nunca hace fallar
+// la acción.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import { inviteEmail } from "./email.ts";
 
@@ -76,8 +80,9 @@ interface Member {
   invited_at: string;
   accepted_at: string | null;
   created_at: string;
+  last_seen_at: string | null;
 }
-const MEMBER_COLS = "id, tenant_id, user_id, email, role, status, invite_expires_at, invited_at, accepted_at, created_at";
+const MEMBER_COLS = "id, tenant_id, user_id, email, role, status, invite_expires_at, invited_at, accepted_at, created_at, last_seen_at";
 
 const publicMember = (m: Member) => ({
   id: m.id,
@@ -86,6 +91,7 @@ const publicMember = (m: Member) => ({
   status: m.status,
   invitedAt: m.invited_at,
   acceptedAt: m.accepted_at,
+  lastSeenAt: m.last_seen_at,
   expired: m.status === "invited" && !!m.invite_expires_at && Date.parse(m.invite_expires_at) < Date.now(),
 });
 
@@ -152,9 +158,37 @@ async function sendInvite(to: string, storeName: string, role: Role, token: stri
   }
 }
 
+// ── Historial ──────────────────────────────────────────────────────────────
+
+interface Actor {
+  id: string;
+  email: string;
+  /** owner | soporte (superadmin) | rol del empleado */
+  role: string;
+}
+
+async function logTeam(tenantId: string, actor: Actor, action: string, entityId: string, title: string) {
+  try {
+    const { error } = await admin.from("staff_activity").insert({
+      tenant_id: tenantId,
+      user_id: actor.id,
+      email: actor.email,
+      role: actor.role,
+      via: "panel",
+      action,
+      entity_id: entityId,
+      title,
+    });
+    if (error) console.error("[store-staff] historial", error.message);
+  } catch (e) {
+    console.error("[store-staff] historial falló", (e as Error).message);
+  }
+}
+
 // ── Acciones del dueño ─────────────────────────────────────────────────────
 
-async function ownerActions(action: string, body: Record<string, unknown>, userId: string) {
+async function ownerActions(action: string, body: Record<string, unknown>, caller: { id: string; email?: string }) {
+  const userId = caller.id;
   const tenantId = String(body.tenantId ?? "");
   if (!UUID_RE.test(tenantId)) return fail("Falta la tienda.", "bad_request", 400);
   const store = await storeOf(tenantId);
@@ -163,6 +197,11 @@ async function ownerActions(action: string, body: Record<string, unknown>, userI
     return fail("Solo el dueño de la tienda puede manejar los usuarios.", "forbidden", 403);
   }
   const plan = await planInfo(store);
+  const actor: Actor = {
+    id: userId,
+    email: (caller.email ?? "").toLowerCase(),
+    role: store.owner_user_id === userId ? "owner" : "soporte",
+  };
 
   const loadMembers = async () => {
     const { data, error } = await admin.from("tenant_members").select(MEMBER_COLS).eq("tenant_id", tenantId).order("created_at");
@@ -215,6 +254,7 @@ async function ownerActions(action: string, body: Record<string, unknown>, userI
       throw error;
     }
     const emailSent = await sendInvite(email, store.name, role, token, row.id);
+    await logTeam(tenantId, actor, "team.invite", row.id, `Invitó a ${email} como ${ROLES[role].label}`);
     return json({ ok: true, member: publicMember(row as Member), link: inviteLink(token), emailSent });
   }
 
@@ -234,6 +274,7 @@ async function ownerActions(action: string, body: Record<string, unknown>, userI
     }).eq("id", m.id).select(MEMBER_COLS).single();
     if (error) throw error;
     const emailSent = await sendInvite(m.email, store.name, m.role, token, m.id);
+    await logTeam(tenantId, actor, "team.resend", m.id, `Reenvió la invitación a ${m.email}`);
     return json({ ok: true, member: publicMember(row as Member), link: inviteLink(token), emailSent });
   }
 
@@ -244,6 +285,10 @@ async function ownerActions(action: string, body: Record<string, unknown>, userI
     const { data: row, error } = await admin.from("tenant_members").update({ role: body.role })
       .eq("id", m.id).select(MEMBER_COLS).single();
     if (error) throw error;
+    if (m.role !== body.role) {
+      await logTeam(tenantId, actor, "team.role", m.id,
+        `Cambió el rol de ${m.email} de ${ROLES[m.role].label} a ${ROLES[body.role].label}`);
+    }
     return json({ ok: true, member: publicMember(row as Member) });
   }
 
@@ -252,6 +297,8 @@ async function ownerActions(action: string, body: Record<string, unknown>, userI
     if (!m) return json({ ok: true }); // ya no estaba
     const { error } = await admin.from("tenant_members").delete().eq("id", m.id);
     if (error) throw error;
+    await logTeam(tenantId, actor, "team.remove", m.id,
+      m.status === "active" ? `Quitó el acceso a ${m.email}` : `Canceló la invitación de ${m.email}`);
     return json({ ok: true });
   }
 
@@ -277,14 +324,18 @@ const inviteProblem = (m: Member | null) => {
 };
 
 async function activate(m: Member, userId: string) {
-  const { error } = await admin.from("tenant_members").update({
+  const { data, error } = await admin.from("tenant_members").update({
     user_id: userId,
     status: "active",
     accepted_at: new Date().toISOString(),
     invite_token_hash: null,
     invite_expires_at: null,
-  }).eq("id", m.id).eq("status", "invited");
+  }).eq("id", m.id).eq("status", "invited").select("id");
   if (error) throw error;
+  if (data?.length) {
+    await logTeam(m.tenant_id, { id: userId, email: m.email, role: m.role }, "team.accept", m.id,
+      `Aceptó la invitación como ${ROLES[m.role].label}`);
+  }
 }
 
 async function inviteeActions(action: string, body: Record<string, unknown>, req: Request) {
@@ -369,7 +420,7 @@ Deno.serve(async (req) => {
     if (["preview", "accept", "create_account"].includes(action)) return await inviteeActions(action, body, req);
     const user = await callerOf(req);
     if (!user) return fail("Tu sesión terminó. Vuelve a entrar.", "no_session", 401);
-    return await ownerActions(action, body, user.id);
+    return await ownerActions(action, body, user);
   } catch (e) {
     console.error("[store-staff] error", (e as Error)?.message ?? e);
     return fail("Algo falló de nuestro lado. Intenta de nuevo en un momento.", "server", 500);

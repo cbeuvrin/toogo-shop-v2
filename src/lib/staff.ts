@@ -85,8 +85,10 @@ export interface StaffStore {
   activa: boolean;
 }
 
-// La función nueva aún no está en los tipos generados de Supabase.
-type RpcClient = { rpc: (fn: string) => Promise<{ data: unknown; error: { message: string } | null }> };
+// Las funciones y la tabla nuevas aún no están en los tipos generados de Supabase.
+type RpcClient = {
+  rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
 
 /** Tiendas donde la persona con sesión es empleado (activa = la tienda tiene plan pagado). */
 export async function myStaffStores(): Promise<StaffStore[]> {
@@ -127,4 +129,67 @@ export async function callStaff(body: Record<string, unknown>): Promise<StaffRes
   } catch {
     return { ok: false, error: 'No pude conectar. Revisa tu internet e intenta de nuevo.', code: 'network' };
   }
+}
+
+/** Marca que el empleado anda en el panel (la base lo guarda cada 5 minutos como mucho). */
+export async function staffTouch(tenantId: string) {
+  const { error } = await (supabase as unknown as RpcClient).rpc('staff_touch', { _tenant_id: tenantId });
+  if (error) console.warn('[staff] staff_touch', error.message);
+}
+
+// ── Historial de actividad ─────────────────────────────────────────────────
+
+export interface ActivityEntry {
+  id: number;
+  user_id: string | null;
+  email: string;
+  /** owner | soporte | admin | ventas | catalogo */
+  role: string | null;
+  via: 'panel' | 'toogi' | string;
+  action: string;
+  entity_id: string | null;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const ACTIVITY_PAGE = 100;
+
+type Query = {
+  select: (c: string) => Query;
+  eq: (k: string, v: string) => Query;
+  order: (k: string, o: { ascending: boolean }) => Query;
+  range: (a: number, b: number) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+type FromClient = { from: (t: string) => Query };
+
+/** Lo que hizo el equipo, lo más nuevo primero. Solo el dueño puede leerlo. */
+export async function loadStaffActivity(tenantId: string, opts: { email?: string; offset?: number } = {}) {
+  let q = (supabase as unknown as FromClient).from('staff_activity')
+    .select('id, user_id, email, role, via, action, entity_id, title, created_at, updated_at')
+    .eq('tenant_id', tenantId);
+  if (opts.email) q = q.eq('email', opts.email);
+  const from = opts.offset ?? 0;
+  const { data, error } = await q
+    .order('updated_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(from, from + ACTIVITY_PAGE - 1);
+  if (error) throw new Error(error.message);
+  return (data as ActivityEntry[] | null) ?? [];
+}
+
+export const activityRoleLabel = (role: string | null) =>
+  role === 'soporte' ? 'Soporte Toogo' : role === 'owner' ? 'Dueño' : isStaffRole(role) ? STAFF_ROLES[role].label : '';
+
+/** «hace 5 minutos», «hace 3 horas», «ayer», «hace 4 días» o la fecha. */
+export function timeAgo(iso: string, now = Date.now()) {
+  const mins = Math.floor((now - Date.parse(iso)) / 60_000);
+  if (mins < 2) return 'hace un momento';
+  if (mins < 60) return `hace ${mins} minutos`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return hours === 1 ? 'hace una hora' : `hace ${hours} horas`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'ayer';
+  if (days < 30) return `hace ${days} días`;
+  return new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 }

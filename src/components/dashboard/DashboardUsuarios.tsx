@@ -1,6 +1,7 @@
 // Usuarios de la tienda: el dueño invita a su equipo por correo y le da un rol
 // (Administrador, Ventas o Catálogo). Solo en planes pagados. Todo pasa por la
-// función store-staff; los permisos de cada rol los pone la base.
+// función store-staff; los permisos de cada rol los pone la base. Abajo, el
+// historial de lo que hace el equipo.
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { useTenantContext } from "@/contexts/TenantContext";
@@ -15,7 +16,8 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { callStaff, STAFF_ROLES, type StaffRole } from "@/lib/staff";
+import { callStaff, STAFF_ROLES, timeAgo, type StaffRole } from "@/lib/staff";
+import DashboardStaffActivity from "@/components/dashboard/DashboardStaffActivity";
 
 interface Member {
   id: string;
@@ -24,6 +26,7 @@ interface Member {
   status: "invited" | "active";
   invitedAt: string;
   acceptedAt: string | null;
+  lastSeenAt?: string | null;
   expired: boolean;
 }
 
@@ -51,6 +54,8 @@ const DashboardUsuarios = () => {
   const [busyId, setBusyId] = useState<string | null>(null);
   // Enlace recién creado (solo se puede mostrar justo después de invitar o reenviar).
   const [lastLink, setLastLink] = useState<{ email: string; link: string; emailSent: boolean } | null>(null);
+  // Sube cada vez que cambia el equipo, para que el historial se vuelva a cargar.
+  const [activityKey, setActivityKey] = useState(0);
 
   const load = useCallback(async () => {
     if (!currentTenantId) return;
@@ -94,6 +99,7 @@ const DashboardUsuarios = () => {
     }
     setEmail("");
     setLastLink({ email: clean, link: out.link as string, emailSent: out.emailSent as boolean });
+    setActivityKey((k) => k + 1);
     await load();
   };
 
@@ -107,6 +113,7 @@ const DashboardUsuarios = () => {
       return;
     }
     setLastLink({ email: m.email, link: out.link as string, emailSent: out.emailSent as boolean });
+    setActivityKey((k) => k + 1);
     await load();
   };
 
@@ -120,6 +127,7 @@ const DashboardUsuarios = () => {
       return;
     }
     toast({ title: "Rol cambiado", description: `${m.email} ahora es ${STAFF_ROLES[next].label}.` });
+    setActivityKey((k) => k + 1);
     await load();
   };
 
@@ -134,6 +142,7 @@ const DashboardUsuarios = () => {
     }
     if (lastLink?.email === m.email) setLastLink(null);
     toast({ title: "Acceso quitado", description: `${m.email} ya no puede entrar a tu tienda.` });
+    setActivityKey((k) => k + 1);
     await load();
   };
 
@@ -288,7 +297,7 @@ const DashboardUsuarios = () => {
                 <p className="truncate font-medium">{m.email}</p>
                 <p className="text-sm text-muted-foreground">
                   {m.status === "active"
-                    ? "Ya tiene acceso"
+                    ? m.lastSeenAt ? `Ya tiene acceso · Última vez ${timeAgo(m.lastSeenAt)}` : "Ya tiene acceso"
                     : m.expired
                       ? "La invitación venció"
                       : "Invitación enviada, falta que la acepte"}
@@ -330,6 +339,16 @@ const DashboardUsuarios = () => {
           ))}
         </CardContent>
       </Card>
+
+      {currentTenantId && (access === "owner" || access === "superadmin") && (
+        <DashboardStaffActivity
+          tenantId={currentTenantId}
+          memberEmails={state.members.map((m) => m.email)}
+          currentUserId={user?.id}
+          ownerEmail={access === "owner" ? user?.email?.toLowerCase() : undefined}
+          refreshKey={activityKey}
+        />
+      )}
     </div>
   );
 };

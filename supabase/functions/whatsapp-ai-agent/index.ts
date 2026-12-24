@@ -248,7 +248,7 @@ serve(async (req) => {
       throw new Error('ANTHROPIC_API_KEY is required');
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    let supabase = createClient(supabaseUrl, supabaseKey);
 
     // SECURITY: accept either (A) the internal call from the WhatsApp webhook
     // carrying the shared secret, or (B) an authenticated user with access to this
@@ -306,6 +306,14 @@ serve(async (req) => {
           console.warn(`🚫 Unauthorized access attempt: user ${callerUserId} for tenant ${tenantId}`);
           return new Response(JSON.stringify({ error: 'Forbidden: no access to this tenant' }), {
             status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+        if (staffRole === 'admin') {
+          // Lo que Toogi haga por un empleado queda en el historial de la
+          // tienda, a su nombre y marcado «con Toogi» (la base lee estos
+          // encabezados solo cuando la llamada usa la llave del servidor).
+          supabase = createClient(supabaseUrl, supabaseKey, {
+            global: { headers: { 'x-toogo-actor': callerUserId, 'x-toogo-via': 'toogi' } },
           });
         }
       }

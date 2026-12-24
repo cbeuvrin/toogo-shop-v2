@@ -21,7 +21,7 @@ import { TOOGO_BLUE, useDashboardDesign } from "@/studio/dashboardDesign";
 import { ToogiDock } from "@/studio/ToogiDock";
 import { ACCENT_CLASS, DashboardAccentStyle } from "@/studio/DashboardAccentStyle";
 import { ToogoFont } from "@/components/ToogoFont";
-import { canSeeProfileTab, canSeeSection, homeSection } from "@/lib/staff";
+import { canSeeProfileTab, canSeeSection, homeSection, isStaffRole, staffTouch } from "@/lib/staff";
 type DashboardSection = "productos" | "ordenes" | "pagos" | "envios" | "analytics" | "editor-visual" | "compartir" | "mi-perfil";
 // Sub-pestañas dentro de "Mi Perfil". Sirven como lista blanca de deep-links:
 // un ?tab= que coincida abre Mi Perfil y después la sub-pestaña correspondiente.
@@ -90,6 +90,14 @@ const Dashboard3 = () => {
       if (first) setProfileSubTab(first);
     }
   }, [access, activeTab, profileSubTab, tenantLoading]);
+
+  // Empleados: el dueño ve en Usuarios cuándo fue la última vez que entraron.
+  useEffect(() => {
+    if (!currentTenantId || !isStaffRole(access)) return;
+    staffTouch(currentTenantId);
+    const t = window.setInterval(() => staffTouch(currentTenantId), 10 * 60_000);
+    return () => window.clearInterval(t);
+  }, [access, currentTenantId]);
 
   // Abrir una sección desde cualquier parte del panel (p. ej. "Ver planes" en
   // Mis plantillas): window.dispatchEvent(new CustomEvent('toogo:open-panel', { detail: 'mi-plan' })).
