@@ -11,7 +11,8 @@
 //   - foto: título claro, al menos 7:1 contra negro (como makeStyleFor).
 // También comprueba que cada diseño declare `heroText` en el catálogo y que la
 // declaración coincida con lo que se ve: título encima de la foto, sobre fondo
-// liso o sin título.
+// liso o sin título. Y que el título no se salga de su lugar ni de la pantalla,
+// también con palabras largas (caso «largo»: «electrodomésticos», «minimalistas»).
 // Sale con código 1 si algo falla. Necesita Google Chrome (CHROME_PATH para otra ruta).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +27,7 @@ const CHROME = process.env.CHROME_PATH || [
 ].find((p) => fs.existsSync(p));
 if (!CHROME) { console.error('No encontré Google Chrome. Indica la ruta con CHROME_PATH.'); process.exit(2); }
 
-const CASOS = ['blanco', 'oscuro', 'fondo-oscuro'];
+const CASOS = ['blanco', 'oscuro', 'fondo-oscuro', 'largo'];
 const PANTALLAS = [
   { nombre: 'computadora', width: 1440, height: 900, isMobile: false },
   { nombre: 'celular', width: 390, height: 844, isMobile: true },
@@ -87,7 +88,18 @@ function medir() {
     }
     muestras.push({ color: color && color.rgb, fondo: fondo || { color: [255, 255, 255] } });
   }
-  return { texto: titulo.innerText.slice(0, 40), muestras };
+  // ¿Se sale? El texto debe quedar dentro de su bloque (el primer contenedor que
+  // no es texto en línea) y dentro de la pantalla.
+  let bloque = titulo;
+  while (['inline', 'contents'].includes(getComputedStyle(bloque).display) && bloque.parentElement) bloque = bloque.parentElement;
+  const caja = bloque.getBoundingClientRect();
+  const cs = getComputedStyle(bloque);
+  const izq = caja.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+  const der = caja.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+  const ancho = document.documentElement.clientWidth;
+  let seSale = 0;
+  for (const r of boxes) seSale = Math.max(seSale, r.right - der, izq - r.left, r.right - ancho, -r.left);
+  return { texto: titulo.innerText.slice(0, 40), muestras, seSale: Math.round(seSale) };
 }
 
 const server = await createServer({
@@ -147,6 +159,7 @@ try {
         continue;
       }
       if (t.heroText === 'sin_titulo') { fallas.push(`${donde}: el catálogo dice 'sin_titulo' pero la portada sí muestra el título`); continue; }
+      if (r.seSale > 2) fallas.push(`${donde}: el título «${r.texto.replace(/\n/g, ' ')}» se sale ${r.seSale} px de su lugar`);
       const sobreFoto = r.muestras.some((m) => m.fondo.foto);
       if (tarea.caso === 'blanco' && tarea.p.nombre === 'computadora') visto = sobreFoto ? 'sobre_foto' : 'fondo_liso';
       for (const m of r.muestras) {
@@ -167,8 +180,8 @@ try {
 }
 for (const a of avisos) console.log(`  aviso: ${a}`);
 if (fallas.length) {
-  console.error(`\n${fallas.length} problema(s) de legibilidad:`);
+  console.error(`\n${fallas.length} problema(s) con el título:`);
   for (const f of fallas) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`\nListo: el título se lee en los ${disenos.length} diseños, en ${CASOS.length} casos de color y en computadora y celular.`);
+console.log(`\nListo: el título se lee y cabe en los ${disenos.length} diseños, en ${CASOS.length} casos (colores y palabras largas) y en computadora y celular.`);

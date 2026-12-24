@@ -1,7 +1,8 @@
 // Página de prueba de check.mjs: dibuja un diseño del catálogo con datos de
 // muestra y colores guardados «malos» (los que deja otro diseño, el editor o
 // el Estudio), para comprobar que el título de la portada se sigue leyendo.
-// Parámetros: ?design=<id del catálogo>&caso=blanco|oscuro|fondo-oscuro
+// Parámetros: ?design=<id del catálogo>&caso=blanco|oscuro|fondo-oscuro|largo
+// (y ?titulo=... para probar a mano un título cualquiera; \n corta la línea)
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,8 +20,11 @@ const caso = query.get('caso') || 'blanco';
 // blanco: título blanco (el que el Estudio pone para la foto) con fondo claro.
 // oscuro: título casi negro con fondo claro (sobre foto no se lee).
 // fondo-oscuro: el vendedor oscureció la portada y el título quedó casi negro.
-const CASOS: Record<string, { text: string; background: string; heroBg?: string }> = {
+// largo: título con palabras largas (como «ZAPATOS MINIMALISTAS» que escribe la IA),
+// para comprobar que no se sale de su lugar.
+const CASOS: Record<string, { text: string; background: string; heroBg?: string; title?: string }> = {
   blanco: { text: '#FFFFFF', background: '#FFFFFF' },
+  largo: { text: '#FFFFFF', background: '#FFFFFF', title: 'Título de prueba: electrodomésticos\nminimalistas en dos líneas' },
   oscuro: { text: '#1F2937', background: '#FFFFFF' },
   'fondo-oscuro': { text: '#1F2937', background: '#111111', heroBg: '#111111' },
 };
@@ -40,7 +44,7 @@ const settings = {
 };
 const textStyle = { color: c.text };
 const hero = {
-  title: 'Título de prueba\nen dos líneas',
+  title: query.get('titulo')?.replace(/\\n/g, '\n') || c.title || 'Título de prueba\nen dos líneas',
   message: 'Un mensaje corto de prueba para la portada.',
   styles: { title: textStyle, eyebrow: textStyle, message: textStyle, subtitle: textStyle },
   sectionBg: c.heroBg ? { hero: c.heroBg } : {},

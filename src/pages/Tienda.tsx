@@ -20,11 +20,14 @@ import { useDeviceType, pickFontSize, pickEnabled, pickImage, pickPosition } fro
 import { useState } from "react";
 import { useFavicon } from "@/hooks/useFavicon";
 import { StoreLoader } from "@/components/ui/LoadingScreen";
+import { useFitBigText } from "@/lib/fitBigText";
 
 // Template Switcher Component — shared by the storefront and Studio preview.
 export const TemplateRenderer = (props: any) => {
   const { effectiveSettings } = props;
   const templateId = effectiveSettings?.template_id || 'default';
+  // Los títulos grandes no se salen de su lugar, en ningún diseño (ver fitBigText).
+  useFitBigText();
 
   // Resolve per-device font sizes (fontSize / fontSizeTablet / fontSizeMobile)
   // down to a single `fontSize` for the actual viewport, so templates need no
