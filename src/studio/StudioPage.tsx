@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
+import { logFunnel, type FunnelEvent } from '@/lib/studioFunnel';
 import { PlanPromoModal } from '@/components/PlanPromoModal';
 import { usePlatformFacebookPixel } from '@/hooks/usePlatformFacebookPixel';
 import { applyTweak, buildProposals, colorFromText, detectBusiness, isDark, paletteFromColor, paletteIdFor, styleById, suggestStyle, templateLabel, withFont, withPalette, withTemplate, STYLES, type Palette, type Tweak } from './designEngine';
@@ -235,6 +236,16 @@ const StudioPage = () => {
   const { trackCompleteRegistration } = usePlatformFacebookPixel();
 
   useEffect(() => () => typingTimers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  // Embudo del Estudio (admin): a qué paso llegó, una vez por navegador y sin datos personales.
+  useEffect(() => {
+    const funnel: Partial<Record<Step, FunnelEvent>> = {
+      idea: 'estudio', nombre: 'nombre', estilo: 'estilo', logo: 'logo', productos: 'productos',
+      cobros: 'cobros', diseno: 'diseno', cuenta: 'cuenta', creando: 'creando',
+    };
+    const event = funnel[step];
+    if (event) logFunnel(event);
+  }, [step]);
 
   // Saber desde ya si se muestra «Continuar con Google» en el paso de cuenta.
   useEffect(() => {
@@ -661,6 +672,7 @@ const StudioPage = () => {
         .catch(() => { /* sin correo: la tienda ya está creada */ });
       const { data: who } = await supabase.auth.getUser();
       trackCompleteRegistration(who.user?.email ?? '', brief.subdomain);
+      logFunnel('tienda_creada', res.tenantId);
       setStep('listo');
       say('toogi', QUESTIONS.listo(brief));
       const url = await dashboardHandshakeUrl(res.host, res.ownProducts);

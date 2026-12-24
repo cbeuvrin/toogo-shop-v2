@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { SEOHead } from "@/components/SEOHead";
 import { usePlatformFacebookPixel } from "@/hooks/usePlatformFacebookPixel";
+import { logFunnel } from "@/lib/studioFunnel";
 import { StudioStart } from "@/studio/StudioStart";
 import "./LandingNext.css";
 
@@ -273,7 +274,7 @@ const LandingNext = () => {
   const circleRunRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { trackPageView("/", "TOOGO - Landing"); }, []);
+  useEffect(() => { trackPageView("/", "TOOGO - Landing"); logFunnel("portada"); }, []);
 
   // Los botones de "Crear mi tienda" suben a la caja de Toogi y la enfocan.
   const focusAsk = () => {

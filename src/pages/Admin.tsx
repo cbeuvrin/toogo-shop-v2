@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { AdminMetrics } from '@/components/admin/AdminMetrics';
 import { ActivationFunnel } from '@/components/admin/ActivationFunnel';
 import { FollowupReport } from '@/components/admin/FollowupReport';
+import { StudioFunnel } from '@/components/admin/StudioFunnel';
+import { markTeamBrowser } from '@/lib/studioFunnel';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 import { AdminTenantManagement } from '@/components/admin/AdminTenantManagement';
 import { AdminActivityLogs } from '@/components/admin/AdminActivityLogs';
@@ -52,6 +54,8 @@ const Admin = () => {
         }
 
         setIsSuperAdmin(!!data);
+        // Este navegador es del equipo: sus visitas no cuentan en el embudo del Estudio.
+        if (data) markTeamBrowser();
       } catch (error) {
         console.error('Error checking admin role:', error);
         setIsSuperAdmin(false);
@@ -182,6 +186,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="funnel" className="space-y-6">
+            <StudioFunnel />
             <ActivationFunnel />
             <FollowupReport />
           </TabsContent>
