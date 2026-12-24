@@ -881,14 +881,8 @@ serve(async (req) => {
               });
           }
 
-          // 6. Create default category
-          await supabase
-            .from('categories')
-            .insert({
-              tenant_id: newTenant.id,
-              name: 'General',
-              slug: 'general'
-            });
+          // 6. Ya no se crea la categoría «General» (quedaba vacía y en la tienda no
+          //    mostraba nada); cada diseño ya tiene su «Todos».
 
           // 7. Initialize tenant settings
           await supabase

@@ -627,22 +627,8 @@ serve(async (req) => {
           console.log('[Bootstrap] Created tenant_settings');
         }
 
-        // 2. Crear categoría General si no hay categorías
-        const { count: catCount } = await supabase
-          .from('categories')
-          .select('id', { count: 'exact', head: true })
-          .eq('tenant_id', tenantId);
-
-        if (!catCount || catCount === 0) {
-          await supabase.from('categories').insert({
-            tenant_id: tenantId,
-            name: 'General',
-            slug: 'general',
-            show_on_home: true,
-            sort: 0
-          });
-          console.log('[Bootstrap] Created default category');
-        }
+        // 2. Ya no se crea la categoría «General» (quedaba vacía y en la tienda no
+        //    mostraba nada); cada diseño ya tiene su «Todos».
 
         // 3. Crear producto de ejemplo si no hay productos
         if (!productCheck) {

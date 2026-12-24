@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { storefrontCategories } from "@/lib/storeCategories";
 import { useErrorHandler } from "@/hooks/use-error-handler";
 import { useCart } from "@/contexts/CartContext";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
@@ -202,7 +203,8 @@ export const useToogoStore = () => {
         setProducts(normalizedProducts);
         // ----------------------------------------------
 
-        setCategories(data.categories || []);
+        // Sin «General» (la categoría vacía de las tiendas nuevas): ver storeCategories.
+        setCategories(storefrontCategories(data.categories));
 
         // Process Visuals
         const visualData = data.visual || [];

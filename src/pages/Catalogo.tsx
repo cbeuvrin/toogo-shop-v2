@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { storefrontCategories, isGeneralCategoryParam } from "@/lib/storeCategories";
 import { useSearchParams, Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,9 @@ const Catalogo = () => {
   const { currentTenantId, isLoading: tenantLoading } = useTenantContext();
   const tenantId = currentTenantId;
   const { products, isLoading: productsLoading } = useProducts();
-  const { categories, isLoading: categoriesLoading } = useCategories();
+  const { categories: allCategories, isLoading: categoriesLoading } = useCategories();
+  // Sin «General» (la categoría vacía de las tiendas nuevas): ver storeCategories.
+  const categories = useMemo(() => storefrontCategories(allCategories), [allCategories]);
   const { settings: tenantSettings } = useTenantSettings();
   // Los mismos datos que la portada (anuncio, cinta, estilos y fondos editados, banners
   // por dispositivo, menú…): las plantillas se pintan con TemplateRenderer igual que en
@@ -147,10 +150,18 @@ const Catalogo = () => {
     const categoryFromUrl = searchParams.get('category');
     const pageFromUrl = searchParams.get('page');
 
+    // Un link viejo a «General» lleva a todos los productos (y el menú marca «Todos»).
+    if (isGeneralCategoryParam(categoryFromUrl)) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('category');
+      setSearchParams(next, { replace: true });
+      return;
+    }
+
     setSearchTerm(searchFromUrl || "");
     setSelectedCategory(categoryFromUrl || "all");
     setCurrentPage(pageFromUrl ? parseInt(pageFromUrl, 10) : 1);
-  }, [searchParams]);
+  }, [searchParams, setSearchParams]);
 
   // Load contact and visual data
   useEffect(() => {

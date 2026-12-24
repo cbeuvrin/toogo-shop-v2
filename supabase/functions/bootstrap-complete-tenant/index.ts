@@ -154,25 +154,9 @@ serve(async (req) => {
       console.log('✅ Tenant settings created');
     }
 
-    // Step 5: Create default category
-    console.log('📂 Creating default category...');
-    
-    const { error: categoryError } = await supabaseAdmin
-      .from('categories')
-      .insert([{
-        tenant_id: newTenant.id,
-        name: 'General',
-        slug: 'general',
-        show_on_home: true,
-        sort: 0
-      }]);
-
-    if (categoryError) {
-      console.error('❌ Category creation failed:', categoryError);
-      // Continue anyway, categories can be created later
-    } else {
-      console.log('✅ Default category created');
-    }
+    // Step 5: ya no se crea la categoría «General». Quedaba vacía (la IA crea las
+    // categorías de verdad) y en la tienda salía una categoría que no mostraba nada.
+    // Cada diseño ya tiene su «Todos» con todos los productos.
 
     // Step 6: Initialize visual editor data
     console.log('🎨 Initializing visual editor...');
