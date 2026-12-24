@@ -113,10 +113,14 @@ serve(async (req) => {
     const validatedItems = [];
     for (const item of items) {
       if (item.variation_id) {
-        // Variable product: get variation price
+        // Variante: su precio COMPLETO vive en price_modifier (el producto base queda en
+        // $0); si la variante no tiene precio, vale el del producto, como en la tienda.
+        // Antes se pedían price_mxn/sale_price_mxn, columnas que no existen en
+        // product_variations: la consulta fallaba y ningún producto con variantes
+        // se podía pagar.
         const { data: variation } = await supabaseClient
           .from('product_variations')
-          .select('price_mxn, sale_price_mxn, stock')
+          .select('price_modifier')
           .eq('id', item.variation_id)
           .eq('product_id', item.product_id)
           .single();
@@ -124,7 +128,15 @@ serve(async (req) => {
         if (!variation) {
           throw new Error(`Variation ${item.variation_id} not found for product ${item.product_id}`);
         }
-        const realPrice = variation.sale_price_mxn || variation.price_mxn;
+        let realPrice = Number(variation.price_modifier) || 0;
+        if (realPrice <= 0) {
+          const { data: product } = await supabaseClient
+            .from('products')
+            .select('price_mxn, sale_price_mxn')
+            .eq('id', item.product_id)
+            .single();
+          realPrice = Number(product?.sale_price_mxn) || Number(product?.price_mxn) || 0;
+        }
         validatedItems.push({ ...item, price_mxn: realPrice });
       } else {
         // Simple product: get product price
