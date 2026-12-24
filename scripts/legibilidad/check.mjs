@@ -13,6 +13,8 @@
 // declaración coincida con lo que se ve: título encima de la foto, sobre fondo
 // liso o sin título. Y que el título no se salga de su lugar ni de la pantalla,
 // también con palabras largas (caso «largo»: «electrodomésticos», «minimalistas»).
+// En ese caso la tienda se llama «Manantial de las Flores» (sin logo de imagen):
+// el logo de texto no debe encimarse con el menú ni los íconos, ni salirse.
 // Sale con código 1 si algo falla. Necesita Google Chrome (CHROME_PATH para otra ruta).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +35,8 @@ const PANTALLAS = [
   { nombre: 'celular', width: 390, height: 844, isMobile: true },
 ];
 const MIN_LISO = 3;
+// En el caso «largo» la tienda también lleva un nombre largo, para revisar el logo de texto.
+const NOMBRE_LARGO = 'Manantial de las Flores';
 const MIN_FOTO = 7;
 
 const lum = ([r, g, b]) => {
@@ -102,6 +106,44 @@ function medir() {
   return { texto: titulo.innerText.slice(0, 40), muestras, seSale: Math.round(seSale) };
 }
 
+// El logo de texto (la tienda sin logo de imagen) con un nombre largo no debe
+// encimarse con el menú ni con los íconos del encabezado, ni salirse de la pantalla.
+// Se mide lo que se ve: si el diseño corta el nombre con «…», cuenta lo visible.
+function medirLogo(nombre) {
+  const vw = document.documentElement.clientWidth;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  let logo = null;
+  while ((node = walker.nextNode())) {
+    if ((node.nodeValue || '').trim().toLowerCase() !== nombre.toLowerCase()) continue;
+    const el = node.parentElement;
+    if (getComputedStyle(el).visibility === 'hidden') continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    if (!r.width || r.top > 200 || r.bottom < 0) continue;
+    let { left, right, top, bottom } = r;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflowX === 'visible') continue;
+      const c = a.getBoundingClientRect();
+      left = Math.max(left, c.left); right = Math.min(right, c.right);
+      top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
+    }
+    if (right - left < 4 || bottom - top < 4) continue;
+    if (!logo || top < logo.top) logo = { el, left, right, top, bottom };
+  }
+  if (!logo) return null;
+  const choques = [...document.querySelectorAll('svg, button, a, input, img')].filter((o) => {
+    if (logo.el.contains(o) || o.contains(logo.el)) return false;
+    const st = getComputedStyle(o);
+    if (st.visibility === 'hidden' || st.opacity === '0') return false;
+    const r = o.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.width < 80
+      && r.left < logo.right - 1 && r.right > logo.left + 1 && r.top < logo.bottom - 1 && r.bottom > logo.top + 1;
+  }).length;
+  return { choques, fuera: Math.round(Math.max(logo.right - vw, -logo.left, 0)) };
+}
+
 const server = await createServer({
   root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error',
   server: { host: '127.0.0.1', port: 5199, strictPort: false, hmr: false },
@@ -123,12 +165,15 @@ async function revisar(t, caso, p) {
   page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 120)));
   try {
     await page.setViewport({ width: p.width, height: p.height, deviceScaleFactor: 1, isMobile: p.isMobile, hasTouch: p.isMobile });
-    await page.goto(`${base}scripts/legibilidad/index.html?design=${encodeURIComponent(t.id)}&caso=${caso}`, { waitUntil: 'networkidle0', timeout: 90000 });
+    const tienda = caso === 'largo' ? `&tienda=${encodeURIComponent(NOMBRE_LARGO)}` : '';
+    await page.goto(`${base}scripts/legibilidad/index.html?design=${encodeURIComponent(t.id)}&caso=${caso}${tienda}`, { waitUntil: 'networkidle0', timeout: 90000 });
     await page.waitForFunction(() => document.querySelector('#root')?.children.length, { timeout: 15000 }).catch(() => {});
     await new Promise((r) => setTimeout(r, 600));
+    // El logo se mide antes de bajar al título (al bajar, el encabezado se puede ir).
+    const logo = tienda ? await page.evaluate(medirLogo, NOMBRE_LARGO) : null;
     await page.evaluate(marcarTitulo);
     await new Promise((r) => setTimeout(r, 900));
-    return { r: await page.evaluate(medir), errores };
+    return { r: await page.evaluate(medir), logo, errores };
   } finally {
     await page.close();
   }
@@ -151,9 +196,11 @@ try {
     if (!DECLARACIONES.includes(t.heroText)) fallas.push(`${t.id}: falta declarar heroText ('sobre_foto', 'fondo_liso' o 'sin_titulo') en el catálogo`);
     let visto = null;
     for (const tarea of tareas.filter((x) => x.t === t)) {
-      const { r, errores } = resultados.get(tarea);
+      const { r, logo, errores } = resultados.get(tarea);
       const donde = `${t.id} · ${tarea.caso} · ${tarea.p.nombre}`;
       if (errores.length) { fallas.push(`${donde}: error en la página: ${errores[0]}`); continue; }
+      if (logo?.choques) fallas.push(`${donde}: el logo «${NOMBRE_LARGO}» se encima con ${logo.choques} ícono(s) del encabezado`);
+      if (logo?.fuera > 2) fallas.push(`${donde}: el logo «${NOMBRE_LARGO}» se sale ${logo.fuera} px de la pantalla`);
       if (r.sinTitulo) {
         if (t.heroText !== 'sin_titulo') fallas.push(`${donde}: no encontré el título de la portada (si el diseño no tiene título, declara heroText 'sin_titulo')`);
         continue;
@@ -180,8 +227,8 @@ try {
 }
 for (const a of avisos) console.log(`  aviso: ${a}`);
 if (fallas.length) {
-  console.error(`\n${fallas.length} problema(s) con el título:`);
+  console.error(`\n${fallas.length} problema(s) con el título o el logo:`);
   for (const f of fallas) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`\nListo: el título se lee y cabe en los ${disenos.length} diseños, en ${CASOS.length} casos (colores y palabras largas) y en computadora y celular.`);
+console.log(`\nListo: el título se lee y cabe en los ${disenos.length} diseños, en ${CASOS.length} casos (colores y palabras largas) y en computadora y celular; el logo con un nombre largo no se encima con los íconos.`);

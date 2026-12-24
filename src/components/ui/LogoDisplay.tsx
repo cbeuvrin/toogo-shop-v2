@@ -1,6 +1,7 @@
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTenantSettings } from '@/hooks/useTenantSettings';
 import { isLightSurface, logoForSurface, peekLogoForSurface, surfaceBehind, type SurfaceMode } from '@/utils/logoOnSurface';
+import { useFitLogoText } from '@/lib/fitLogoText';
 
 interface LogoDisplayProps {
   className?: string;
@@ -100,6 +101,12 @@ export const LogoDisplay = ({
     ? propLogoUrl || undefined
     : propLogoUrl || settings?.logo_url;
 
+  // Logo de texto (la tienda no tiene logo de imagen): si el nombre choca con el
+  // menú o los íconos, la letra se achica lo justo (ver fitLogoText).
+  const textRef = useRef<HTMLDivElement>(null);
+  const textFont = Math.round(logoHeight * 0.55);
+  useFitLogoText(textRef, textFont, [fallbackText, finalLogoUrl, isLoading]);
+
   // El logo se ajusta a la barra donde va (ver logoOnSurface): un logo de antes con
   // su cuadro oscuro se muestra sin él sobre una barra clara, y las letras blancas
   // sobre barra clara (o negras sobre oscura) toman el color del fondo que tenía el
@@ -176,9 +183,11 @@ export const LogoDisplay = ({
 
   return (
     <div
+      ref={textRef}
       // whitespace-nowrap: un nombre largo se salía a dos líneas y se encimaba (altura fija).
+      // A lo ancho lo cuida el ajuste de arriba (achica la letra si choca con los íconos).
       className={`flex items-center whitespace-nowrap font-bold uppercase leading-none tracking-widest ${className}`}
-      style={{ height: `${logoHeight}px`, fontSize: `${Math.round(logoHeight * 0.55)}px` }}
+      style={{ height: `${logoHeight}px`, fontSize: `${textFont}px` }}
     >
       {fallbackText}
     </div>

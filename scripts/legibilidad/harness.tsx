@@ -2,7 +2,8 @@
 // muestra y colores guardados «malos» (los que deja otro diseño, el editor o
 // el Estudio), para comprobar que el título de la portada se sigue leyendo.
 // Parámetros: ?design=<id del catálogo>&caso=blanco|oscuro|fondo-oscuro|largo
-// (y ?titulo=... para probar a mano un título cualquiera; \n corta la línea)
+// (y ?titulo=... para probar a mano un título cualquiera; \n corta la línea;
+// ?tienda=... para el nombre de la tienda, que sin logo de imagen es el logo de texto)
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,6 +17,7 @@ import '@/index.css';
 const query = new URLSearchParams(window.location.search);
 const design = query.get('design') || 'default';
 const caso = query.get('caso') || 'blanco';
+const storeName = query.get('tienda') || 'Tienda de prueba';
 
 // blanco: título blanco (el que el Estudio pone para la foto) con fondo claro.
 // oscuro: título casi negro con fondo claro (sobre foto no se lee).
@@ -39,7 +41,7 @@ const products = ['Chaqueta', 'Suéter', 'Jeans', 'Lentes'].map((title, i) => ({
   images: [{ url: asset + pictures[i], id: `img-${i}`, sort: 0 }], categories: [categories[i % 3]], variations: [],
 }));
 const settings = {
-  template_id: design, store_name: 'Tienda de prueba', logo_size: 3.5,
+  template_id: design, store_name: storeName, logo_size: 3.5,
   primary_color: '#2671DE', secondary_color: '#FACC15', store_background_color: c.background,
 };
 const textStyle = { color: c.text };
@@ -55,7 +57,7 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <TooltipProvider><AuthProvider><TenantProvider><CartProvider><BrowserRouter>
       <TemplateRenderer
-        effectiveSettings={settings} storeData={{ settings, tenant: { name: 'Tienda de prueba' } }}
+        effectiveSettings={settings} storeData={{ settings, tenant: { name: storeName } }}
         products={products} categories={categories} banners={banners} hero={hero} view="home"
         featuredProducts={products.map((p) => p.id)}
         contactData={{ email: 'hola@example.test', whatsapp: '', address: '', facebook: '', instagram: '' }}

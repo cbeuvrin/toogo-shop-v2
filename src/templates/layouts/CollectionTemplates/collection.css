@@ -419,7 +419,9 @@
   .collection-glow .collection-menu-button { position: absolute; left: 14px; }
 }
 
-.collection-glow-wordmark { white-space: nowrap; }
+/* La caja corta lo que sobresale (overflow hidden, line-height 1, letras muy juntas):
+   sin este aire salían recortadas la última letra («w» de glow) y la cola de la «g». */
+.collection-glow-wordmark { white-space: nowrap; padding: .1em .12em .1em 0; }
 .collection-glow .collection-main-photo[data-sample-hero='true'] { overflow: visible; border-radius: 0; }
 @container collection (max-width: 760px) {
   .collection-glow-wordmark { font-size: clamp(26px, 8cqw, 32px); }

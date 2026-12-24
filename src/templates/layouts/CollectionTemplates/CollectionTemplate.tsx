@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { CartSidebar } from '@/components/cart/CartSidebar';
 import { LogoDisplay } from '@/components/ui/LogoDisplay';
 import { useCart } from '@/contexts/CartContext';
 import { useCardStyle } from '@/contexts/CardStyleContext';
+import { useFitLogoText } from '@/lib/fitLogoText';
 import { heroFontFamily } from '@/lib/heroFonts';
 import { readableOn as keepIfReadable } from '@/lib/heroStyleFor';
 import { luminanceOf, mixHex } from '@/templates/custom/spec';
@@ -235,10 +236,15 @@ export const CollectionTemplate = (props: CollectionTemplateProps) => {
     if (/agenda|planner|calendario/.test(name)) return '/assets/templates/demos/glow-agendas.webp';
     return '/placeholder.svg';
   };
+  // El letrero de Glow (sin logo de imagen) se cortaba con «…» y su caja se metía en
+  // el botón de búsqueda del celular: ahora la letra se achica para que el nombre
+  // quepa completo entre los íconos (ver fitLogoText).
+  const glowWordmarkRef = useRef<HTMLSpanElement>(null);
+  useFitLogoText(glowWordmarkRef, null, [storeName, settings.logo_url, variant, deviceMode]);
   const brand = !settings.logo_url && variant === 'bazar' && /^bazar(?:\s+segunda\s+vida)?$/i.test(storeName.trim())
     ? <span className="collection-bazar-wordmark"><span>bazar</span><span>segunda vida</span></span>
     : !settings.logo_url && variant === 'glow'
-      ? <span className="collection-glow-wordmark">{storeName.toLowerCase() === 'glow' ? 'glow' : storeName}</span>
+      ? <span ref={glowWordmarkRef} className="collection-glow-wordmark">{storeName.toLowerCase() === 'glow' ? 'glow' : storeName}</span>
       : <LogoDisplay disableFetch logoUrl={settings.logo_url} fallbackText={storeName} logoSize={settings.logo_size} logoSizeMobile={settings.logo_size_mobile ?? Math.min(settings.logo_size || 3.5, 2.5)} logoSizeTablet={settings.logo_size_tablet} forceDevice={deviceMode} className="collection-logo-text" />;
   const homeProducts = Array.isArray(props.featuredProducts) && props.featuredProducts.length
     ? props.featuredProducts.map((id: string) => products.find((p) => p.id === id)).filter(Boolean)
