@@ -7,6 +7,7 @@ import { LogoDisplay } from '@/components/ui/LogoDisplay';
 import { useCart } from '@/contexts/CartContext';
 import { useCardStyle } from '@/contexts/CardStyleContext';
 import { heroFontFamily } from '@/lib/heroFonts';
+import { readableOn as keepIfReadable } from '@/lib/heroStyleFor';
 import { luminanceOf, mixHex } from '@/templates/custom/spec';
 import './collection.css';
 
@@ -119,15 +120,33 @@ export const CollectionTemplate = (props: CollectionTemplateProps) => {
     renderEditable ? renderEditable(kind, id, node) : node;
   const shown = (key: string) => styles[key]?.enabled !== false;
   const text = (key: string, fallback: string) => styles[key]?.text ?? fallback;
+  // En estos diseños el texto de la portada va sobre fondo liso, junto a la foto
+  // (en Órbita, sobre su caja de color). Un color guardado para otro diseño —el
+  // título blanco que va encima de la foto— no se lee aquí: igual que en los
+  // demás diseños (makeStyleFor), solo se respeta si se lee sobre su fondo.
+  const heroTextBg = variant === 'orbita' ? secondary : heroBg;
+  const surfaceOf = (key: string): string => {
+    if (key === 'navMenu') return headerBg;
+    if (key === 'sectionTitle1') return productBg;
+    if (key === 'sectionTitle2') return sectionBg.section2 || background;
+    if (key.startsWith('feature')) return storyBg;
+    if (key.startsWith('footer')) return footerBg;
+    if (key === 'cta1') return primary;
+    return heroTextBg;
+  };
   const elementStyle = (key: string): CSSProperties => {
     const value = styles[key] || {};
+    const color = value.color ? keepIfReadable(value.color, value.bgColor || surfaceOf(key)) : undefined;
     return {
       ...(value.fontFamily ? { fontFamily: heroFontFamily(value.fontFamily) } : {}),
       ...(value.fontSize ? { fontSize: `${value.fontSize}px` } : {}),
-      ...(value.color ? { color: value.color } : {}),
+      ...(color ? { color } : {}),
       ...(value.bgColor ? { backgroundColor: value.bgColor } : {}),
     };
   };
+  // Títulos con el color de la marca (Bazar, Glow): si la marca es muy clara para
+  // su fondo, negro o blanco según se lea mejor.
+  const brandTextOn = (surface: string) => keepIfReadable(primary, surface) ?? readableOn(surface);
   const go = (path: string, params: Record<string, string> = {}) => {
     if (previewOnly) return;
     const url = new URL(path, window.location.origin);
@@ -182,7 +201,7 @@ export const CollectionTemplate = (props: CollectionTemplateProps) => {
   const heroCopy = (
     <div className="collection-hero-copy">
       {shown('eyebrow') && (!isReference || eyebrow) && edit('hero_element', 'eyebrow', <p className="collection-eyebrow" style={elementStyle('eyebrow')}>{eyebrow}</p>)}
-      {shown('title') && edit('hero_element', 'title', <h1 className="collection-title" style={{ ...(isReference ? { color: primary } : {}), ...elementStyle('title') }}>{variant === 'glow' && glowTitleParts ? <>{glowTitleParts[1]}<span className="collection-glow-highlight" style={{ backgroundColor: secondary }}>{glowTitleParts[2]}</span></> : heroTitle}</h1>)}
+      {shown('title') && edit('hero_element', 'title', <h1 className="collection-title" style={{ ...(isReference ? { color: brandTextOn(heroTextBg) } : {}), ...elementStyle('title') }}>{variant === 'glow' && glowTitleParts ? <>{glowTitleParts[1]}<span className="collection-glow-highlight" style={{ backgroundColor: secondary }}>{glowTitleParts[2]}</span></> : heroTitle}</h1>)}
       {shown('message') && (!isReference || heroMessage) && edit('hero_element', 'message', <p className="collection-hero-message" style={elementStyle('message')}>{heroMessage}</p>)}
       {buttons}
     </div>
@@ -304,7 +323,7 @@ export const CollectionTemplate = (props: CollectionTemplateProps) => {
         {!isCatalog && variant === 'glow' && categories.length > 0 && edit('section_bg', 'section2',
           <section className="collection-glow-favorites" style={{ backgroundColor: sectionBg.section2 || background }}>
             <div className="collection-content-width">
-              {shown('sectionTitle2') && edit('hero_element', 'sectionTitle2', <h2 className="collection-glow-favorites-heading" style={{ color: primary, ...elementStyle('sectionTitle2') }}>{text('sectionTitle2', 'Nuestros favoritos')}</h2>)}
+              {shown('sectionTitle2') && edit('hero_element', 'sectionTitle2', <h2 className="collection-glow-favorites-heading" style={{ color: brandTextOn(sectionBg.section2 || background), ...elementStyle('sectionTitle2') }}>{text('sectionTitle2', 'Nuestros favoritos')}</h2>)}
               <div className="collection-glow-category-grid">
                 {categories.slice(0, 3).map((category, index) => {
                   const image = categoryImage(category);
