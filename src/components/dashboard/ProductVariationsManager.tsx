@@ -19,6 +19,9 @@ interface ProductVariationsManagerProps {
   onVariationsChange: (variations: ProductVariation[]) => void;
 }
 
+const comboKey = (combination: Record<string, string> = {}) =>
+  JSON.stringify(Object.keys(combination).sort().map(k => [k, combination[k]]));
+
 export const ProductVariationsManager = ({
   variables,
   selectedVariables,
@@ -80,15 +83,19 @@ export const ProductVariationsManager = ({
 
     const combinations = generateCombinations(selectedVariableData);
     const newVariations = combinations.map(combination => {
-      const combinationKey = JSON.stringify(combination);
-      // Check if this combination already exists in variations or generated
+      const combinationKey = comboKey(combination);
+      // Check if this combination already exists in variations or generated.
+      // Se compara sin importar el orden de las llaves: la base de datos (jsonb)
+      // devuelve {"Color","Talla"} aunque aquí se armen como {"Talla","Color"};
+      // con JSON.stringify no coincidían y al guardar se perdían precio y stock.
       const existingVariation = variations.find(v => 
-        JSON.stringify(v.combination) === combinationKey
+        comboKey(v.combination) === combinationKey
       ) || generatedCombinations.find(v => 
-        JSON.stringify(v.combination) === combinationKey
+        comboKey(v.combination) === combinationKey
       );
       
-      return existingVariation || {
+      // Con las llaves en el orden de las variables, para que todas se lean igual.
+      return existingVariation ? { ...existingVariation, combination } : {
         combination,
         stock: 0,
         price_modifier: 0,

@@ -23,6 +23,10 @@ enable_confirmations = false
 [functions.bootstrap-complete-tenant]
 verify_jwt = true
 
+# Importación masiva de productos: baja una foto desde un enlace (no escribe nada).
+[functions.import-product-image]
+verify_jwt = true
+
 [functions.gemini-image-processor]
 verify_jwt = false
 

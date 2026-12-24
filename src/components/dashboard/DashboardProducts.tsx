@@ -1,10 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Package, Edit, Trash2, Image, Search, Crown, AlertTriangle, HelpCircle, Tag, Settings } from "lucide-react";
+import { Plus, Package, Edit, Trash2, Image, Search, Crown, AlertTriangle, HelpCircle, Tag, Settings, Upload } from "lucide-react";
 import { useProducts, type Product } from "@/hooks/useProducts";
 import { useCategories, type Category } from "@/hooks/useCategories";
 import { ProductImageGallery } from "@/components/ui/product-image-gallery";
@@ -13,6 +13,9 @@ import { usePlanRestrictions } from "@/hooks/usePlanRestrictions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useOnboardingInteraction } from "@/hooks/useOnboardingInteraction";
 import { ProductsTutorialModal } from "./ProductsTutorialModal";
+
+// La importación (lector de Excel incluido) se carga solo al abrirla.
+const ProductImportDialog = lazy(() => import("./ProductImportDialog"));
 
 interface DashboardProductsProps {
   onNavigateToCategories?: () => void;
@@ -34,6 +37,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
   const [searchTerm, setSearchTerm] = useState("");
   // El tutorial ya no salta solo (Toogi acompaña); queda detrás del botón "?".
   const [showProductsTutorial, setShowProductsTutorial] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   // Filter products based on search term
   const filteredProducts = useMemo(() => {
@@ -143,6 +147,15 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
             </Button>
           </div>
           <Button
+            variant="outline"
+            onClick={() => setIsImportOpen(true)}
+            className="rounded-[30px] border-primary/20 text-primary hover:bg-primary/5"
+            title="Subir muchos productos desde Excel o CSV"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Importar
+          </Button>
+          <Button
             onClick={handleNewProduct}
             className="bg-primary hover:bg-primary/90 text-white rounded-[30px]"
             disabled={products.length >= restrictions.maxProducts}
@@ -155,6 +168,12 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
           </Button>
         </div>
       </div>
+
+      {isImportOpen && (
+        <Suspense fallback={null}>
+          <ProductImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} onNavigateToUpgrade={onNavigateToUpgrade} />
+        </Suspense>
+      )}
 
       {/* Product Edit Modal */}
       <ProductEditModal
