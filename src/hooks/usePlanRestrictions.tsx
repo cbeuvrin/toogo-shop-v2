@@ -85,7 +85,8 @@ export const usePlanRestrictions = () => {
       case 'free':
         return {
           maxProducts: 20,
-          canUseVariations: false,
+          // Variantes en todos los planes (el gratis solo limita a 20 productos).
+          canUseVariations: true,
           canUseWhatsApp: true,
           // Plan free PUEDE configurar pasarelas — Toogo cobra 1% de comisión por venta
           // procesada en plataforma (no aplica a ventas por WhatsApp donde no podemos
@@ -128,7 +129,7 @@ export const usePlanRestrictions = () => {
       default:
         return {
           maxProducts: 20,
-          canUseVariations: false,
+          canUseVariations: true,
           canUseWhatsApp: true,
           canUseMercadoPago: true,
           canUsePayPal: true,

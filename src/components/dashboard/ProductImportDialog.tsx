@@ -158,12 +158,8 @@ export default function ProductImportDialog({ open, onOpenChange, onNavigateToUp
 
   const plan = useMemo(() => {
     if (!rows || !store) return null;
-    return buildPlan(rows, toExisting(store), {
-      maxProducts: restrictions.maxProducts,
-      canUseVariations: restrictions.canUseVariations,
-      removeExamples,
-    });
-  }, [rows, store, restrictions.maxProducts, restrictions.canUseVariations, removeExamples]);
+    return buildPlan(rows, toExisting(store), { maxProducts: restrictions.maxProducts, removeExamples });
+  }, [rows, store, restrictions.maxProducts, removeExamples]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -229,13 +225,6 @@ export default function ProductImportDialog({ open, onOpenChange, onNavigateToUp
         l.fits === 0
           ? `Tu plan gratis permite hasta ${l.max} productos y ya tienes ${l.existing}: no cabe ningún producto nuevo. Los ${l.wanted} productos nuevos del archivo no se importan (los que ya tienes sí se pueden actualizar).`
           : `Tu plan gratis permite hasta ${l.max} productos. Ya tienes ${l.existing} y el archivo trae ${l.wanted} nuevos: solo caben ${l.fits}. Se importan los primeros ${l.fits} y ${left === 1 ? 'el otro no' : `los otros ${left} no`}.`,
-      );
-    }
-    if (plan.variantsBlocked) {
-      out.push(
-        plan.variantsBlocked === 1
-          ? '1 producto tiene variantes (talla, color…) y las variantes son del plan Basic: no se importa.'
-          : `${plan.variantsBlocked} productos tienen variantes (talla, color…) y las variantes son del plan Basic: no se importan.`,
       );
     }
     return out;
@@ -394,7 +383,7 @@ export default function ProductImportDialog({ open, onOpenChange, onNavigateToUp
                       </p>
                     ))}
                     <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
-                      <span>Con el plan Basic tienes productos ilimitados y con variantes.</span>
+                      <span>Con el plan Basic tienes productos ilimitados.</span>
                       {onNavigateToUpgrade && (
                         <Button size="sm" variant="outline" className="rounded-[30px]" onClick={onNavigateToUpgrade}>
                           Ver planes
@@ -455,12 +444,8 @@ export default function ProductImportDialog({ open, onOpenChange, onNavigateToUp
             {limitMessages.length > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                 <span>
-                  {[
-                    plan?.planLimit && `${plural(plan.planLimit.wanted - plan.planLimit.fits, 'producto no se importó', 'productos no se importaron')} porque no caben en el plan gratis (hasta ${plan.planLimit.max}).`,
-                    plan?.variantsBlocked && `${plural(plan.variantsBlocked, 'producto con variantes no se importó', 'productos con variantes no se importaron')}.`,
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  {plan?.planLimit &&
+                    `${plural(plan.planLimit.wanted - plan.planLimit.fits, 'producto no se importó', 'productos no se importaron')} porque no caben en el plan gratis (hasta ${plan.planLimit.max}).`}
                 </span>
                 {onNavigateToUpgrade && (
                   <Button size="sm" variant="outline" className="rounded-[30px]" onClick={onNavigateToUpgrade}>

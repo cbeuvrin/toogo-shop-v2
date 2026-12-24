@@ -51,7 +51,6 @@ export interface ExistingData {
 }
 export interface PlanOptions {
   maxProducts: number;
-  canUseVariations: boolean;
   removeExamples: boolean;
 }
 
@@ -101,8 +100,6 @@ export interface Plan {
   notes: string[];
   /** Plan gratis: el archivo trae más productos nuevos de los que caben. */
   planLimit?: { max: number; existing: number; wanted: number; fits: number };
-  /** Productos con variantes que el plan no permite. */
-  variantsBlocked: number;
 }
 
 // ─── Utilidades ─────────────────────────────────────────────────────────────
@@ -233,7 +230,6 @@ export function buildPlan(sheetRows: Cell[][], existing: ExistingData, opts: Pla
     examples: existing.products.filter((p) => p.is_example).map((p) => ({ id: p.id, title: p.title })),
     counts: { create: 0, update: 0, skip: 0 },
     notes: [],
-    variantsBlocked: 0,
   };
   const map = mapColumns(sheetRows);
   if (!map) {
@@ -600,10 +596,7 @@ export function buildPlan(sheetRows: Cell[][], existing: ExistingData, opts: Pla
     if (d.productType === 'variable' && !d.variants?.length && d.existingType !== 'variable' && !d.errors.length) {
       d.errors.push('Es un producto con variantes, pero el archivo no trae sus variantes (filas con Variable 1 y Valor 1).');
     }
-    if (creating && !d.photos?.length && !d.errors.length) d.warnings.push('Sin foto: en la tienda se verá un recuadro vacío.');
-    if (d.productType === 'variable' && d.variants?.length && !opts.canUseVariations) {
-      d.errors.push('Las variantes son del plan Basic. Este producto no se importa en el plan gratis.');
-    }
+    if (creating && !d.photos?.length && !d.errors.length) d.warnings.push('Sin foto: se la puedes pedir a Toogi, nuestra IA.');
     if (!d.errors.length && d.category && !d.category.existingId) {
       const nk = normName(d.category.name);
       if (!newCategories.has(nk)) newCategories.set(nk, d.category.name);
@@ -638,7 +631,6 @@ export function buildPlan(sheetRows: Cell[][], existing: ExistingData, opts: Pla
   if (wanted > startRoom) {
     plan.planLimit = { max: opts.maxProducts, existing: existingCount, wanted, fits: startRoom };
   }
-  plan.variantsBlocked = plan.drafts.filter((d) => d.errors.some((e) => e.startsWith('Las variantes son del plan'))).length;
 
   // Variables, valores y categorías que hay que crear: solo los de productos que sí se importan.
   const changes = new Map<string, Plan['variableChanges'][number]>();
