@@ -186,3 +186,8 @@ verify_jwt = false
 verify_jwt = false
 # Avisos de inventario bajo por correo. Solo la llama la tarea low-stock-alerts-hourly
 # (pg_cron) con la cabecera x-cron-secret. { "dry": true } no manda nada.
+
+[functions.abandoned-carts]
+verify_jwt = false
+# Recordatorios de carrito abandonado al comprador. Solo la llama la tarea
+# abandoned-carts-15min (pg_cron) con la cabecera x-cron-secret. { "dry": true } no manda nada.

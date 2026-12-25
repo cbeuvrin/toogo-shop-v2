@@ -22,6 +22,8 @@ interface CartContextType {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  /** Pone estos productos en lugar de los que hay (carrito recuperado por enlace). */
+  replaceItems: (items: CartItem[]) => void;
   isOpen: boolean;
   toggleCart: () => void;
 }
@@ -140,6 +142,10 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     setItems([]);
   };
 
+  const replaceItems = (next: CartItem[]) => {
+    setItems(next.filter((i) => i.quantity > 0));
+  };
+
   const toggleCart = () => {
     setIsOpen(prev => !prev);
   };
@@ -164,6 +170,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         removeItem,
         updateQuantity,
         clearCart,
+        replaceItems,
         isOpen,
         toggleCart,
       }}

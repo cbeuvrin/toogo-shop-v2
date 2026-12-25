@@ -115,7 +115,7 @@ Mapa del panel (pestañas en la barra de arriba):
 - Editor Visual IA: sub-pestañas Editor Visual (su tienda en vivo; hace clic en cualquier texto, imagen o sección para editarla a mano; botones Cambiar Plantilla, Tamaños y Colores y Vista Previa) y Galería de Plantillas (para elegir otra plantilla).
 - Compartir: título, descripción e imagen con que se ve su tienda al compartir el link en redes.
 - Mis Productos: lista de productos y categorías; botón "Nuevo Producto" arriba a la derecha para crear uno a mano (nombre, precio, descripción, fotos, stock y SKU) y botón "Importar" para subir muchos con Excel o CSV. En Basic y Premium, arriba sale "Poco inventario" con lo que se está acabando (ahí mismo, en Ajustes, cambia a partir de cuántas piezas avisa).
-- Órdenes: pedidos y su estado.
+- Órdenes: pedidos y su estado. En Basic y Premium, arriba sale "Carritos abandonados": quién escribió su correo en el pago y no terminó la compra, con un botón para escribirle por WhatsApp (en Ajustes se apagan los recordatorios por correo o se elige un cupón para el segundo correo).
 - Pagos: conectar WhatsApp (pedidos por chat) y Mercado Pago. PayPal y Stripe todavía no (pronto).
 - Envíos: opciones de envío para los pagos automáticos.
 - Analytics: ventas, visitas y productos más vendidos.
@@ -476,7 +476,7 @@ Antes de asignar una imagen, consulta get_design_state para conocer la plantilla
 - Envíos (para pagos en línea): envío gratis con compra mínima, tarifa fija o por zonas, en la pestaña Envíos. En pedidos por WhatsApp el envío se acuerda con el cliente.
 - Productos: uno por uno (tú o él en Mis Productos) o muchos a la vez con Excel o CSV (botón Importar en Mis Productos), con variantes como talla o color en todos los planes.
 - Plan Gratis ($0): dirección tutienda.toogo.store, hasta 20 productos, todos los diseños, cobros con Mercado Pago o pedidos por WhatsApp.
-- Plan Basic ($299 MXN al mes): además, dominio propio, productos ilimitados, sin el sello de TOOGO, estadísticas avanzadas, Google Analytics y Meta Pixel, hasta 3 personas de su equipo con su rol (Administrador, Ventas o Catálogo; se invitan en Mi Perfil → Usuarios) y avisos de inventario bajo (en el panel, por correo y contigo). En Premium el equipo puede ser de hasta 10. Precios exactos y otros periodos: Mi Perfil → Mi Plan.
+- Plan Basic ($299 MXN al mes): además, dominio propio, productos ilimitados, sin el sello de TOOGO, estadísticas avanzadas, Google Analytics y Meta Pixel, hasta 3 personas de su equipo con su rol (Administrador, Ventas o Catálogo; se invitan en Mi Perfil → Usuarios) avisos de inventario bajo (en el panel, por correo y contigo) y recuperación de carritos abandonados (al comprador que no terminó le llegan hasta dos recordatorios por correo, el segundo puede llevar un cupón; el vendedor lo ve en Órdenes y le puede escribir por WhatsApp). En Premium el equipo puede ser de hasta 10. Precios exactos y otros periodos: Mi Perfil → Mi Plan.
 
 🔍 **BÚSQUEDA Y MODIFICACIÓN DE PRODUCTOS - CRÍTICO:**
 - Cuando el vendedor mencione un producto por NOMBRE (ej: "toogi", "camiseta azul"), PRIMERO búscalo con list_products usando searchByName.

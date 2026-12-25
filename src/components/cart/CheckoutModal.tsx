@@ -17,6 +17,7 @@ import { LogoDisplay } from '@/components/ui/LogoDisplay';
 import { useTenantCoupons } from '@/hooks/useTenantCoupons';
 import { EmbeddedStoreCheckoutDialog } from './EmbeddedStoreCheckoutDialog';
 import { useNavigate } from 'react-router-dom';
+import { EMAIL_RE, forgetCheckout, remindersOn, saveCheckout, takePrefill } from '@/lib/abandonedCarts';
 interface PaymentMethod {
   id: string;
   name: string;
@@ -84,6 +85,36 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     address: '',
     state: ''
   });
+
+  // ── Carrito abandonado ──────────────────────────────────────────────────
+  // Con el correo escrito, la tienda guarda el carrito (si no compra, le puede
+  // llegar un recordatorio; ver src/lib/abandonedCarts.ts).
+  const checkoutTenantId: string | null = preloadedConfig?.tenant_id || currentTenantId;
+  const [remind, setRemind] = useState(false);
+  const [pendingCoupon, setPendingCoupon] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    // Llegó con el enlace del recordatorio: sus datos y, si se lo mandamos, el cupón.
+    const pre = takePrefill();
+    if (pre) {
+      setCustomerData(prev => ({
+        ...prev,
+        name: prev.name || pre.name || '',
+        email: prev.email || pre.email || '',
+        phone: prev.phone || pre.phone || ''
+      }));
+      if (pre.coupon) setPendingCoupon(pre.coupon);
+    }
+    if (checkoutTenantId) void remindersOn(checkoutTenantId).then(setRemind);
+  }, [open, checkoutTenantId]);
+  useEffect(() => {
+    if (!open || !checkoutTenantId || items.length === 0 || !EMAIL_RE.test(customerData.email.trim())) return;
+    const t = window.setTimeout(() => {
+      void saveCheckout(checkoutTenantId, customerData, items);
+    }, 1200);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, checkoutTenantId, items, customerData.email, customerData.name, customerData.phone]);
 
   // Load available payment methods and shipping settings
   useEffect(() => {
@@ -411,6 +442,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         title: "Orden creada",
         description: "Tu orden ha sido registrada. Se abrió WhatsApp para completar el pago."
       });
+      forgetCheckout();
       clearCart();
       onOpenChange(false);
     } else {
@@ -460,6 +492,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         description: "Se ha abierto una nueva ventana para completar tu pago"
       });
       setTimeout(() => {
+        forgetCheckout();
         clearCart();
         onOpenChange(false);
       }, 2000);
@@ -467,6 +500,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const handleBricksSuccess = (result: { order_id: string; payment_id: string; total_mxn: number; platform_fee_mxn: number }) => {
+    forgetCheckout();
     clearCart();
     setBricksOpen(false);
     onOpenChange(false);
@@ -481,6 +515,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       });
       return;
     }
+    await applyCouponCode(couponCode, false);
+  };
+  // quiet: el cupón del recordatorio; si ya no sirve, no se avisa nada.
+  const applyCouponCode = async (code: string, quiet: boolean) => {
+    if (!currentTenantId) return;
     const cartItems = items.map(item => ({
       product_id: item.id,
       category_ids: [],
@@ -488,15 +527,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       quantity: item.quantity,
       price: item.price_mxn
     }));
-    const result = await validateStoreCoupon(couponCode, currentTenantId, cartItems);
+    const result = await validateStoreCoupon(code, currentTenantId, cartItems);
     if (result.valid) {
       setAppliedCoupon(result);
       setCouponDiscount(result.discount_amount);
+      setCouponCode(code.toUpperCase());
       toast({
         title: "¡Cupón aplicado!",
         description: `Ahorro de $${result.discount_amount.toFixed(2)} MXN`
       });
-    } else {
+    } else if (!quiet) {
       toast({
         title: "Cupón inválido",
         description: result.error || "El cupón no pudo ser aplicado",
@@ -504,6 +544,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       });
     }
   };
+  // Cupón del recordatorio: se aplica solo en cuanto hay carrito.
+  useEffect(() => {
+    if (!open || !pendingCoupon || appliedCoupon || items.length === 0 || !currentTenantId) return;
+    const code = pendingCoupon;
+    setPendingCoupon(null);
+    void applyCouponCode(code, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingCoupon, appliedCoupon, items.length, currentTenantId]);
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
     setCouponDiscount(0);
@@ -682,6 +730,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ...prev,
                       email: e.target.value
                     }))} placeholder="tu@email.com" required />
+                    {remind && <p className="text-xs text-muted-foreground">
+                      Si no terminas tu compra, te mandaremos un recordatorio a este correo.
+                    </p>}
                   </div>
 
                   <div className="space-y-2">

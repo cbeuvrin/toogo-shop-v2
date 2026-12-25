@@ -24,6 +24,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useTenantContext } from '@/contexts/TenantContext';
+import AbandonedCartsCard from './AbandonedCartsCard';
 
 interface Order {
   id: string;
@@ -233,6 +234,9 @@ export const DashboardOrders: React.FC = () => {
           </Badge>
         </div>
       </div>
+
+      {/* Carritos abandonados (Basic y Premium; en gratis, solo cuántos) */}
+      {currentTenantId && <AbandonedCartsCard tenantId={currentTenantId} />}
 
       {/* Filters */}
       <Card>

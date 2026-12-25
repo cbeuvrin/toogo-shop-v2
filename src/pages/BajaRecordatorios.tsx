@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 
 // Baja de los recordatorios por correo (enlace al pie de cada recordatorio).
 // Con ?tipo=inventario, baja de los avisos de inventario bajo de una tienda.
+// Con ?tipo=carrito, el comprador deja de recibir los recordatorios de su
+// carrito de esa tienda.
 // Pide confirmar con un botón: algunos correos abren los enlaces solos para
 // revisarlos y eso no debe dar de baja a nadie.
 
@@ -20,13 +22,37 @@ const BajaRecordatorios = () => {
   const [params] = useSearchParams();
   const token = (params.get('t') ?? '').trim();
   const stock = params.get('tipo') === 'inventario';
+  const cart = params.get('tipo') === 'carrito';
   const [state, setState] = useState<State>(UUID.test(token) ? 'idle' : 'invalid');
+  const [store, setStore] = useState('');
 
   const confirm = async () => {
     setState('sending');
+    if (cart) {
+      // Devuelve el nombre de la tienda (o null si el enlace no existe).
+      const { data, error } = await rpc.rpc('checkout_unsubscribe', { p_token: token });
+      if (error) setState('error');
+      else if (typeof data === 'string' && data) {
+        setStore(data);
+        setState('done');
+      } else setState('invalid');
+      return;
+    }
     const { data, error } = await rpc.rpc(stock ? 'low_stock_unsubscribe' : 'followup_unsubscribe', { p_token: token });
     if (error) setState('error');
     else setState(data === true ? 'done' : 'invalid');
+  };
+
+  const cartText = {
+    idle: {
+      title: 'Dejar de recibir recordatorios de tu carrito',
+      body: 'Ya no te mandaremos correos para recordarte los productos que dejaste en el carrito de esta tienda. Los avisos de tus compras te siguen llegando.',
+    },
+    sending: { title: 'Dejar de recibir recordatorios de tu carrito', body: 'Un momento…' },
+    done: {
+      title: 'Listo',
+      body: `${store || 'La tienda'} ya no te mandará recordatorios de tu carrito.`,
+    },
   };
 
   const stockText = {
@@ -40,7 +66,8 @@ const BajaRecordatorios = () => {
       body: 'Ya no te mandaremos avisos de inventario por correo. Si cambias de opinión, enciéndelos en tu panel, en Productos → Ajustes.',
     },
   };
-  const text = (stock && state in stockText ? stockText[state as keyof typeof stockText] : null) ?? {
+  const text = (cart && state in cartText ? cartText[state as keyof typeof cartText] : null)
+    ?? (stock && state in stockText ? stockText[state as keyof typeof stockText] : null) ?? {
     idle: {
       title: 'Dejar de recibir recordatorios',
       body: 'Ya no te mandaremos correos para recordarte los pasos pendientes de tu tienda. Tu tienda sigue igual y te seguirán llegando los avisos de tus pedidos y de tu cuenta.',
@@ -78,9 +105,12 @@ const BajaRecordatorios = () => {
             {state === 'error' ? 'Intentar de nuevo' : stock ? 'Sí, ya no quiero estos avisos' : 'Sí, ya no quiero recordatorios'}
           </Button>
         )}
-        <Link to="/" className="mt-6 inline-block text-sm text-gray-500 underline-offset-4 hover:underline">
-          Ir a Toogo
-        </Link>
+        {/* El comprador no conoce Toogo: sin enlace a la portada. */}
+        {!cart && (
+          <Link to="/" className="mt-6 inline-block text-sm text-gray-500 underline-offset-4 hover:underline">
+            Ir a Toogo
+          </Link>
+        )}
       </div>
     </main>
   );

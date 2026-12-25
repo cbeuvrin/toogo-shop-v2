@@ -25,6 +25,7 @@ import {
 } from '@/lib/activation';
 import { type StepChoice, type StepIcon, type StepView, runChoice, stepView } from '@/lib/activationSteps';
 import { toogiLowStock, toogiStockMessage } from '@/lib/lowStock';
+import { toogiCarts, toogiCartsMessage } from '@/lib/abandonedCarts';
 import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, inkFor, wallStyle } from './ChatUI';
 import { mixColors } from './designEngine';
 
@@ -51,6 +52,8 @@ interface DockMsg {
   greet?: boolean;
   /** Aviso de inventario bajo: lleva el botón «Ver productos». */
   stock?: boolean;
+  /** Aviso de carritos abandonados: lleva el botón «Ver carritos». */
+  cart?: boolean;
 }
 
 // Tienda recién creada en el Estudio: con productos de ejemplo (new) o con los suyos (own).
@@ -383,17 +386,25 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collapsed, mobileOpen]);
 
-  // Inventario bajo (Basic y Premium): Toogi dice una vez lo que se empezó a
-  // acabar desde la última vez (la base lo marca como dicho). Un poco después
-  // de abrir, para que no se encime con el saludo o el paso de bienvenida.
+  // Inventario bajo y carritos abandonados (Basic y Premium): Toogi dice una
+  // vez lo nuevo desde la última vez (la base lo marca como dicho). Un poco
+  // después de abrir, para que no se encime con el saludo o el paso de
+  // bienvenida; primero el inventario y luego los carritos.
   useEffect(() => {
     let off = false;
     const t = window.setTimeout(() => {
-      void toogiLowStock(tenantId).then((s) => {
-        if (off || !s) return;
-        setMessages((m) => [...m, { role: 'assistant', content: toogiStockMessage(s), stock: true }]);
+      void (async () => {
+        const s = await toogiLowStock(tenantId);
+        if (off) return;
+        if (s) {
+          setMessages((m) => [...m, { role: 'assistant', content: toogiStockMessage(s), stock: true }]);
+          if (!chatVisible()) setUnread(true);
+        }
+        const c = await toogiCarts(tenantId);
+        if (off || !c) return;
+        setMessages((m) => [...m, { role: 'assistant', content: toogiCartsMessage(c), cart: true }]);
         if (!chatVisible()) setUnread(true);
-      });
+      })();
     }, 1500);
     return () => { off = true; window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -633,6 +644,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   // Botones del paso: solo en la última sugerencia y mientras ese paso siga sin hacer.
   const nudgeAt = messages.reduce((at, m, i) => (m.nudge ? i : at), -1);
   const stockAt = messages.reduce((at, m, i) => (m.stock ? i : at), -1);
+  const cartAt = messages.reduce((at, m, i) => (m.cart ? i : at), -1);
   const nudgeStep = nudgeAt >= 0 ? messages[nudgeAt].nudge! : null;
   const nudgePending = !!nudgeStep && !!activation && (nudgeStep === 'first_sale' ? activation.next === 'first_sale' : !activation.done?.[nudgeStep]);
   const nudgeView = nudgePending ? stepView(activation, nudgeStep) : null;
@@ -720,7 +732,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                   }}
                 />
               ) : (
-                <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'} tone={m.stock ? 'aviso' : 'normal'}>
+                <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'} tone={m.stock || m.cart ? 'aviso' : 'normal'}>
                   {m.content}
                   {m.image && <img src={m.image} alt="" className="mt-2 max-h-48 rounded-xl" />}
                 </ToogiBubble>
@@ -747,6 +759,16 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                     className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
                   >
                     Ver productos
+                  </button>
+                </div>
+              )}
+              {i === cartAt && onOpenPanel && (
+                <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
+                  <button
+                    onClick={() => { setMobileOpen(false); onOpenPanel('ordenes'); }}
+                    className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
+                  >
+                    Ver carritos
                   </button>
                 </div>
               )}

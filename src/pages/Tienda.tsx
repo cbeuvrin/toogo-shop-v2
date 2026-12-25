@@ -21,6 +21,7 @@ import { useState } from "react";
 import { useFavicon } from "@/hooks/useFavicon";
 import { StoreLoader } from "@/components/ui/LoadingScreen";
 import { useFitBigText } from "@/lib/fitBigText";
+import { CartRecovery } from '@/components/cart/CartRecovery';
 
 // Template Switcher Component — shared by the storefront and Studio preview.
 export const TemplateRenderer = (props: any) => {
@@ -154,6 +155,8 @@ const Tienda = () => {
         product={modalProduct}
         effectiveSettings={effectiveSettings}
       />
+      {/* Enlace del recordatorio de carrito abandonado (?carrito=...) */}
+      <CartRecovery tenantId={store.tenant?.id} />
     </>
   );
 };
