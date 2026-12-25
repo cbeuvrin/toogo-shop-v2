@@ -161,10 +161,14 @@ export const ProductDetailModal = ({
 
           <div className="space-y-3 sm:space-y-5">
             <div>
-              <h2 className={`${theme.headingScale} ${theme.headingFont} ${theme.textPrimary} flex items-start gap-2 sm:gap-3 flex-wrap`}>
-                <span>{product.title}</span>
+              {/* md:pr-12: en dos columnas el título queda arriba a la derecha,
+                  justo bajo la X de cerrar; el margen evita que se encimen. */}
+              <h2 className={`${theme.headingScale} ${theme.headingFont} ${theme.textPrimary} flex items-start gap-2 sm:gap-3 flex-wrap md:pr-12`}>
+                {/* min-w-0 + break-words: una palabra más ancha que la columna
+                    (letras enormes de bauhaus) baja de renglón en vez de salirse. */}
+                <span className="min-w-0 break-words">{product.title}</span>
                 {hasDiscount && (
-                  <span className={`${theme.saleBg} ${theme.saleText} text-[10px] sm:text-xs font-semibold px-2 py-0.5 sm:py-1 ${theme.buttonRadius} whitespace-nowrap mt-1`}>
+                  <span className={`${theme.saleBg} ${theme.saleText} text-[10px] sm:text-xs font-semibold tracking-normal px-2 py-0.5 sm:py-1 ${theme.buttonRadius} whitespace-nowrap mt-1`}>
                     -{Math.round(((product.price_mxn - product.sale_price_mxn) / product.price_mxn) * 100)}% OFF
                   </span>
                 )}
