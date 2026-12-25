@@ -1,6 +1,6 @@
-// Aviso de inventario bajo arriba de la lista de productos (planes Basic y
-// Premium): qué se está acabando, el límite y el correo. En gratis, si algo se
-// está acabando, una línea con «Ver planes».
+// Inventario bajo, debajo de la lista de productos (planes Basic y Premium):
+// sección que se abre y se cierra, con qué se está acabando (10 por página), el
+// límite y el correo. En gratis, si algo se está acabando, una línea con «Ver planes».
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { saveLowStock, stockLabel, type LowStockOverview } from "@/lib/lowStock";
-
-const SHOW = 5;
+import { PanelSection, Pager } from "./PanelSection";
+import { pageSlice } from "@/lib/paging";
 
 interface Props {
   tenantId: string;
@@ -27,6 +27,8 @@ const LowStockCard = ({ tenantId, data, onChange, onEdit, onShowAll, onUpgrade }
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [email, setEmail] = useState(data.email);
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     setThreshold(String(data.threshold));
@@ -100,19 +102,17 @@ const LowStockCard = ({ tenantId, data, onChange, onEdit, onShowAll, onUpgrade }
 
   if (data.count === 0) {
     return (
-      <Card>
-        <CardContent className="space-y-4 py-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">
-              Avisos de inventario: te avisamos cuando a un producto le queden {pieces(data.threshold)} o menos.
-            </p>
-            {!settingsOpen && (
-              <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setSettingsOpen(true)}>Cambiar</Button>
-            )}
-          </div>
-          {settings}
-        </CardContent>
-      </Card>
+      <PanelSection title="Inventario" summary="Nada por acabarse." open={open} onOpenChange={setOpen}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            Te avisamos cuando a un producto le queden {pieces(data.threshold)} o menos{data.email ? ", también por correo." : "."}
+          </p>
+          {!settingsOpen && (
+            <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>Ajustes</Button>
+          )}
+        </div>
+        {settings}
+      </PanelSection>
     );
   }
 
@@ -122,45 +122,47 @@ const LowStockCard = ({ tenantId, data, onChange, onEdit, onShowAll, onUpgrade }
     data.out > 0 ? `${data.out} ${data.out === 1 ? "agotado" : "agotados"}` : "",
   ].filter(Boolean).join(" · ");
 
-  return (
-    <Card className="border-amber-200">
-      <CardContent className="space-y-4 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h4 className="font-semibold">Poco inventario</h4>
-            <p className="text-sm text-muted-foreground">
-              {summary}. Te avisamos cuando quedan {pieces(data.threshold)} o menos
-              {data.email ? ", también por correo." : "."}
-            </p>
-          </div>
-          {!settingsOpen && (
-            <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>Ajustes</Button>
-          )}
-        </div>
+  const { items: shown, page: current } = pageSlice(data.items, page);
 
-        <ul className="divide-y">
-          {data.items.slice(0, SHOW).map((i) => (
-            <li key={i.variation_id ?? i.product_id} className="flex items-center gap-3 py-2">
-              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
-                {i.image && <img src={i.image} alt="" className="h-full w-full object-cover" />}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">{i.title}</p>
-                {i.variant && <p className="truncate text-xs text-muted-foreground">{i.variant}</p>}
-              </div>
-              <span className={`shrink-0 text-xs font-medium sm:text-sm ${i.stock <= 0 ? "text-red-600" : ""}`}>{stockLabel(i.stock)}</span>
-              <Button variant="ghost" size="sm" className="h-8 shrink-0 px-2" onClick={() => onEdit(i.product_id)}>Editar</Button>
-            </li>
-          ))}
-        </ul>
-        {data.count > SHOW && (
-          <Button variant="link" size="sm" className="h-auto p-0" onClick={onShowAll}>
-            Ver {data.count > data.items.length ? "la lista" : `los ${data.count}`} en la tabla
-          </Button>
+  return (
+    <PanelSection
+      title="Inventario"
+      badge={summary}
+      summary={`Te avisamos cuando quedan ${pieces(data.threshold)} o menos${data.email ? ", también por correo" : ""}.`}
+      open={open}
+      onOpenChange={setOpen}
+      className="border-amber-200"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {data.count === 1 ? "1 producto se está acabando" : `${data.count} productos se están acabando`}.
+        </p>
+        {!settingsOpen && (
+          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>Ajustes</Button>
         )}
-        {settings}
-      </CardContent>
-    </Card>
+      </div>
+      {settings}
+
+      <ul className="divide-y">
+        {shown.map((i) => (
+          <li key={i.variation_id ?? i.product_id} className="flex items-center gap-3 py-2">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
+              {i.image && <img src={i.image} alt="" className="h-full w-full object-cover" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm">{i.title}</p>
+              {i.variant && <p className="truncate text-xs text-muted-foreground">{i.variant}</p>}
+            </div>
+            <span className={`shrink-0 text-xs font-medium sm:text-sm ${i.stock <= 0 ? "text-red-600" : ""}`}>{stockLabel(i.stock)}</span>
+            <Button variant="ghost" size="sm" className="h-8 shrink-0 px-2" onClick={() => onEdit(i.product_id)}>Editar</Button>
+          </li>
+        ))}
+      </ul>
+      <Pager page={current} total={data.items.length} onChange={setPage} label="Páginas del inventario" />
+      <Button variant="link" size="sm" className="h-auto p-0" onClick={onShowAll}>
+        Ver solo estos en la lista de productos
+      </Button>
+    </PanelSection>
   );
 };
 

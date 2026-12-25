@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,7 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
 
   // Inventario bajo (Basic y Premium): se vuelve a pedir cada vez que cambian los productos.
   const [lowStock, setLowStock] = useState<LowStockOverview | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [lowOnly, setLowOnly] = useState(false);
   useEffect(() => {
     if (!currentTenantId) return;
@@ -253,22 +254,8 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
         </Alert>
       )}
 
-      {currentTenantId && lowStock && (
-        <LowStockCard
-          tenantId={currentTenantId}
-          data={lowStock}
-          onChange={setLowStock}
-          onEdit={(id) => { const p = products.find((x) => x.id === id); if (p) handleEdit(p); }}
-          onShowAll={() => { setLowOnly(true); setSearchTerm(""); }}
-          onUpgrade={onNavigateToUpgrade}
-        />
-      )}
-
-      {/* Reseñas de productos (todos los planes) */}
-      {currentTenantId && <ReviewsCard tenantId={currentTenantId} />}
-
       {/* Search Bar */}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div ref={listRef} className="flex flex-col gap-2 sm:flex-row scroll-mt-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input
@@ -459,6 +446,25 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
           </CardContent>
         </Card>
       )}
+
+      {/* Orden: productos, luego inventario y luego reseñas. */}
+      {currentTenantId && lowStock && (
+        <LowStockCard
+          tenantId={currentTenantId}
+          data={lowStock}
+          onChange={setLowStock}
+          onEdit={(id) => { const p = products.find((x) => x.id === id); if (p) handleEdit(p); }}
+          onShowAll={() => {
+            setLowOnly(true); setSearchTerm("");
+            // La lista queda arriba de esta tarjeta: sube para que se vea el filtro.
+            window.setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+          }}
+          onUpgrade={onNavigateToUpgrade}
+        />
+      )}
+
+      {/* Reseñas de productos y opiniones de la tienda (todos los planes) */}
+      {currentTenantId && <ReviewsCard tenantId={currentTenantId} />}
 
       <ProductsTutorialModal 
         isOpen={showProductsTutorial}

@@ -1,9 +1,9 @@
-// Reseñas arriba de Mis Productos (todos los planes): encenderlas o apagarlas,
-// el correo para calificar a quien compró, la sección de opiniones de la tienda
-// en la portada, y aprobar u ocultar cada reseña u opinión. Nada sale en la
-// tienda hasta que se aprueba.
+// Reseñas al final de Mis Productos (todos los planes), en una sección que se
+// abre y se cierra: encenderlas o apagarlas, el correo para calificar a quien
+// compró, la sección de opiniones de la tienda en la portada, y aprobar u
+// ocultar cada reseña u opinión (10 por página). Nada sale en la tienda hasta
+// que se aprueba.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -14,8 +14,8 @@ import {
   loadReviews, moderateReview, moderateStoreReview, saveReviewSettings, storeTagLabel, takeFocusReviews,
   type PanelReview, type PanelStoreReview, type ReviewStats, type ReviewStatus, type ReviewsOverview,
 } from "@/lib/reviews";
-
-const SHOW = 5;
+import { PanelSection, Pager } from "./PanelSection";
+import { pageSlice } from "@/lib/paging";
 const TABS: { id: ReviewStatus; label: string; empty: string }[] = [
   { id: "pending", label: "Por aprobar", empty: "No tienes reseñas por aprobar." },
   { id: "approved", label: "Publicadas", empty: "Todavía no hay reseñas publicadas." },
@@ -44,7 +44,8 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
   const { toast } = useToast();
   const [data, setData] = useState<ReviewsOverview | null>(null);
   const [tab, setTab] = useState<ReviewStatus>("pending");
-  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -67,10 +68,12 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     return () => window.removeEventListener("toogo:data-updated", again);
   }, [reload]);
 
-  // «Ver reseñas» desde Toogi: baja hasta aquí y abre las por aprobar.
+  // «Ver reseñas» desde Toogi: abre la sección, baja hasta aquí y enseña las por aprobar.
   useEffect(() => {
     const focus = () => {
+      setOpen(true);
       setTab("pending");
+      setPage(1);
       window.setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     };
     if (data && takeFocusReviews()) focus();
@@ -142,18 +145,15 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     // Las enciende el dueño o un Administrador; al resto del equipo no se le muestra.
     if (!data.can_edit) return null;
     return (
-      <Card ref={ref} className="scroll-mt-4">
-        <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h4 className="font-semibold">Reseñas</h4>
-            <p className="text-sm text-muted-foreground">
-              Si las enciendes, tus clientes califican tus productos con estrellas desde la tienda, y a quien te compra le
-              llega un correo para opinar de lo que compró y de cómo lo atendiste. Tú apruebas cada una antes de que salga.
-            </p>
-          </div>
+      <PanelSection ref={ref} title="Reseñas" summary="Apagadas." open={open} onOpenChange={setOpen}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            Si las enciendes, tus clientes califican tus productos con estrellas desde la tienda, y a quien te compra le
+            llega un correo para opinar de lo que compró y de cómo lo atendiste. Tú apruebas cada una antes de que salga.
+          </p>
           {toggle}
-        </CardContent>
-      </Card>
+        </div>
+      </PanelSection>
     );
   }
 
@@ -171,7 +171,7 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     ...data.store_items.map((x) => ({ ...x, kind: "store" as const })),
   ].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   const list = items.filter((r) => r.status === tab);
-  const shown = all ? list : list.slice(0, SHOW);
+  const { items: shown, page: currentPage } = pageSlice(list, page);
   const current = TABS.find((t) => t.id === tab)!;
   const count = (s: ReviewStatus) => ps[s] + ss[s];
   const homeNote = ss.approved >= HOME_MIN
@@ -179,17 +179,20 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     : `Sale tu promedio y las 3 más recientes con 4 o 5 estrellas y comentario, antes del pie de página, cuando tengas ${HOME_MIN} opiniones de la tienda aprobadas (llevas ${ss.approved}).`;
 
   return (
-    <Card ref={ref} className="scroll-mt-4">
-      <CardContent className="space-y-4 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h4 className="font-semibold">Reseñas</h4>
-            <p className="text-sm text-muted-foreground">
-              {summary}.{pending > 0 ? ` ${pending} por aprobar.` : ""}
-            </p>
+    <PanelSection
+      ref={ref}
+      title="Reseñas"
+      badge={pending > 0 ? `${pending} por aprobar` : undefined}
+      summary={`${summary}.`}
+      open={open}
+      onOpenChange={setOpen}
+    >
+        {toggle && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Tus clientes califican tus productos y tu tienda.</p>
+            {toggle}
           </div>
-          {toggle}
-        </div>
+        )}
 
         {data.can_edit && (
           <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3">
@@ -225,7 +228,7 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => { setTab(t.id); setAll(false); }}
+                onClick={() => { setTab(t.id); setPage(1); }}
                 className={`rounded-full px-3 py-1 text-xs transition ${on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground"}`}
               >
                 {t.label}{n > 0 ? ` (${n})` : ""}
@@ -285,11 +288,8 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
             ))}
           </ul>
         )}
-        {!all && list.length > SHOW && (
-          <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setAll(true)}>Ver todas ({list.length})</Button>
-        )}
-      </CardContent>
-    </Card>
+        <Pager page={currentPage} total={list.length} onChange={setPage} label="Páginas de reseñas" />
+    </PanelSection>
   );
 };
 
