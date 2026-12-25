@@ -8,6 +8,7 @@ import { ProductImageGallery } from "@/components/ui/product-image-gallery";
 import { ProductVariationSelector } from "@/components/ui/ProductVariationSelector";
 import { getProductDetailTheme } from "./themes";
 import { processWhatsAppMessage, DEFAULT_WHATSAPP_MESSAGE } from "@/utils/whatsappMessage";
+import { ProductReviews, ReviewSummary, useProductReviews } from "@/components/reviews/ProductReviews";
 
 /**
  * Themed product detail modal used by all 10 storefront templates.
@@ -21,6 +22,8 @@ interface ProductDetailModalProps {
   onOpenChange: (open: boolean) => void;
   product: any | null;
   effectiveSettings: any;
+  /** Tienda (para las reseñas). Si falta, se toma de effectiveSettings. */
+  tenantId?: string | null;
 }
 
 export const ProductDetailModal = ({
@@ -28,6 +31,7 @@ export const ProductDetailModal = ({
   onOpenChange,
   product,
   effectiveSettings,
+  tenantId,
 }: ProductDetailModalProps) => {
   const theme = useMemo(
     () => getProductDetailTheme(effectiveSettings?.template_id),
@@ -35,6 +39,9 @@ export const ProductDetailModal = ({
   );
   const { addItem } = useCart();
   const { toast } = useToast();
+  // Reseñas (si la tienda las tiene encendidas): solo con la ventana abierta.
+  const reviewsTenant: string | null = tenantId || effectiveSettings?.tenant_id || null;
+  const { data: reviews } = useProductReviews(reviewsTenant, open ? product?.id : null);
 
   // Normalize images from RPC shape ({id,url,sort}) to plain URL strings.
   const images = useMemo(() => {
@@ -165,6 +172,7 @@ export const ProductDetailModal = ({
               {product.sku && (
                 <p className={`text-[11px] sm:text-xs ${theme.textSecondary} mt-1.5`}>SKU: {product.sku}</p>
               )}
+              <ReviewSummary data={reviews} theme={theme} />
             </div>
 
             {product.description && (
@@ -295,6 +303,12 @@ export const ProductDetailModal = ({
             </div>
           </div>
         </div>
+
+        {reviewsTenant && reviews?.enabled && (
+          <div className="px-4 pb-6 sm:px-6 sm:pb-8 lg:px-8">
+            <ProductReviews tenantId={reviewsTenant} productId={product.id} theme={theme} data={reviews} />
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

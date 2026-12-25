@@ -191,3 +191,8 @@ verify_jwt = false
 verify_jwt = false
 # Recordatorios de carrito abandonado al comprador. Solo la llama la tarea
 # abandoned-carts-15min (pg_cron) con la cabecera x-cron-secret. { "dry": true } no manda nada.
+
+[functions.review-requests]
+verify_jwt = false
+# Correo «¿Qué te pareció tu compra?» para calificar productos. Solo la llama la
+# tarea review-requests-hourly (pg_cron) con la cabecera x-cron-secret. { "dry": true } no manda nada.

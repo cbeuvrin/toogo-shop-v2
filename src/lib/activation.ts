@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 // se guarda lo que elige el vendedor (record_activation). Quien lo dice es
 // Toogi, en el chat del panel; la pestaña Compartir usa la misma liga.
 
-export type ActivationStep = 'product' | 'sales' | 'whatsapp' | 'delivery' | 'share' | 'first_sale';
+export type ActivationStep = 'product' | 'reviews' | 'sales' | 'whatsapp' | 'delivery' | 'share' | 'first_sale';
 export type SalesPref = 'whatsapp' | 'mercadopago' | 'ambos';
 export type DeliveryPref = 'domicilio' | 'acordar' | 'servicio';
 
@@ -25,7 +25,9 @@ export interface ActivationState {
   activated: boolean;
   done: Record<ActivationStep, boolean>;
   dismissed: Partial<Record<ActivationStep, string>>;
-  prefs: { sales: SalesPref | null; delivery: DeliveryPref | null };
+  prefs: { sales: SalesPref | null; delivery: DeliveryPref | null; reviews?: 'si' | 'no' | null };
+  /** ¿La tienda tiene las reseñas encendidas? */
+  reviews?: { enabled: boolean };
   product: { real: number; needs_photo: number; examples: number; variant: 'new' | 'photo' };
   sales: { whatsapp: boolean; mercadopago: boolean; paypal: boolean };
   whatsapp: { verified: boolean; pending: boolean; first_message: boolean };
@@ -37,6 +39,7 @@ type Action =
   | { action: 'dismiss'; value: Exclude<ActivationStep, 'first_sale'> }
   | { action: 'sales_pref'; value: SalesPref }
   | { action: 'delivery_pref'; value: DeliveryPref }
+  | { action: 'reviews'; value: 'si' | 'no' }
   | { action: 'shared'; value: 'whatsapp' | 'facebook' | 'copy' | 'native' }
   | { action: 'first_sale_seen'; value?: undefined };
 
@@ -44,8 +47,8 @@ type Action =
 type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> };
 const rpc = supabase as unknown as RpcClient;
 
-// Pasos de la tarjeta, en el orden en que suelen salir (para «paso N de 6»).
-export const ACTIVATION_ORDER: ActivationStep[] = ['product', 'sales', 'whatsapp', 'delivery', 'share', 'first_sale'];
+// Pasos de la tarjeta, en el orden en que suelen salir (para «paso N de 7»).
+export const ACTIVATION_ORDER: ActivationStep[] = ['product', 'reviews', 'sales', 'whatsapp', 'delivery', 'share', 'first_sale'];
 
 // --- Estado compartido por tienda -------------------------------------------
 

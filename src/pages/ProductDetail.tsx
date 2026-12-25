@@ -13,6 +13,7 @@ import { ProductVariationSelector } from "@/components/ui/ProductVariationSelect
 import { StoreNotFound } from "./StoreNotFound";
 import { getProductDetailTheme } from "@/templates/productDetail/themes";
 import { useFavicon } from "@/hooks/useFavicon";
+import { ProductReviews, ReviewSummary, useProductReviews } from "@/components/reviews/ProductReviews";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -49,6 +50,9 @@ const ProductDetail = () => {
       : [];
     return { ...found, images: normalizedImages };
   }, [products, slug]);
+
+  // Reseñas (si la tienda las tiene encendidas).
+  const { data: reviews } = useProductReviews(tenant?.id, product?.id);
 
   const isVariable = product?.product_type === "variable";
   const isService = product?.product_type === "service";
@@ -262,6 +266,7 @@ const ProductDetail = () => {
               {product.sku && (
                 <p className={`text-[11px] sm:text-xs ${theme.textSecondary} mt-1.5 sm:mt-2`}>SKU: {product.sku}</p>
               )}
+              <ReviewSummary data={reviews} theme={theme} />
             </div>
 
             {product.description && (
@@ -397,6 +402,12 @@ const ProductDetail = () => {
             </div>
           </div>
         </div>
+
+        {tenant?.id && reviews?.enabled && (
+          <div className="mt-10 sm:mt-14">
+            <ProductReviews tenantId={tenant.id} productId={product.id} theme={theme} data={reviews} />
+          </div>
+        )}
 
         <div className="mt-8 sm:mt-12" />
       </main>

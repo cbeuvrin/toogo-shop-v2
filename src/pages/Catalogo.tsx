@@ -836,6 +836,7 @@ const Catalogo = () => {
       onOpenChange={(open) => { if (!open) setSelectedProduct(null); }}
       product={selectedProduct}
       effectiveSettings={settings}
+      tenantId={tenantId}
     />
   );
   // Encabezado del catálogo: el nombre de la categoría elegida (no el título de la portada).

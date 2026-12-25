@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 // Baja de los recordatorios por correo (enlace al pie de cada recordatorio).
 // Con ?tipo=inventario, baja de los avisos de inventario bajo de una tienda.
 // Con ?tipo=carrito, el comprador deja de recibir los recordatorios de su
-// carrito de esa tienda.
+// carrito de esa tienda. Con ?tipo=resena, deja de recibir los correos para
+// calificar sus compras en esa tienda.
 // Pide confirmar con un botón: algunos correos abren los enlaces solos para
 // revisarlos y eso no debe dar de baja a nadie.
 
@@ -23,14 +24,17 @@ const BajaRecordatorios = () => {
   const token = (params.get('t') ?? '').trim();
   const stock = params.get('tipo') === 'inventario';
   const cart = params.get('tipo') === 'carrito';
+  const review = params.get('tipo') === 'resena';
+  // Correos al comprador (no a un vendedor de Toogo).
+  const buyer = cart || review;
   const [state, setState] = useState<State>(UUID.test(token) ? 'idle' : 'invalid');
   const [store, setStore] = useState('');
 
   const confirm = async () => {
     setState('sending');
-    if (cart) {
+    if (buyer) {
       // Devuelve el nombre de la tienda (o null si el enlace no existe).
-      const { data, error } = await rpc.rpc('checkout_unsubscribe', { p_token: token });
+      const { data, error } = await rpc.rpc(cart ? 'checkout_unsubscribe' : 'review_unsubscribe', { p_token: token });
       if (error) setState('error');
       else if (typeof data === 'string' && data) {
         setStore(data);
@@ -55,6 +59,18 @@ const BajaRecordatorios = () => {
     },
   };
 
+  const reviewText = {
+    idle: {
+      title: 'Dejar de recibir correos para calificar',
+      body: 'Ya no te mandaremos correos de esta tienda para pedirte que califiques lo que compraste. Los avisos de tus compras te siguen llegando.',
+    },
+    sending: { title: 'Dejar de recibir correos para calificar', body: 'Un momento…' },
+    done: {
+      title: 'Listo',
+      body: `${store || 'La tienda'} ya no te mandará correos para calificar tus compras.`,
+    },
+  };
+
   const stockText = {
     idle: {
       title: 'Dejar de recibir avisos de inventario',
@@ -67,6 +83,7 @@ const BajaRecordatorios = () => {
     },
   };
   const text = (cart && state in cartText ? cartText[state as keyof typeof cartText] : null)
+    ?? (review && state in reviewText ? reviewText[state as keyof typeof reviewText] : null)
     ?? (stock && state in stockText ? stockText[state as keyof typeof stockText] : null) ?? {
     idle: {
       title: 'Dejar de recibir recordatorios',
@@ -102,11 +119,11 @@ const BajaRecordatorios = () => {
             disabled={state === 'sending'}
             className="w-full bg-[#2671DE] text-white hover:bg-[#1f5fbd]"
           >
-            {state === 'error' ? 'Intentar de nuevo' : stock ? 'Sí, ya no quiero estos avisos' : 'Sí, ya no quiero recordatorios'}
+            {state === 'error' ? 'Intentar de nuevo' : stock ? 'Sí, ya no quiero estos avisos' : review ? 'Sí, ya no quiero estos correos' : 'Sí, ya no quiero recordatorios'}
           </Button>
         )}
         {/* El comprador no conoce Toogo: sin enlace a la portada. */}
-        {!cart && (
+        {!buyer && (
           <Link to="/" className="mt-6 inline-block text-sm text-gray-500 underline-offset-4 hover:underline">
             Ir a Toogo
           </Link>

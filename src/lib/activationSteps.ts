@@ -18,7 +18,7 @@ export interface StepChoice {
   label: string;
 }
 
-export type StepIcon = 'camera' | 'wallet' | 'chat' | 'truck' | 'share' | 'bag';
+export type StepIcon = 'camera' | 'star' | 'wallet' | 'chat' | 'truck' | 'share' | 'bag';
 
 /**
  * Un paso como lo muestra Toogi: su texto y una tarjeta (como la bienvenida)
@@ -64,6 +64,13 @@ export function stepView(s: ActivationState | null, which?: ActivationStep | nul
             primary: { id: 'photo', label: 'Subir la foto' },
             more: [{ id: 'products', label: 'Crearlo a mano' }],
           });
+    case 'reviews':
+      return v({
+        toogi: '¿Quieres que tus clientes puedan dejar reseñas en tus productos? Tú apruebas cada una antes de que salga en tu tienda.',
+        icon: 'star', title: 'Activa las reseñas',
+        hint: 'Califican con estrellas y comentario desde cada producto, y a quien te compra le llega un correo para opinar.',
+        options: [{ id: 'reviews:si', label: 'Sí, actívalas' }],
+      });
     case 'sales': {
       const pref = s.prefs?.sales;
       if (pref === 'whatsapp') {
@@ -184,6 +191,11 @@ export function runChoice(
     case 'envios': openPanel('envios'); return;
     case 'compartir': openPanel('compartir'); return;
     case 'whatsapp-bot': openPanel('whatsapp-bot'); return;
+    case 'reviews:si':
+      // La tarjeta de Reseñas (Mis Productos) se entera por toogo:data-updated.
+      void recordActivation(tenantId, { action: 'reviews', value: 'si' })
+        .then(() => window.dispatchEvent(new CustomEvent('toogo:data-updated')));
+      return;
     case 'sales:whatsapp':
     case 'sales:mercadopago':
     case 'sales:ambos':

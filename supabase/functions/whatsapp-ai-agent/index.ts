@@ -144,6 +144,7 @@ type ActivationState = {
 const ACTIVATION_STEPS: Record<string, { text: string; panel: string }> = {
   product: { text: 'subir su primer producto real: puede mandarte la foto en este chat y tú armas la ficha (nombre y descripción); él te dice el precio', panel: 'productos' },
   product_photo: { text: 'cambiar las fotos de muestra por fotos reales de sus productos: que te mande la foto y tú la cambias', panel: 'productos' },
+  reviews: { text: 'decidir si sus clientes pueden dejar reseñas en sus productos; él aprueba cada una antes de que salga (Mis Productos → Reseñas)', panel: 'productos' },
   sales: { text: 'elegir cómo le pagan sus clientes: pedidos por WhatsApp, Mercado Pago o los dos (pestaña Pagos)', panel: 'pagos' },
   whatsapp: { text: 'conectar su WhatsApp para administrar la tienda desde ahí: productos, pedidos y cambios con un mensaje (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
   whatsapp_pending: { text: 'terminar de conectar su WhatsApp: ya registró su número, solo le falta poner el código que le llegó (Mi Perfil → WhatsApp Bot)', panel: 'whatsapp-bot' },
@@ -159,9 +160,9 @@ function activationNote(st: ActivationState | null, inPanel: boolean): string {
   if (key === 'product' && st.product?.variant === 'photo') key = 'product_photo';
   if (key === 'whatsapp' && st.whatsapp?.pending) key = 'whatsapp_pending';
   const step = key ? ACTIVATION_STEPS[key] : null;
-  const labels: Record<string, string> = { product: 'productos reales', sales: 'forma de cobro', whatsapp: 'WhatsApp conectado', delivery: 'entregas', share: 'tienda compartida' };
+  const labels: Record<string, string> = { product: 'productos reales', reviews: 'reseñas decididas', sales: 'forma de cobro', whatsapp: 'WhatsApp conectado', delivery: 'entregas', share: 'tienda compartida' };
   const done = Object.entries(labels).filter(([k]) => st.done?.[k]).map(([, l]) => l);
-  const todo: Record<string, string> = { product: 'subir productos', sales: 'elegir cómo cobrar', whatsapp: 'conectar WhatsApp', delivery: 'definir entregas', share: 'compartir la tienda' };
+  const todo: Record<string, string> = { product: 'subir productos', reviews: 'activar las reseñas', sales: 'elegir cómo cobrar', whatsapp: 'conectar WhatsApp', delivery: 'definir entregas', share: 'compartir la tienda' };
   const later = Object.keys(st.dismissed ?? {}).filter((k) => !st.done?.[k]).map((k) => todo[k]).filter(Boolean);
   const examples = st.product?.examples ?? 0;
   return `
@@ -475,6 +476,7 @@ Antes de asignar una imagen, consulta get_design_state para conocer la plantilla
 - Otras formas de cobro o conexiones con otros servicios (otras pasarelas, apps de pago, marketplaces, paqueterías): por ahora no existen. No prometas ni inventes; di que por ahora no lo tenemos y ofrece lo más cercano que sí hay.
 - Envíos (para pagos en línea): envío gratis con compra mínima, tarifa fija o por zonas, en la pestaña Envíos. En pedidos por WhatsApp el envío se acuerda con el cliente.
 - Productos: uno por uno (tú o él en Mis Productos) o muchos a la vez con Excel o CSV (botón Importar en Mis Productos), con variantes como talla o color en todos los planes.
+- Reseñas de productos (todos los planes): se encienden o apagan en Mis Productos → Reseñas. Encendidas, sus clientes califican con estrellas y comentario desde la página de cada producto (en cualquier diseño), y a quien compró le llega un correo para calificar 5 días después de que su pedido queda pagado (1 día después si lo marca como entregado); esas reseñas dicen «Compró este producto». Ninguna sale en la tienda hasta que él la aprueba en Mis Productos → Reseñas. Tú no puedes aprobarlas, escribirlas ni borrarlas: dile dónde hacerlo (PANEL: productos). Nunca inventes reseñas ni le sugieras escribir reseñas falsas.
 - Plan Gratis ($0): dirección tutienda.toogo.store, hasta 20 productos, todos los diseños, cobros con Mercado Pago o pedidos por WhatsApp.
 - Plan Basic ($299 MXN al mes): además, dominio propio, productos ilimitados, sin el sello de TOOGO, estadísticas avanzadas, Google Analytics y Meta Pixel, hasta 3 personas de su equipo con su rol (Administrador, Ventas o Catálogo; se invitan en Mi Perfil → Usuarios) avisos de inventario bajo (en el panel, por correo y contigo) y recuperación de carritos abandonados (al comprador que no terminó le llegan hasta dos recordatorios por correo, el segundo puede llevar un cupón; el vendedor lo ve en Órdenes y le puede escribir por WhatsApp). En Premium el equipo puede ser de hasta 10. Precios exactos y otros periodos: Mi Perfil → Mi Plan.
 

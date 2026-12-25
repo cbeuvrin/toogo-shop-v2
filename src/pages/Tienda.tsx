@@ -22,6 +22,7 @@ import { useFavicon } from "@/hooks/useFavicon";
 import { StoreLoader } from "@/components/ui/LoadingScreen";
 import { useFitBigText } from "@/lib/fitBigText";
 import { CartRecovery } from '@/components/cart/CartRecovery';
+import { ReviewFromEmail } from '@/components/reviews/ReviewFromEmail';
 
 // Template Switcher Component — shared by the storefront and Studio preview.
 export const TemplateRenderer = (props: any) => {
@@ -154,9 +155,12 @@ const Tienda = () => {
         onOpenChange={(open) => { if (!open) setModalProduct(null); }}
         product={modalProduct}
         effectiveSettings={effectiveSettings}
+        tenantId={store.tenant?.id}
       />
       {/* Enlace del recordatorio de carrito abandonado (?carrito=...) */}
       <CartRecovery tenantId={store.tenant?.id} />
+      {/* Liga del correo «¿Qué te pareció tu compra?» (?resena=...) */}
+      <ReviewFromEmail tenantId={store.tenant?.id} templateId={effectiveSettings?.template_id} />
     </>
   );
 };

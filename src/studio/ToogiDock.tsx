@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Camera, ChevronDown, ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, Share2, ShoppingBag, Truck, Wallet, X } from 'lucide-react';
+import { Camera, ChevronDown, ChevronRight, ImagePlus, Loader2, MessageCircle, MoreVertical, Share2, ShoppingBag, Star, Truck, Wallet, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { compressImage } from '@/utils/compressImage';
@@ -26,6 +26,7 @@ import {
 import { type StepChoice, type StepIcon, type StepView, runChoice, stepView } from '@/lib/activationSteps';
 import { toogiLowStock, toogiStockMessage } from '@/lib/lowStock';
 import { toogiCarts, toogiCartsMessage } from '@/lib/abandonedCarts';
+import { focusReviews, toogiReviews, toogiReviewsMessage } from '@/lib/reviews';
 import { Bokeh, CHAT_FONT, Composer, TOOGI_IMG, ToogiAvatar, ToogiBubble, UserBubble, inkFor, wallStyle } from './ChatUI';
 import { mixColors } from './designEngine';
 
@@ -54,6 +55,8 @@ interface DockMsg {
   stock?: boolean;
   /** Aviso de carritos abandonados: lleva el botón «Ver carritos». */
   cart?: boolean;
+  /** Aviso de reseñas nuevas por aprobar: lleva el botón «Ver reseñas». */
+  review?: boolean;
 }
 
 // Tienda recién creada en el Estudio: con productos de ejemplo (new) o con los suyos (own).
@@ -133,6 +136,7 @@ const choiceReply = (id: string, s: ActivationState, step: ActivationStep): stri
     case 'sales:mercadopago': return pagos('mercadopago');
     case 'sales:ambos': return pagos('ambos');
     case 'whatsapp-bot': return s.whatsapp?.pending ? 'Te abrí WhatsApp Bot: escribe ahí el código que te llegó.' : WHATSAPP_OPENED;
+    case 'reviews:si': return 'Listo, activé las reseñas. Cuando alguien deje una te aviso aquí para que la apruebes; también las ves en Mis Productos.';
     case 'envios':
     case 'delivery:domicilio': return 'Te abrí Envíos: elige cómo cobras el envío y guarda.';
     case 'delivery:acordar': return 'Listo. Cuando te llegue un pedido, acuerdas la entrega con tu cliente.';
@@ -142,7 +146,9 @@ const choiceReply = (id: string, s: ActivationState, step: ActivationStep): stri
     case 'compartir': return 'Te abrí Compartir.';
     case 'order': return 'Te abrí tus pedidos.';
     case 'seen': return 'Que sea la primera de muchas.';
-    case 'skip': return step === 'product' || step === 'sales'
+    case 'skip': return step === 'reviews'
+      ? 'Va, quedan apagadas. Si luego las quieres, las enciendes en Mis Productos, en Reseñas.'
+      : step === 'product' || step === 'sales'
       ? 'Va. Cuando quieras retomarlo, pregúntame qué te falta para vender.'
       : 'Va. Si luego quieres hacerlo, pregúntame qué te falta para vender.';
   }
@@ -244,7 +250,7 @@ const StartBlock = ({ kind, name, accent, disabled, onPhoto }: { kind: StartKind
 // Un paso hacia la primera venta, con el estilo de la bienvenida: texto de
 // Toogi, tarjeta punteada con su ícono (si hay una acción principal, la tarjeta
 // es el botón; si hay opciones, van dentro) y botones secundarios debajo.
-const STEP_ICON: Record<StepIcon, typeof Camera> = { camera: Camera, wallet: Wallet, chat: MessageCircle, truck: Truck, share: Share2, bag: ShoppingBag };
+const STEP_ICON: Record<StepIcon, typeof Camera> = { camera: Camera, star: Star, wallet: Wallet, chat: MessageCircle, truck: Truck, share: Share2, bag: ShoppingBag };
 
 const StepBlock = ({ view, greet, name, accent, disabled, labelFor, onChoose }: {
   view: StepView;
@@ -386,10 +392,11 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collapsed, mobileOpen]);
 
-  // Inventario bajo y carritos abandonados (Basic y Premium): Toogi dice una
-  // vez lo nuevo desde la última vez (la base lo marca como dicho). Un poco
-  // después de abrir, para que no se encime con el saludo o el paso de
-  // bienvenida; primero el inventario y luego los carritos.
+  // Inventario bajo y carritos abandonados (Basic y Premium) y reseñas por
+  // aprobar (todos): Toogi dice una vez lo nuevo desde la última vez (la base
+  // lo marca como dicho). Un poco después de abrir, para que no se encime con
+  // el saludo o el paso de bienvenida; primero el inventario, luego los
+  // carritos y al final las reseñas.
   useEffect(() => {
     let off = false;
     const t = window.setTimeout(() => {
@@ -401,8 +408,15 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
           if (!chatVisible()) setUnread(true);
         }
         const c = await toogiCarts(tenantId);
-        if (off || !c) return;
-        setMessages((m) => [...m, { role: 'assistant', content: toogiCartsMessage(c), cart: true }]);
+        if (off) return;
+        if (c) {
+          setMessages((m) => [...m, { role: 'assistant', content: toogiCartsMessage(c), cart: true }]);
+          if (!chatVisible()) setUnread(true);
+        }
+        // Reseñas nuevas por aprobar (todos los planes).
+        const r = await toogiReviews(tenantId);
+        if (off || !r) return;
+        setMessages((m) => [...m, { role: 'assistant', content: toogiReviewsMessage(r), review: true }]);
         if (!chatVisible()) setUnread(true);
       })();
     }, 1500);
@@ -645,6 +659,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
   const nudgeAt = messages.reduce((at, m, i) => (m.nudge ? i : at), -1);
   const stockAt = messages.reduce((at, m, i) => (m.stock ? i : at), -1);
   const cartAt = messages.reduce((at, m, i) => (m.cart ? i : at), -1);
+  const reviewAt = messages.reduce((at, m, i) => (m.review ? i : at), -1);
   const nudgeStep = nudgeAt >= 0 ? messages[nudgeAt].nudge! : null;
   const nudgePending = !!nudgeStep && !!activation && (nudgeStep === 'first_sale' ? activation.next === 'first_sale' : !activation.done?.[nudgeStep]);
   const nudgeView = nudgePending ? stepView(activation, nudgeStep) : null;
@@ -769,6 +784,16 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                     className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
                   >
                     Ver carritos
+                  </button>
+                </div>
+              )}
+              {i === reviewAt && onOpenPanel && (
+                <div className="flex flex-wrap gap-1.5 pl-10 pt-1 lg:pl-[50px]">
+                  <button
+                    onClick={() => { setMobileOpen(false); onOpenPanel('productos'); focusReviews(); }}
+                    className="rounded-full bg-white/80 px-3 py-1.5 text-xs text-gray-800 shadow-sm ring-1 ring-black/5 transition hover:bg-white"
+                  >
+                    Ver reseñas
                   </button>
                 </div>
               )}

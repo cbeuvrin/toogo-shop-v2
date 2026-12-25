@@ -16,6 +16,7 @@ import { ProductsTutorialModal } from "./ProductsTutorialModal";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { loadLowStock, stockLabel, type LowStockOverview } from "@/lib/lowStock";
 import LowStockCard from "./LowStockCard";
+import ReviewsCard from "./ReviewsCard";
 
 // La importación (lector de Excel incluido) se carga solo al abrirla.
 const ProductImportDialog = lazy(() => import("./ProductImportDialog"));
@@ -262,6 +263,9 @@ export const DashboardProducts = ({ onNavigateToCategories, onNavigateToVariable
           onUpgrade={onNavigateToUpgrade}
         />
       )}
+
+      {/* Reseñas de productos (todos los planes) */}
+      {currentTenantId && <ReviewsCard tenantId={currentTenantId} />}
 
       {/* Search Bar */}
       <div className="flex flex-col gap-2 sm:flex-row">
