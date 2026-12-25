@@ -62,17 +62,23 @@ interface BubbleProps {
   typing?: boolean;
   typingLabel?: string;
   dense?: boolean;
+  /** «aviso»: un tono rojizo muy leve (p. ej. inventario bajo), sin alarmar. */
+  tone?: 'normal' | 'aviso';
 }
 
-export const ToogiBubble = ({ children, first = true, typing = false, typingLabel, dense = false }: BubbleProps) => (
+// Fondo de la burbuja: blanco, o rojizo muy leve para los avisos.
+const BUBBLE_BG = { normal: '#ffffff', aviso: '#fdf0ef' } as const;
+
+export const ToogiBubble = ({ children, first = true, typing = false, typingLabel, dense = false, tone = 'normal' }: BubbleProps) => (
   <div className="flex items-start gap-2 duration-300 animate-in fade-in slide-in-from-bottom-2 lg:gap-2.5">
     <div className="w-8 shrink-0 lg:w-10">{first && <ToogiAvatar className="h-8 w-8 lg:h-10 lg:w-10" />}</div>
     <div
-      className={`relative max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-white font-normal text-gray-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ${
+      className={`relative max-w-[88%] whitespace-pre-wrap rounded-[22px] font-normal text-gray-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ${
         dense ? 'px-3.5 py-2.5 text-[13px] leading-[1.6]' : 'px-4 py-3 text-sm leading-[1.65]'
       } ${first ? 'rounded-tl-lg' : ''}`}
+      style={{ backgroundColor: BUBBLE_BG[tone] }}
     >
-      {first && <span aria-hidden className="absolute -left-1.5 top-2.5 h-4 w-4 rounded-full bg-white" />}
+      {first && <span aria-hidden className="absolute -left-1.5 top-2.5 h-4 w-4 rounded-full" style={{ backgroundColor: BUBBLE_BG[tone] }} />}
       <span className="relative">{typing ? <TypingDots label={typingLabel} /> : children}</span>
     </div>
   </div>

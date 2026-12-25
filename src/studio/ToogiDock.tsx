@@ -720,7 +720,7 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
                   }}
                 />
               ) : (
-                <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'}>
+                <ToogiBubble dense first={i === 0 || messages[i - 1].role !== 'assistant'} tone={m.stock ? 'aviso' : 'normal'}>
                   {m.content}
                   {m.image && <img src={m.image} alt="" className="mt-2 max-h-48 rounded-xl" />}
                 </ToogiBubble>
