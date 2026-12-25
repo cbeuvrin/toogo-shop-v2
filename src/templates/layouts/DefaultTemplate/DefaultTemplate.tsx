@@ -332,6 +332,9 @@ export const DefaultTemplate = (props: any) => {
                 </DialogContent>
             </Dialog>
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Pie también en celular (antes estaba oculto y la tienda terminaba sin
                 contacto ni avisos legales). */}
             <footer style={{ backgroundColor: footerBg }}>

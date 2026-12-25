@@ -23,6 +23,7 @@ import { StoreLoader } from "@/components/ui/LoadingScreen";
 import { useFitBigText } from "@/lib/fitBigText";
 import { CartRecovery } from '@/components/cart/CartRecovery';
 import { ReviewFromEmail } from '@/components/reviews/ReviewFromEmail';
+import { StoreReviewsHome } from '@/components/reviews/StoreReviews';
 
 // Template Switcher Component — shared by the storefront and Studio preview.
 export const TemplateRenderer = (props: any) => {
@@ -63,6 +64,9 @@ export const TemplateRenderer = (props: any) => {
     hamburgerCount: props.hero?.hamburgerCount,
     hamburgerThickness: props.hero?.hamburgerThickness,
     hamburgerSize: props.hero?.hamburgerSize,
+    // Lo que va antes del pie de página en la portada de TODOS los diseños (cada
+    // uno lo pinta solo fuera del catálogo): las opiniones de la tienda.
+    beforeFooter: <StoreReviewsHome tenantId={props.tenant?.id} templateId={templateId} preview={props.storeReviewsPreview} />,
   };
 
   const cardText = props.hero?.styles?.productCardText;

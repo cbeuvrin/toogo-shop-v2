@@ -326,6 +326,9 @@ export const BauhausTemplate = (props: any) => {
                 </section>
             )}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Footer */}
             <footer className="border-t-[3px] mt-12" style={{ borderColor: bauhausBlack, backgroundColor: props.sectionBg?.footer || bauhausBg, color: footerCol.text }}>
                 <div className="container mx-auto px-6 py-12">

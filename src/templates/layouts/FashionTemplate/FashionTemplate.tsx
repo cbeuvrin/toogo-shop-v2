@@ -543,6 +543,9 @@ export const FashionTemplate = (props: any) => {
                 </section>
             )}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* ─── FOOTER ─── */}
             <footer className="border-t-2 py-16 px-6 flex flex-col md:flex-row justify-between items-center text-xs font-bold uppercase tracking-widest gap-8" style={{ backgroundColor: props.sectionBg?.footer || footerBgColor, color: footerCol.muted, borderColor: footerCol.border }}>
                 <div className="flex gap-6">

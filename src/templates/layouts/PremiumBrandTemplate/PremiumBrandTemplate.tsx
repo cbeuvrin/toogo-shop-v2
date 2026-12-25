@@ -414,6 +414,9 @@ export const PremiumBrandTemplate = (props: any) => {
 
             {testimonialsPos === 'above_footer' && !isCatalog && renderTestimonials()}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Footer */}
             <footer className="relative pt-24 pb-10 overflow-hidden" style={{ backgroundColor: props.sectionBg?.footer || footColor, color: footerCol.text }}>
                 {/* Olas Arriba de Footer (Wave Top) */}

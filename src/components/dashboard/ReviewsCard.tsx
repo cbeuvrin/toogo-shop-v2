@@ -1,6 +1,7 @@
 // Reseñas arriba de Mis Productos (todos los planes): encenderlas o apagarlas,
-// el correo para calificar a quien compró, y aprobar u ocultar cada reseña.
-// Nada sale en la tienda hasta que se aprueba.
+// el correo para calificar a quien compró, la sección de opiniones de la tienda
+// en la portada, y aprobar u ocultar cada reseña u opinión. Nada sale en la
+// tienda hasta que se aprueba.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { timeAgo } from "@/lib/staff";
 import { Stars } from "@/components/reviews/ProductReviews";
 import {
-  loadReviews, moderateReview, saveReviewSettings, takeFocusReviews,
-  type PanelReview, type ReviewStatus, type ReviewsOverview,
+  loadReviews, moderateReview, moderateStoreReview, saveReviewSettings, storeTagLabel, takeFocusReviews,
+  type PanelReview, type PanelStoreReview, type ReviewStats, type ReviewStatus, type ReviewsOverview,
 } from "@/lib/reviews";
 
 const SHOW = 5;
@@ -20,8 +21,24 @@ const TABS: { id: ReviewStatus; label: string; empty: string }[] = [
   { id: "approved", label: "Publicadas", empty: "Todavía no hay reseñas publicadas." },
   { id: "hidden", label: "Ocultas", empty: "No hay reseñas ocultas." },
 ];
+// Con cuántas opiniones aprobadas sale la sección en la portada (igual que en la base).
+const HOME_MIN = 3;
+
+type Item =
+  | (PanelReview & { kind: "product" })
+  | (PanelStoreReview & { kind: "store" });
 
 const fmtAvg = (n: number) => n.toFixed(1).replace(".", ",");
+
+const statsOf = (list: { status: ReviewStatus; rating: number }[]): ReviewStats => {
+  const approved = list.filter((x) => x.status === "approved");
+  return {
+    pending: list.filter((x) => x.status === "pending").length,
+    approved: approved.length,
+    hidden: list.filter((x) => x.status === "hidden").length,
+    avg: approved.length ? Math.round((approved.reduce((a, x) => a + x.rating, 0) / approved.length) * 10) / 10 : null,
+  };
+};
 
 const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
   const { toast } = useToast();
@@ -36,7 +53,9 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     void loadReviews(tenantId).then((d) => {
       setData(d);
       // Sin pendientes, se abre en las publicadas.
-      if (d && d.stats.pending === 0 && d.stats.approved > 0) setTab((t) => (t === "pending" ? "approved" : t));
+      if (d && d.stats.pending + d.store_stats.pending === 0 && d.stats.approved + d.store_stats.approved > 0) {
+        setTab((t) => (t === "pending" ? "approved" : t));
+      }
     });
   }, [tenantId]);
 
@@ -61,16 +80,18 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
 
   if (!data) return null;
 
-  const save = async (enabled: boolean | null, email: boolean | null) => {
+  const save = async (enabled: boolean | null, email: boolean | null, home: boolean | null = null) => {
     setSaving(true);
     try {
-      const next = await saveReviewSettings(tenantId, enabled, email);
+      const next = await saveReviewSettings(tenantId, enabled, email, home);
       setData(next);
       toast({
         title: "Listo",
         description: enabled === true ? "Las reseñas están encendidas. Tú apruebas cada una antes de que salga."
           : enabled === false ? "Las reseñas están apagadas: ya no se ven en tu tienda."
-            : email ? "A quien compre le llegará un correo para calificar." : "Ya no mandamos el correo para calificar.",
+            : home === true ? "Las opiniones de tu tienda salen en la portada cuando tengas 3 aprobadas."
+              : home === false ? "Las opiniones de tu tienda ya no salen en la portada."
+                : email ? "A quien compre le llegará un correo para calificar." : "Ya no mandamos el correo para calificar.",
       });
     } catch (e) {
       toast({ title: "No se pudo", description: (e as Error).message || "Intenta de nuevo en un momento.", variant: "destructive" });
@@ -79,25 +100,30 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     }
   };
 
-  const act = async (r: PanelReview, action: "approve" | "hide" | "delete") => {
-    if (action === "delete" && !window.confirm(`¿Borrar la reseña de ${r.name}? No se puede deshacer.`)) return;
+  const act = async (r: Item, action: "approve" | "hide" | "delete") => {
+    const what = r.kind === "store" ? "la opinión" : "la reseña";
+    if (action === "delete" && !window.confirm(`¿Borrar ${what} de ${r.name}? No se puede deshacer.`)) return;
     setBusy(r.id);
     try {
-      const ok = await moderateReview(r.id, action);
+      const ok = r.kind === "store" ? await moderateStoreReview(r.id, action) : await moderateReview(r.id, action);
       if (!ok) throw new Error("");
-      const items = action === "delete"
-        ? data.items.filter((x) => x.id !== r.id)
-        : data.items.map((x) => (x.id === r.id ? { ...x, status: (action === "approve" ? "approved" : "hidden") as ReviewStatus } : x));
-      const count = (s: ReviewStatus) => items.filter((x) => x.status === s).length;
-      const approved = items.filter((x) => x.status === "approved");
-      setData({
-        ...data, items,
-        stats: {
-          pending: count("pending"), approved: count("approved"), hidden: count("hidden"),
-          avg: approved.length ? Math.round((approved.reduce((a, x) => a + x.rating, 0) / approved.length) * 10) / 10 : null,
-        },
-      });
-      if (action === "approve") toast({ title: "Publicada", description: `La reseña de ${r.name} ya se ve en tu tienda.` });
+      const status = (action === "approve" ? "approved" : "hidden") as ReviewStatus;
+      const update = <T extends { id: string; status: ReviewStatus }>(list: T[]) => (action === "delete"
+        ? list.filter((x) => x.id !== r.id)
+        : list.map((x) => (x.id === r.id ? { ...x, status } : x)));
+      if (r.kind === "store") {
+        const store_items = update(data.store_items);
+        setData({ ...data, store_items, store_stats: statsOf(store_items) });
+      } else {
+        const items = update(data.items);
+        setData({ ...data, items, stats: statsOf(items) });
+      }
+      if (action === "approve") {
+        toast({
+          title: "Publicada",
+          description: r.kind === "store" ? `La opinión de ${r.name} ya cuenta para tu portada.` : `La reseña de ${r.name} ya se ve en tu tienda.`,
+        });
+      }
     } catch (e) {
       toast({ title: "No se pudo", description: (e as Error).message || "Intenta de nuevo en un momento.", variant: "destructive" });
     } finally {
@@ -121,8 +147,8 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
           <div>
             <h4 className="font-semibold">Reseñas</h4>
             <p className="text-sm text-muted-foreground">
-              Si las enciendes, tus clientes califican tus productos con estrellas desde la tienda y a quien te compra le
-              llega un correo para opinar. Tú apruebas cada reseña antes de que salga.
+              Si las enciendes, tus clientes califican tus productos con estrellas desde la tienda, y a quien te compra le
+              llega un correo para opinar de lo que compró y de cómo lo atendiste. Tú apruebas cada una antes de que salga.
             </p>
           </div>
           {toggle}
@@ -131,13 +157,26 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
     );
   }
 
-  const { stats } = data;
-  const summary = stats.approved > 0 && stats.avg != null
-    ? `${stats.approved} ${stats.approved === 1 ? "publicada" : "publicadas"}, promedio ${fmtAvg(stats.avg)} de 5`
-    : "Salen en la página de cada producto cuando las apruebas";
-  const list = data.items.filter((r) => r.status === tab);
+  const ps = data.stats;
+  const ss = data.store_stats;
+  const parts = [
+    ps.approved > 0 && ps.avg != null ? `Productos: ${ps.approved} ${ps.approved === 1 ? "publicada" : "publicadas"}, promedio ${fmtAvg(ps.avg)}` : "",
+    ss.approved > 0 && ss.avg != null ? `Tienda: ${ss.approved} ${ss.approved === 1 ? "opinión" : "opiniones"}, promedio ${fmtAvg(ss.avg)}` : "",
+  ].filter(Boolean);
+  const pending = ps.pending + ss.pending;
+  const summary = parts.length ? parts.join(". ") : "Salen en tu tienda cuando las apruebas";
+
+  const items: Item[] = [
+    ...data.items.map((x) => ({ ...x, kind: "product" as const })),
+    ...data.store_items.map((x) => ({ ...x, kind: "store" as const })),
+  ].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  const list = items.filter((r) => r.status === tab);
   const shown = all ? list : list.slice(0, SHOW);
   const current = TABS.find((t) => t.id === tab)!;
+  const count = (s: ReviewStatus) => ps[s] + ss[s];
+  const homeNote = ss.approved >= HOME_MIN
+    ? `Ahora sale tu promedio (${fmtAvg(ss.avg ?? 0)} de 5 con ${ss.approved} opiniones) y las 3 más recientes con 4 o 5 estrellas y comentario, antes del pie de página.`
+    : `Sale tu promedio y las 3 más recientes con 4 o 5 estrellas y comentario, antes del pie de página, cuando tengas ${HOME_MIN} opiniones de la tienda aprobadas (llevas ${ss.approved}).`;
 
   return (
     <Card ref={ref} className="scroll-mt-4">
@@ -146,7 +185,7 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
           <div>
             <h4 className="font-semibold">Reseñas</h4>
             <p className="text-sm text-muted-foreground">
-              {summary}.{stats.pending > 0 ? ` ${stats.pending} por aprobar.` : ""}
+              {summary}.{pending > 0 ? ` ${pending} por aprobar.` : ""}
             </p>
           </div>
           {toggle}
@@ -158,16 +197,27 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
             <Label htmlFor="reviews-email" className="font-normal leading-snug">
               Pedir reseña por correo a quien compró
               <span className="mt-0.5 block text-xs text-muted-foreground">
-                Le llega 5 días después de que su pedido queda pagado (1 día después si lo marcas como entregado).
+                Le llega 5 días después de que su pedido queda pagado (1 día después si lo marcas como entregado) y pregunta
+                por la tienda y por lo que compró.
                 {data.sent_30d > 0 ? ` En los últimos 30 días salieron ${data.sent_30d}.` : ""}
               </span>
             </Label>
           </div>
         )}
 
+        {data.can_edit && (
+          <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3">
+            <Switch id="reviews-home" checked={data.home} disabled={saving} onCheckedChange={(v) => void save(null, null, v)} className="mt-0.5" />
+            <Label htmlFor="reviews-home" className="font-normal leading-snug">
+              Mostrar opiniones de la tienda en la portada
+              <span className="mt-0.5 block text-xs text-muted-foreground">{homeNote}</span>
+            </Label>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Reseñas">
           {TABS.map((t) => {
-            const n = stats[t.id];
+            const n = count(t.id);
             const on = t.id === tab;
             return (
               <button
@@ -189,21 +239,33 @@ const ReviewsCard = ({ tenantId }: { tenantId: string }) => {
         ) : (
           <ul className="divide-y">
             {shown.map((r) => (
-              <li key={r.id} className="flex gap-3 py-3">
+              <li key={`${r.kind}-${r.id}`} className="flex gap-3 py-3">
                 {r.image
                   ? <img src={r.image} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
                   : <div className="h-12 w-12 shrink-0 rounded-md bg-muted" />}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-muted-foreground">{r.product}</p>
+                  {r.kind === "store" ? (
+                    <p className="truncate text-xs">
+                      <span className="rounded bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700">Sobre la tienda</span>
+                      {r.product && <span className="text-muted-foreground"> · pedido de {r.product}</span>}
+                    </p>
+                  ) : (
+                    <p className="truncate text-xs text-muted-foreground">{r.product}</p>
+                  )}
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <Stars value={r.rating} size={14} />
                     <span className="text-sm font-medium">{r.name}</span>
-                    {r.verified && <span className="text-xs text-green-700">Compró este producto</span>}
+                    {r.kind === "store"
+                      ? <span className="text-xs text-green-700">Compró en tu tienda</span>
+                      : r.verified && <span className="text-xs text-green-700">Compró este producto</span>}
                     <span className="text-xs text-muted-foreground">{timeAgo(r.updated_at)}</span>
                   </div>
                   {r.comment
                     ? <p className="mt-1 whitespace-pre-line text-sm">{r.comment}</p>
                     : <p className="mt-1 text-sm italic text-muted-foreground">Sin comentario</p>}
+                  {r.kind === "store" && r.tags.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">Destacó: {r.tags.map(storeTagLabel).join(" · ")}</p>
+                  )}
                   <p className="mt-1 truncate text-xs text-muted-foreground">{r.email}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {r.status !== "approved" && (

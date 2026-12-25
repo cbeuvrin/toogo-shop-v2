@@ -1,13 +1,17 @@
 // Liga del correo «¿Qué te pareció tu compra?» (?resena=<token>, y si tocó una
-// estrella: &p=<producto>&e=<1-5>): abre una ventana con lo que compró para
-// calificarlo. Esas reseñas llevan «Compró este producto». Usa los colores del
-// diseño de la tienda, así se ve bien en todos.
+// estrella: &p=<producto>&e=<1-5>, o &s=<1-5> la de la tienda): abre una ventana
+// que pregunta primero cómo lo atendió la tienda y luego por lo que compró.
+// Las reseñas llevan «Compró este producto»; la opinión de la tienda solo se
+// puede dar desde aquí. Usa los colores del diseño de la tienda.
 import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getProductDetailTheme } from '@/templates/productDetail/themes';
-import { isToken, loadReviewRequest, submitReview, SUBMIT_TEXT, type ReviewRequest, type SubmitResult } from '@/lib/reviews';
+import {
+  STORE_TAGS, isToken, loadReviewRequest, submitReview, submitStoreReview, SUBMIT_TEXT,
+  type ReviewRequest, type StoreTag, type SubmitResult,
+} from '@/lib/reviews';
 import { RATING_WORD, StarPicker } from './ProductReviews';
 
 // Una vez por liga (React en desarrollo corre los efectos dos veces).
@@ -20,6 +24,12 @@ interface Draft {
   sent: boolean;
 }
 
+interface ShopDraft extends Draft {
+  tags: StoreTag[];
+}
+
+const NO_SHOP: ShopDraft = { rating: 0, comment: '', tags: [], sent: false };
+
 export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | null; templateId?: string | null }) => {
   const { toast } = useToast();
   const theme = useMemo(() => getProductDetailTheme(templateId), [templateId]);
@@ -28,6 +38,7 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [shop, setShop] = useState<ShopDraft>(NO_SHOP);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<SubmitResult | null>(null);
@@ -40,8 +51,9 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
     handled.add(t);
     const pick = url.searchParams.get('p');
     const stars = Number(url.searchParams.get('e'));
+    const shopStars = Number(url.searchParams.get('s'));
     // Que recargar la página no lo vuelva a abrir.
-    ['resena', 'p', 'e'].forEach((k) => url.searchParams.delete(k));
+    ['resena', 'p', 'e', 's'].forEach((k) => url.searchParams.delete(k));
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
 
     void loadReviewRequest(tenantId, t).then((r) => {
@@ -53,18 +65,19 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
         toast({ title: 'Esta tienda ya no está recibiendo reseñas', description: 'Gracias por tu compra.' });
         return;
       }
-      if (r.items.length === 0) {
-        toast({ title: 'Gracias por tu compra', description: 'Los productos de tu pedido ya no están en la tienda.' });
-        return;
-      }
       const d: Record<string, Draft> = {};
       for (const i of r.items) d[i.product_id] = { rating: i.rating ?? 0, comment: i.comment ?? '', sent: i.rating != null };
       // Tocó una estrella en el correo: esa calificación ya va puesta.
       if (pick && d[pick] && stars >= 1 && stars <= 5) d[pick] = { ...d[pick], rating: Math.round(stars), sent: false };
+      let sh: ShopDraft = r.shop
+        ? { rating: r.shop.rating, comment: r.shop.comment ?? '', tags: r.shop.tags ?? [], sent: true }
+        : NO_SHOP;
+      if (shopStars >= 1 && shopStars <= 5) sh = { ...sh, rating: Math.round(shopStars), sent: false };
       setToken(t);
       setReq(r);
       setName(r.name ?? '');
       setDrafts(d);
+      setShop(sh);
       setOpen(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,8 +86,11 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
   if (!req || !tenantId || !token) return null;
 
   const set = (id: string, p: Partial<Draft>) => setDrafts((d) => ({ ...d, [id]: { ...d[id], ...p, sent: false } }));
+  const setS = (p: Partial<ShopDraft>) => setShop((x) => ({ ...x, ...p, sent: false }));
   const toSend = req.items.filter((i) => drafts[i.product_id]?.rating > 0 && !drafts[i.product_id]?.sent);
-  const ready = name.trim().length > 0 && toSend.length > 0;
+  const shopToSend = shop.rating > 0 && !shop.sent;
+  const total = toSend.length + (shopToSend ? 1 : 0);
+  const ready = name.trim().length > 0 && total > 0;
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +98,11 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
     setSending(true);
     setError(null);
     let bad: SubmitResult | null = null;
+    if (shopToSend) {
+      const r = await submitStoreReview(tenantId, token, { name, rating: shop.rating, tags: shop.tags, comment: shop.comment });
+      if (r === 'ok') setShop((x) => ({ ...x, sent: true }));
+      else bad = r;
+    }
     for (const i of toSend) {
       const d = drafts[i.product_id];
       const r = await submitReview(tenantId, i.product_id, { name, email: '', rating: d.rating, comment: d.comment }, token);
@@ -95,6 +116,7 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
 
   const field = `w-full ${theme.buttonRadius} border ${theme.borderColor} ${theme.surfaceBg} ${theme.textPrimary} px-3 py-2.5 text-sm placeholder:opacity-60 focus:outline-none focus:ring-1 focus:ring-current`;
   const one = req.items.length === 1;
+  const store = req.store || 'la tienda';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -110,10 +132,10 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
           </DialogTitle>
           <DialogDescription className={`mt-2 text-sm ${theme.textSecondary}`}>
             {done
-              ? one ? `Tu reseña saldrá en la tienda cuando ${req.store || 'la tienda'} la revise.`
-                : `Tus reseñas saldrán en la tienda cuando ${req.store || 'la tienda'} las revise.`
-              : one ? 'Califica tu producto con estrellas y, si quieres, cuéntanos cómo te fue.'
-                : 'Califica cada producto con estrellas y, si quieres, cuéntanos cómo te fue. Puedes calificar solo algunos.'}
+              ? `Lo que nos contaste saldrá en la tienda cuando ${store} lo revise.`
+              : req.items.length === 0 ? `Cuéntanos cómo te atendió ${store}.`
+                : one ? 'Cuéntanos cómo te atendieron y califica tu producto. Puedes contestar solo una parte.'
+                  : 'Cuéntanos cómo te atendieron y califica lo que compraste. Puedes contestar solo una parte.'}
           </DialogDescription>
 
           {done ? (
@@ -122,7 +144,43 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
             </button>
           ) : (
             <form onSubmit={send} className="mt-5 space-y-5">
-              <ul className="space-y-4">
+              <div className={`${theme.buttonRadius} border ${theme.borderColor} p-3 sm:p-4`}>
+                <p className="text-sm font-medium">¿Cómo te atendió {store}?</p>
+                <p className={`text-xs ${theme.textSecondary}`}>Entrega, atención y empaque.</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3">
+                  <StarPicker value={shop.rating} onChange={(n) => setS({ rating: n })} size={28} label={`Calificación de ${store}`} />
+                  {shop.rating > 0 && <span className={`text-xs ${theme.textSecondary}`}>{shop.sent ? 'Ya la mandaste' : RATING_WORD[shop.rating]}</span>}
+                </div>
+                {shop.rating > 0 && (
+                  <>
+                    <div role="group" aria-label="Lo que destacas" className="mt-3 flex flex-wrap gap-2">
+                      {STORE_TAGS.map((x) => {
+                        const on = shop.tags.includes(x.id);
+                        return (
+                          <button
+                            key={x.id}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => setS({ tags: on ? shop.tags.filter((y) => y !== x.id) : [...shop.tags, x.id] })}
+                            className={`rounded-full px-3 py-1.5 text-sm ${on ? 'border-2 border-current font-semibold' : `border ${theme.borderColor} ${theme.textSecondary}`}`}
+                          >
+                            {on ? '✓ ' : ''}{x.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <textarea
+                      className={`${field} mt-3 min-h-[72px] resize-y`}
+                      value={shop.comment}
+                      onChange={(e) => setS({ comment: e.target.value })}
+                      maxLength={1000}
+                      placeholder="Cuéntales a otros cómo te atendieron (opcional)"
+                      aria-label={`Comentario sobre ${store}`}
+                    />
+                  </>
+                )}
+              </div>
+              {req.items.length > 0 && <ul className="space-y-4">
                 {req.items.map((i) => {
                   const d = drafts[i.product_id];
                   return (
@@ -152,16 +210,16 @@ export const ReviewFromEmail = ({ tenantId, templateId }: { tenantId?: string | 
                     </li>
                   );
                 })}
-              </ul>
+              </ul>}
               <label className="block space-y-1.5">
                 <span className="text-sm">Tu nombre</span>
                 <input className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Así sale en la reseña" />
               </label>
               {error && <p role="alert" className={`text-sm ${theme.textAccent}`}>{SUBMIT_TEXT[error]}</p>}
               <button type="submit" disabled={!ready || sending} className={`${theme.buttonPrimary} w-full px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50`}>
-                {sending ? 'Mandando…' : toSend.length > 1 ? `Mandar mis ${toSend.length} reseñas` : 'Mandar mi reseña'}
+                {sending ? 'Mandando…' : total > 1 ? `Mandar mis ${total} calificaciones` : 'Mandar mi calificación'}
               </button>
-              <p className={`text-xs ${theme.textSecondary}`}>Tu reseña sale con tu nombre, nunca con tu correo, cuando la tienda la revisa.</p>
+              <p className={`text-xs ${theme.textSecondary}`}>Sale con tu nombre, nunca con tu correo, cuando la tienda lo revisa.</p>
             </form>
           )}
         </div>

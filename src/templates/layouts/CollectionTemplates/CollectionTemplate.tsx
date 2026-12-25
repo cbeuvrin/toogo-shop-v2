@@ -370,6 +370,9 @@ export const CollectionTemplate = (props: CollectionTemplateProps) => {
           </section>)}
       </main>
 
+      {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+      {!isCatalog && props.beforeFooter}
+
       {edit('section_bg', 'footer',
         <footer className="collection-footer" style={{ backgroundColor: footerBg, color: footerColors.text, borderColor: footerColors.border }}>
           <div className="collection-content-width collection-footer-grid">

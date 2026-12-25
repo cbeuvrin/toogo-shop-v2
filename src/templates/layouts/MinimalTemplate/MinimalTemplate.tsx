@@ -478,6 +478,9 @@ export const MinimalTemplate = (props: any) => {
                 );
             })()}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Footer */}
             <footer className="border-t border-gray-100 py-20 px-6" style={{ backgroundColor: props.sectionBg?.footer || footerBgColor }}>
                 <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">

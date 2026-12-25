@@ -52,6 +52,16 @@ const hero = {
   sectionBg: c.heroBg ? { hero: c.heroBg } : {},
 };
 const banners = [0, 1].map((i) => ({ id: `banner-${i}`, sort: i, imageUrl: asset + 'bazar-hero.webp', image: asset + 'bazar-hero.webp', position: 'center center' }));
+// Opiniones de la tienda (antes del pie): se revisa que salgan y se lean.
+const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+const storeReviewsPreview = {
+  enabled: true, count: 37, avg: 4.8, tags: { a_tiempo: 31, atencion: 28, empaque: 24 },
+  top: [
+    { id: 'o1', name: 'Mariana G.', rating: 5, comment: 'Me llegó en dos días y súper bien empacado. Ya pedí otro color.', product: 'Suéter', image: asset + pictures[1], created_at: day(3) },
+    { id: 'o2', name: 'Luis R.', rating: 5, comment: 'Me contestaron por WhatsApp en minutos y me ayudaron con la talla.', product: 'Jeans', image: asset + pictures[2], created_at: day(8) },
+    { id: 'o3', name: 'Sofía P.', rating: 4, comment: 'Igual a la foto. Tardó un día más, pero me avisaron a tiempo.', product: 'Chaqueta', image: asset + pictures[0], created_at: day(12) },
+  ],
+};
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -60,6 +70,7 @@ createRoot(document.getElementById('root')!).render(
         effectiveSettings={settings} storeData={{ settings, tenant: { name: storeName } }}
         products={products} categories={categories} banners={banners} hero={hero} view="home"
         featuredProducts={products.map((p) => p.id)}
+        storeReviewsPreview={storeReviewsPreview}
         contactData={{ email: 'hola@example.test', whatsapp: '', address: '', facebook: '', instagram: '' }}
         onProductClick={() => {}} navigate={() => {}}
       />

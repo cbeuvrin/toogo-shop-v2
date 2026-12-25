@@ -466,6 +466,9 @@ export const CustomTemplate = (props: any) => {
 
       {spec.sections.map(render)}
 
+      {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+      {props.view !== 'catalog' && props.beforeFooter}
+
       <footer className="px-4 py-10" style={{ backgroundColor: footer.bg || theme.navbar, color: footer.text || readableOn(footer.bg || theme.navbar) }}>
         {footer.style === 'completo' ? (
           <div className="container mx-auto grid gap-8 md:grid-cols-3">

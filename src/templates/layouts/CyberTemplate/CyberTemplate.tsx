@@ -488,6 +488,9 @@ export const CyberTemplate = (props: any) => {
                 </section>
             )}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Footer */}
             <footer className="border-t mt-12" style={{ borderColor: footBorderColor, backgroundColor: props.sectionBg?.footer || cyberSurface, color: footTextColor }}>
                 <div className="container mx-auto px-6 py-12">

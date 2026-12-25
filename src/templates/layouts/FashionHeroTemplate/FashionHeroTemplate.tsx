@@ -707,6 +707,9 @@ export const FashionHeroTemplate = (props: any) => {
                 </>
             )}
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* ─── FOOTER ─── */}
             <footer className="pt-16 pb-8" style={{ backgroundColor: props.sectionBg?.footer || footerBgColor, color: footerCol.text }}>
                 <div className="container mx-auto px-6">

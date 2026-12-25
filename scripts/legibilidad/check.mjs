@@ -15,6 +15,8 @@
 // también con palabras largas (caso «largo»: «electrodomésticos», «minimalistas»).
 // En ese caso la tienda se llama «Manantial de las Flores» (sin logo de imagen):
 // el logo de texto no debe encimarse con el menú ni los íconos, ni salirse.
+// Y que las opiniones de la tienda salgan antes del pie de página y se lean
+// (título, promedio y botón) sobre el fondo que les toque, sin salirse.
 // Sale con código 1 si algo falla. Necesita Google Chrome (CHROME_PATH para otra ruta).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +40,13 @@ const MIN_LISO = 3;
 // En el caso «largo» la tienda también lleva un nombre largo, para revisar el logo de texto.
 const NOMBRE_LARGO = 'Manantial de las Flores';
 const MIN_FOTO = 7;
+// Texto chico de las opiniones (promedio y botón): contraste normal de lectura.
+const MIN_CHICO = 4.5;
+const OPINIONES = [
+  { sel: '[data-store-reviews-title]', min: MIN_LISO, que: 'el título' },
+  { sel: '[data-store-reviews-sub]', min: MIN_CHICO, que: 'el promedio' },
+  { sel: '[data-store-reviews-more]', min: MIN_CHICO, que: 'el botón' },
+];
 
 const lum = ([r, g, b]) => {
   const ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -63,14 +72,14 @@ function marcarTitulo() {
   return false;
 }
 
-function medir() {
+function medir(sel = '[data-legibilidad-titulo]') {
   const rgb = (s) => {
     const m = String(s).match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
     const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
     return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 };
   };
-  const titulo = document.querySelector('[data-legibilidad-titulo]');
+  const titulo = document.querySelector(sel);
   if (!titulo) return { sinTitulo: true };
   const range = document.createRange();
   range.selectNodeContents(titulo);
@@ -173,7 +182,18 @@ async function revisar(t, caso, p) {
     const logo = tienda ? await page.evaluate(medirLogo, NOMBRE_LARGO) : null;
     await page.evaluate(marcarTitulo);
     await new Promise((r) => setTimeout(r, 900));
-    return { r: await page.evaluate(medir), logo, errores };
+    const r = await page.evaluate(medir);
+    // Opiniones de la tienda: cada texto se mide ya en pantalla.
+    let opiniones = null;
+    if (await page.evaluate(() => !!document.querySelector('[data-store-reviews]'))) {
+      opiniones = [];
+      for (const o of OPINIONES) {
+        await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), o.sel);
+        await new Promise((res) => setTimeout(res, 150));
+        opiniones.push({ ...o, m: await page.evaluate(medir, o.sel) });
+      }
+    }
+    return { r, logo, opiniones, errores };
   } finally {
     await page.close();
   }
@@ -196,9 +216,16 @@ try {
     if (!DECLARACIONES.includes(t.heroText)) fallas.push(`${t.id}: falta declarar heroText ('sobre_foto', 'fondo_liso' o 'sin_titulo') en el catálogo`);
     let visto = null;
     for (const tarea of tareas.filter((x) => x.t === t)) {
-      const { r, logo, errores } = resultados.get(tarea);
+      const { r, logo, opiniones, errores } = resultados.get(tarea);
       const donde = `${t.id} · ${tarea.caso} · ${tarea.p.nombre}`;
       if (errores.length) { fallas.push(`${donde}: error en la página: ${errores[0]}`); continue; }
+      if (!opiniones) fallas.push(`${donde}: no salen las opiniones de la tienda antes del pie (falta {!isCatalog && props.beforeFooter})`);
+      for (const o of opiniones || []) {
+        if (o.m.sinTitulo) { fallas.push(`${donde}: en las opiniones de la tienda no encontré ${o.que}`); continue; }
+        if (o.m.seSale > 2) fallas.push(`${donde}: en las opiniones de la tienda ${o.que} se sale ${o.m.seSale} px`);
+        const mala = o.m.muestras.find((m) => m.color && !m.fondo.foto && contrast(m.color, m.fondo.color) < o.min);
+        if (mala) fallas.push(`${donde}: en las opiniones de la tienda ${o.que} no se lee (rgb(${mala.color}) sobre rgb(${mala.fondo.color}))`);
+      }
       if (logo?.choques) fallas.push(`${donde}: el logo «${NOMBRE_LARGO}» se encima con ${logo.choques} ícono(s) del encabezado`);
       if (logo?.fuera > 2) fallas.push(`${donde}: el logo «${NOMBRE_LARGO}» se sale ${logo.fuera} px de la pantalla`);
       if (r.sinTitulo) {
@@ -231,4 +258,4 @@ if (fallas.length) {
   for (const f of fallas) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`\nListo: el título se lee y cabe en los ${disenos.length} diseños, en ${CASOS.length} casos (colores y palabras largas) y en computadora y celular; el logo con un nombre largo no se encima con los íconos.`);
+console.log(`\nListo: el título se lee y cabe en los ${disenos.length} diseños, en ${CASOS.length} casos (colores y palabras largas) y en computadora y celular; el logo con un nombre largo no se encima con los íconos; las opiniones de la tienda salen y se leen.`);

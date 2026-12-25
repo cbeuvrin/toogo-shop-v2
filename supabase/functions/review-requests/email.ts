@@ -1,7 +1,8 @@
 // Correo «¿Qué te pareció tu compra?» al comprador, a nombre de la tienda (lo
 // usa review-requests). Sin la marca de Toogo arriba: el comprador conoce la
-// tienda, no a Toogo. Cada producto lleva cinco estrellas: cada una abre la
-// tienda con esa calificación ya puesta.
+// tienda, no a Toogo. Pregunta primero cómo lo atendió la tienda y luego por
+// cada producto (si queda alguno por calificar). Cada estrella abre la tienda
+// con esa calificación ya puesta.
 
 export interface ReviewItem {
   product_id: string;
@@ -29,6 +30,9 @@ export const firstName = (name: string | null) => (name ?? '').trim().split(/\s+
 export const starUrl = (reviewUrl: string, productId: string, stars: number) =>
   `${reviewUrl}&p=${encodeURIComponent(productId)}&e=${stars}`;
 
+/** La liga de una estrella de la tienda. */
+export const shopStarUrl = (reviewUrl: string, stars: number) => `${reviewUrl}&s=${stars}`;
+
 const MAX_ROWS = 6;
 const STAR = '#f5a524';
 
@@ -38,11 +42,21 @@ export function reviewEmail(d: ReviewEmailData): { subject: string; html: string
   const hi = firstName(d.name);
   const p = 'margin: 0 0 18px; color: #374151; font-size: 16px; line-height: 1.6;';
   const one = d.items.length === 1;
-  const intro = one
-    ? `Gracias por comprar en <strong>${store}</strong>. ¿Cómo te fue con tu producto? Toca las estrellas para calificarlo:`
-    : `Gracias por comprar en <strong>${store}</strong>. ¿Cómo te fue con tus productos? Toca las estrellas para calificar cada uno:`;
-  const stars = (pid: string) => [1, 2, 3, 4, 5].map((n) =>
-    `<a href="${esc(starUrl(d.reviewUrl, pid, n))}" title="${n} ${n === 1 ? 'estrella' : 'estrellas'}" style="color: ${STAR}; font-size: 28px; line-height: 1; text-decoration: none; padding: 0 2px;">&#9733;</a>`).join('');
+  const none = d.items.length === 0;
+  const intro = none
+    ? `Gracias por comprar en <strong>${store}</strong>. Toca las estrellas para calificar:`
+    : `Gracias por comprar en <strong>${store}</strong>. Son dos preguntas rápidas; toca las estrellas:`;
+  const starLinks = (url: (n: number) => string, size: number) => [1, 2, 3, 4, 5].map((n) =>
+    `<a href="${esc(url(n))}" title="${n} ${n === 1 ? 'estrella' : 'estrellas'}" style="color: ${STAR}; font-size: ${size}px; line-height: 1; text-decoration: none; padding: 0 2px;">&#9733;</a>`).join('');
+  const stars = (pid: string) => starLinks((n) => starUrl(d.reviewUrl, pid, n), 28);
+  const shopBox = `
+              <div style="background-color: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; margin: 0 0 24px;">
+                <p style="margin: 0 0 8px; color: #111827; font-size: 16px; font-weight: 600;">${none ? '' : '1. '}¿Cómo te atendió ${store}?</p>
+                <div style="white-space: nowrap;">${starLinks((n) => shopStarUrl(d.reviewUrl, n), 30)}</div>
+                <p style="margin: 8px 0 0; color: #6b7280; font-size: 13px;">Entrega, atención y empaque.</p>
+              </div>`;
+  const itemsTitle = none ? '' : `
+              <p style="margin: 0 0 4px; color: #111827; font-size: 16px; font-weight: 600;">2. ${one ? '¿Y tu producto?' : '¿Y tus productos?'}</p>`;
   const rows = d.items.slice(0, MAX_ROWS).map((i) => `
                 <tr>
                   <td width="64" style="padding: 14px 14px 14px 0; border-bottom: 1px solid #f1f5f9; vertical-align: middle;">
@@ -83,9 +97,9 @@ export function reviewEmail(d: ReviewEmailData): { subject: string; html: string
             <td style="padding: 32px;">
               <h1 style="margin: 0 0 20px; color: #111827; font-size: 24px; font-weight: 700; line-height: 1.3;">¿Qué te pareció tu compra?</h1>
               <p style="${p}">${hi ? `Hola ${esc(hi)}:` : 'Hola:'}</p>
-              <p style="${p}">${intro}</p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 0 8px;">${rows}
-              </table>
+              <p style="${p}">${intro}</p>${shopBox}${itemsTitle}
+              ${none ? '' : `<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 0 8px;">${rows}
+              </table>`}
               ${more}
               <div style="height: 16px;"></div>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
@@ -95,7 +109,7 @@ export function reviewEmail(d: ReviewEmailData): { subject: string; html: string
                   </td>
                 </tr>
               </table>
-              <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.6;">Tu reseña sale en la tienda con tu nombre (nunca con tu correo) cuando ${store} la revisa. Si todavía no te llega tu pedido, puedes calificar después con esta misma liga.</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.6;">Lo que nos cuentes sale en la tienda con tu nombre (nunca con tu correo) cuando ${store} lo revisa. Si todavía no te llega tu pedido, puedes calificar después con esta misma liga.</p>
             </td>
           </tr>
           <tr>

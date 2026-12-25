@@ -468,6 +468,9 @@ export const TrendyFashionTemplate = (props: any) => {
             </div>
             </section>
 
+            {/* Antes del pie, en la portada: las opiniones de la tienda (si las hay). */}
+            {!isCatalog && props.beforeFooter}
+
             {/* Footer */}
             <footer className="pt-16 pb-8" style={{ backgroundColor: props.sectionBg?.footer || footerBgColor, color: footerCol.text }}>
                 <div className="container mx-auto px-6">
