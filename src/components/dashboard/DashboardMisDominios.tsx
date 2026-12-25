@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenantContext } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 import { EmbeddedRenewalDialog } from "./EmbeddedRenewalDialog";
+import { DomainPurchaseDialog } from "./DomainPurchaseDialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePlanRestrictions } from "@/hooks/usePlanRestrictions";
 
 interface DomainRenewal {
   id: string;
@@ -50,19 +53,72 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
   const [renewals, setRenewals] = useState<DomainRenewal[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeRenewal, setActiveRenewal] = useState<DomainRenewal | null>(null);
+  const { plan } = usePlanRestrictions();
+  // El dominio propio es de los planes de pago; en Gratis se invita a subir a Basic.
+  const isPaid = plan === "basic" || plan === "premium" || plan === "pro";
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
 
   /**
-   * Cambia al sub-tab "Mi Plan" Y emite un evento custom que DashboardPlanNew escucha
-   * para abrir directamente el dialog correspondiente (comprar o transferir).
-   * Evita que el usuario tenga que buscar/clickear de nuevo después de cambiar de tab.
+   * Plan de pago: comprar se hace aquí mismo (DomainPurchaseDialog); transferir,
+   * por ahora con soporte. Gratis: invitación a subir a Basic, que lleva a
+   * «Mi plan» con la lista de planes abierta (ahí se elige el dominio).
    */
   const triggerDomainAction = (action: "buy" | "transfer") => {
+    if (!isPaid) { setInviteOpen(true); return; }
+    if (action === "buy") setBuyOpen(true);
+    else setTransferOpen(true);
+  };
+
+  const goUpgrade = () => {
+    setInviteOpen(false);
     onSwitchSubTab?.("mi-plan");
-    // Damos un pequeño delay para que DashboardPlanNew se monte antes del evento.
+    // Un momento para que «Mi plan» se monte antes del aviso.
     setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("openDomainDialog", { detail: { action } }));
+      window.dispatchEvent(new CustomEvent("openDomainDialog", { detail: { action: "upgrade" } }));
     }, 150);
   };
+
+  const domainDialogs = (
+    <>
+      {currentTenantId && (
+        <DomainPurchaseDialog open={buyOpen} onOpenChange={setBuyOpen} tenantId={currentTenantId} onDone={() => { void loadRenewals(); }} />
+      )}
+
+      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Tu propio dominio viene con el plan Basic</DialogTitle>
+            <DialogDescription>
+              Con Basic tu tienda puede tener su propio nombre, como <span className="font-mono">mitienda.com</span>, además de productos ilimitados. Al subir de plan eliges tu dominio en el mismo paso.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setInviteOpen(false)}>Ahora no</Button>
+            <Button onClick={goUpgrade}>Ver el plan Basic</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Transferir tu dominio</DialogTitle>
+            <DialogDescription>
+              Escríbenos a soporte@toogo.store con tu dominio y su código de transferencia (EPP), que te da tu proveedor actual. Nosotros hacemos la transferencia y lo conectamos a tu tienda.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setTransferOpen(false)}>Cerrar</Button>
+            <Button asChild>
+              <a href="mailto:soporte@toogo.store?subject=Quiero%20transferir%20mi%20dominio">Escribir a soporte</a>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 
   const loadRenewals = async () => {
     if (!currentTenantId) return;
@@ -204,6 +260,7 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
             </Button>
           </CardContent>
         </Card>
+        {domainDialogs}
       </div>
     );
   }
@@ -349,6 +406,7 @@ export const DashboardMisDominios = ({ onSwitchSubTab }: DashboardMisDominiosPro
           }}
         />
       )}
+      {domainDialogs}
     </div>
   );
 };

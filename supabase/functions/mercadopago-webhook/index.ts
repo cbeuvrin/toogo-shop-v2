@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 import { MercadoPagoConfig, PreApproval, Payment } from 'npm:mercadopago@2.0.15';
+import { fulfillDomainOrder } from '../_shared/domainOrder.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -680,6 +681,33 @@ serve(async (req) => {
         }
 
         return new Response(JSON.stringify({ received: true, action: 'domain_renewal_processed' }), {
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+          status: 200,
+        });
+      }
+
+      // Compra de solo el dominio («Mis dominios», plan de pago). Normalmente se
+      // registra al momento en domain-purchase; aquí llega si el pago quedó en
+      // revisión y se aprobó después (o como respaldo). Se registra una sola vez.
+      if (payment.metadata?.type === 'domain_purchase') {
+        const orderId = payment.metadata?.order_id;
+        if (orderId && payment.status === 'approved') {
+          const r = await fulfillDomainOrder(supabase, orderId, {
+            id: payment.id,
+            amount: payment.transaction_amount,
+            currency: payment.currency_id,
+            tenantId: payment.metadata?.tenant_id,
+          });
+          console.log('🌐 Domain purchase payment:', { payment_id: payment.id, order_id: orderId, ...r });
+        } else if (orderId && ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(payment.status)) {
+          await supabase
+            .from('platform_orders')
+            .update({ status: 'failed', updated_at: new Date().toISOString() })
+            .eq('id', orderId)
+            .eq('order_type', 'domain')
+            .eq('status', 'pending');
+        }
+        return new Response(JSON.stringify({ received: true, action: 'domain_purchase_processed' }), {
           headers: { 'Content-Type': 'application/json', ...corsHeaders },
           status: 200,
         });

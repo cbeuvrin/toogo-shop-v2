@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Check, Crown, Globe, Shield, X, Calendar, CreditCard, AlertTriangle, Gift } from 'lucide-react';
+import { Check, Crown, Globe, Shield, X, Calendar, CreditCard, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenantContext } from '@/contexts/TenantContext';
@@ -117,14 +117,11 @@ export const DashboardPlanNew = () => {
   // Escuchar evento global para abrir el dialog de compra/transferencia
   // directamente desde otros lugares (ej: DashboardMisDominios).
   useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.action === "buy") {
-        setShowDomainDialog(true);
-      } else if (detail?.action === "transfer") {
-        setShowTransferDialog(true);
-      }
-    };
+    // En Gratis el dominio propio viene con Basic: se abre la lista de planes y
+    // el dominio se elige en el mismo paso (los planes de pago compran el
+    // dominio solo desde «Mis dominios»). Antes se abría la ventana del dominio
+    // sin plan elegido y «Verificar y comprar» no hacía nada.
+    const handler = () => setShowUpgradeDialog(true);
     window.addEventListener("openDomainDialog", handler);
     return () => window.removeEventListener("openDomainDialog", handler);
   }, []);
@@ -164,9 +161,13 @@ export const DashboardPlanNew = () => {
     }
   ];
 
-  // Determine current plan based on tenant plan field
-  const currentPlan = plans.find(p => p.id === plan) || plans[0];
-  const isBasicPlan = plan === 'basic' || plan === 'pro';
+  // Determine current plan based on tenant plan field. Premium (y el viejo
+  // «pro») también son de pago: antes se veían como «Plan Gratuito».
+  const paidPlan = plan === 'premium' || plan === 'pro'
+    ? { ...plans[1], id: plan, name: 'Plan Premium' }
+    : null;
+  const currentPlan = paidPlan || plans.find(p => p.id === plan) || plans[0];
+  const isBasicPlan = plan === 'basic' || plan === 'pro' || plan === 'premium';
   const isProPlan = isBasicPlan; // Alias for Pro plan status
 
   const formatNextBillingDate = (dateString: string) => {
@@ -264,6 +265,7 @@ export const DashboardPlanNew = () => {
   };
 
   const handleDomainSubmit = () => {
+    if (!selectedPlan) { setShowDomainDialog(false); setShowUpgradeDialog(true); return; }
     if (!domainName.trim()) {
       toast({
         title: "Error",
@@ -276,6 +278,7 @@ export const DashboardPlanNew = () => {
   };
 
   const handleTransferSubmit = () => {
+    if (!selectedPlan) { setShowTransferDialog(false); setShowUpgradeDialog(true); return; }
     if (!domainName.trim()) {
       toast({
         title: "Error",
@@ -333,7 +336,7 @@ export const DashboardPlanNew = () => {
                 variant="secondary"
                 className={isBasicPlan ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
               >
-                {isBasicPlan ? 'Basic Activo' : 'Gratuito'}
+                {isBasicPlan ? `${currentPlan.name.replace('Plan ', '')} Activo` : 'Gratuito'}
               </Badge>
             </div>
           </CardHeader>
@@ -421,19 +424,18 @@ export const DashboardPlanNew = () => {
         ) : (
           <Card className="lg:col-span-1">
             <CardHeader>
-              <CardTitle className="text-lg">Dominios</CardTitle>
+              <CardTitle className="text-lg">Tu propio dominio</CardTitle>
               <CardDescription>
-                Compra o transfiere tu dominio personalizado
+                Tu tienda con su propio nombre, como mitienda.com, viene con el plan Basic. Al subir de plan eliges tu dominio en el mismo paso.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
+              <Button className="w-full" onClick={() => setShowUpgradeDialog(true)}>
+                <Globe className="w-4 h-4 mr-2" />
+                Subir a Basic con mi dominio
+              </Button>
+              {/* Ventanas del dominio: se abren al subir de plan (después de elegirlo). */}
               <Dialog open={showDomainDialog} onOpenChange={setShowDomainDialog}>
-                <DialogTrigger asChild>
-                  <Button className="w-full">
-                    <Globe className="w-4 h-4 mr-2" />
-                    Comprar Dominio
-                  </Button>
-                </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Comprar Dominio Personalizado</DialogTitle>
@@ -467,12 +469,6 @@ export const DashboardPlanNew = () => {
               </Dialog>
 
               <Dialog open={showTransferDialog} onOpenChange={setShowTransferDialog}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="w-full">
-                    <Gift className="w-4 h-4 mr-2" />
-                    Transferir Dominio
-                  </Button>
-                </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Transferir Dominio Existente</DialogTitle>
@@ -561,7 +557,7 @@ export const DashboardPlanNew = () => {
                   onClick={() => setShowCancelModal(true)}
                 >
                   <AlertTriangle className="w-4 h-4 mr-2" />
-                  Cancelar Plan Basic
+                  Cancelar {currentPlan.name}
                 </Button>
               </div>
             )}

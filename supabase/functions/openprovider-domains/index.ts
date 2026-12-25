@@ -208,6 +208,23 @@ async function openproviderRequest(command: string, params: Record<string, any> 
   return parsed;
 }
 
+/** ¿Quién llama puede registrar dominios? Funciones internas o el superadmin. */
+async function callerCanRegister(req: Request): Promise<boolean> {
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!token) return false;
+  if (supabaseServiceRoleKey && token === supabaseServiceRoleKey) return true;
+  try {
+    const { data } = await supabase.auth.getUser(token);
+    const uid = data?.user?.id;
+    if (!uid) return false;
+    const { data: role } = await supabase
+      .from('user_roles').select('role').eq('user_id', uid).eq('role', 'superadmin').maybeSingle();
+    return !!role;
+  } catch {
+    return false;
+  }
+}
+
 // Main server
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -246,10 +263,16 @@ serve(async (req) => {
         return await handleCheckAvailability(requestData);
         
       case 'purchase':
-        return await handlePurchaseDomain(requestData);
-        
       case 'transfer':
-        return await handleTransferDomain(requestData);
+        // Registrar o transferir cuesta dinero real en la cuenta de Toogo: solo
+        // las funciones internas (llave del servidor, después de cobrar) y el
+        // superadmin desde /admin. Antes cualquiera podía pedirlo.
+        if (!(await callerCanRegister(req))) {
+          return json({ status: 'error', code: 'FORBIDDEN', message: 'No autorizado' }, 403);
+        }
+        return action === 'purchase'
+          ? await handlePurchaseDomain(requestData)
+          : await handleTransferDomain(requestData);
         
       default:
         return json({ 
