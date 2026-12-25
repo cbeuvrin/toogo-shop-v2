@@ -161,6 +161,27 @@ export async function loadStoreReviews(tenantId: string | null | undefined): Pro
   };
 }
 
+/** Lo que ve el editor visual: la sección real y si el vendedor la tiene encendida. */
+export interface EditorStoreReviews {
+  tenantId: string;
+  data: StoreReviewsData;
+  /** Reseñas y sección de la portada encendidas. */
+  on: boolean;
+  /** Opiniones de la tienda aprobadas (salen en la tienda desde 3). */
+  approved: number;
+}
+
+/** Para el editor: siempre pregunta de nuevo (el vendedor acaba de encenderlas). */
+export async function loadStoreReviewsEditor(tenantId: string): Promise<EditorStoreReviews> {
+  storeOff.delete(tenantId);
+  const [data, overview] = await Promise.all([loadStoreReviews(tenantId), loadReviews(tenantId)]);
+  return {
+    tenantId, data,
+    on: overview ? overview.enabled && overview.home : data.enabled,
+    approved: overview ? overview.store_stats.approved : data.count,
+  };
+}
+
 /** «Ver las N opiniones»: todas las aprobadas (las 100 más recientes). */
 export async function loadStoreReviewsList(tenantId: string): Promise<StoreOpinion[] | null> {
   const { data, error } = await rpc.rpc('store_reviews_list', { p_tenant_id: tenantId });
@@ -257,6 +278,7 @@ export async function loadReviews(tenantId: string): Promise<ReviewsOverview | n
 export async function saveReviewSettings(tenantId: string, enabled: boolean | null, email: boolean | null, home: boolean | null = null): Promise<ReviewsOverview> {
   const { data, error } = await rpc.rpc('reviews_settings_save', { _tenant_id: tenantId, _enabled: enabled, _email: email, _home: home });
   if (error) throw new Error(error.message);
+  storeOff.delete(tenantId);
   window.dispatchEvent(new CustomEvent('toogo:data-updated'));
   return withStore(data as ReviewsOverview);
 }
@@ -270,6 +292,9 @@ export async function moderateReview(id: string, action: 'approve' | 'hide' | 'd
 export async function moderateStoreReview(id: string, action: 'approve' | 'hide' | 'delete'): Promise<boolean> {
   const { data, error } = await rpc.rpc('store_review_moderate', { _id: id, _action: action });
   if (error) throw new Error(error.message);
+  // Aprobar la tercera hace que la sección salga (también en el editor visual).
+  storeOff.clear();
+  window.dispatchEvent(new CustomEvent('toogo:store-reviews-updated'));
   return !!data;
 }
 

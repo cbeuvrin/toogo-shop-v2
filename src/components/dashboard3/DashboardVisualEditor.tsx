@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState, useEffect } from "react";
 import { StorePreview } from "./StorePreview";
+import { useStoreReviewsEditor } from "@/hooks/useStoreReviewsEditor";
 import { EditableElement } from "./EditableElement";
 import { LogoEditModal } from "./EditModals/LogoEditModal";
 import { BannersEditModal } from "./EditModals/BannersEditModal";
@@ -253,6 +254,8 @@ export const DashboardVisualEditor = () => {
     currentTenantId: tenantId,
     isLoading: tenantLoading
   } = useTenantContext();
+  // Opiniones de la tienda en la vista previa (salen en cuanto se encienden).
+  const storeReviews = useStoreReviewsEditor(tenantId);
   const [editorData, setEditorData] = useState<EditorData>({
     banners: [],
     products: [],
@@ -1123,6 +1126,7 @@ export const DashboardVisualEditor = () => {
               featuredProducts={editorData.featuredProducts}
               featuredProducts2={editorData.featuredProducts2}
               testimonials={editorData.testimonials}
+              storeReviews={storeReviews}
             />
           </div>
           </div>

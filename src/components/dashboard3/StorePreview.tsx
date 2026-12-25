@@ -31,6 +31,8 @@ import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { heroFontFamily } from "@/lib/heroFonts";
 import { getHeroShapeRadius as sharedHeroShapeRadius } from "@/lib/heroShapes";
 import { CollectionTemplate, type CollectionVariant } from "@/templates/layouts/CollectionTemplates/CollectionTemplate";
+import { StoreReviewsHome } from "@/components/reviews/StoreReviews";
+import type { EditorStoreReviews } from "@/lib/reviews";
 
 // Hero font tokens resolve via the shared picker (see src/lib/heroFonts.ts)
 // so the editor preview and the live store always render the same family.
@@ -77,6 +79,8 @@ interface StorePreviewProps {
   featuredProducts?: string[];
   featuredProducts2?: string[];
   testimonials?: any;
+  /** Opiniones de la tienda (useStoreReviewsEditor); null mientras cargan. */
+  storeReviews?: EditorStoreReviews | null;
 }
 
 export const StorePreview = ({
@@ -101,9 +105,18 @@ export const StorePreview = ({
   welcomeMessage,
   featuredProducts,
   featuredProducts2,
-  testimonials
+  testimonials,
+  storeReviews = null
 }: StorePreviewProps) => {
   const { settings } = useTenantSettings();
+  // Opiniones de la tienda antes del pie, en todos los diseños, como en la tienda.
+  const reviewsSlot = (
+    <StoreReviewsHome
+      editor={storeReviews}
+      tenantId={storeReviews?.tenantId}
+      templateId={propTemplateId || settings?.template_id || 'default'}
+    />
+  );
   // Resolve per-device visibility (enabled / enabledTablet / enabledMobile) against
   // the editor's device tab, so every `styles[k].enabled !== false` check below
   // reflects the simulated device. Font size is resolved inside each style helper.
@@ -559,6 +572,9 @@ export const StorePreview = ({
       </div>
       </EditableElement>
 
+      {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+      {reviewsSlot}
+
       {/* Contact Section — background editable via sectionBg.footer */}
       <EditableElement
         type="fondo sección"
@@ -845,6 +861,9 @@ export const StorePreview = ({
         </div>
         </EditableElement>
 
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
+
         {/* Footer — background + headings editable */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
         <footer className="text-white pt-16 pb-8" style={{ backgroundColor: data.hero?.sectionBg?.footer || footColor }}>
@@ -1096,6 +1115,9 @@ export const StorePreview = ({
       </section>
       </EditableElement>
 
+      {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+      {reviewsSlot}
+
       {/* Footer — 3 columns, mirrors the live store; background + headings editable */}
       <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
       <footer className="border-t border-gray-100 py-16 px-6" style={{ backgroundColor: data.hero?.sectionBg?.footer || footColor }}>
@@ -1335,6 +1357,9 @@ export const StorePreview = ({
         </div>
         </section>
         </EditableElement>
+
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
 
         {/* Footer — background + headings editable */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
@@ -1686,6 +1711,9 @@ export const StorePreview = ({
             </section>
           </EditableElement>
         )}
+
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
 
         {/* Footer — mirrors the live store: configurable background + real legal links */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
@@ -2193,6 +2221,9 @@ export const StorePreview = ({
         </div>
         </EditableElement>
 
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
+
         {/* Footer — background editable via sectionBg.footer (falls back to global footer color) */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
         <footer className="text-white pt-16 pb-8" style={{ backgroundColor: data.hero?.sectionBg?.footer || footColor }}>
@@ -2502,6 +2533,9 @@ export const StorePreview = ({
           </div>
           </section>
         </EditableElement>
+
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
 
         {/* Footer — background + headings editable, real categories, no dead links */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
@@ -2844,6 +2878,9 @@ export const StorePreview = ({
 
         {testimonialsPos === 'above_footer' && renderTestimonials()}
 
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
+
         {/* Footer — background + headings editable */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
           <footer className="relative pt-24 pb-10 overflow-hidden" style={{ backgroundColor: data.hero?.sectionBg?.footer || footColor, color: '#fff' }}>
@@ -3065,6 +3102,9 @@ export const StorePreview = ({
           </div>
           </section>
         </EditableElement>
+
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
 
         {/* Footer — background + headings editable */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
@@ -3339,6 +3379,9 @@ export const StorePreview = ({
           </EditableElement>
         )}
 
+        {/* Opiniones de la tienda, antes del pie (como en la tienda) */}
+        {reviewsSlot}
+
         {/* Footer */}
         <EditableElement type="fondo sección" isEditorMode={isEditorMode} onEdit={() => onEditElement('section_bg', 'footer')}>
           <footer className="border-t mt-12" style={{ borderColor: border, backgroundColor: data.hero?.sectionBg?.footer || footColor || surface }}>
@@ -3420,6 +3463,7 @@ export const StorePreview = ({
           eyebrowText={data.hero?.eyebrowText}
           heroStyles={Object.fromEntries(Object.entries(data.hero?.styles || {}).map(([key, value]) => [key, { ...value, fontSize: pickFontSize(value, deviceMode) }]))}
           sectionBg={data.hero?.sectionBg}
+          beforeFooter={reviewsSlot}
           onProductClick={isEditorMode ? undefined : openProductModal}
           renderEditable={(kind, id, node) => (
             <EditableElement

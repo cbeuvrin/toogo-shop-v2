@@ -4,13 +4,15 @@
 // recientes con 4 o 5 estrellas y comentario. «Ver las N opiniones» abre todas.
 // Usa la letra y los colores del diseño (themes.ts) y mira el fondo que tiene
 // detrás: si es oscuro, las letras van claras (y al revés).
+// En el editor visual (prop editor): si el vendedor las encendió pero aún no
+// tiene 3 aprobadas, sale el lugar de la sección con un aviso que solo él ve.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { X } from "lucide-react";
 import { getProductDetailTheme, type ProductDetailTheme } from "@/templates/productDetail/themes";
 import {
   STORE_TAGS, loadStoreReviews, loadStoreReviewsList, reviewDate, storeTagLabel,
-  type StoreOpinion, type StoreReviewsData,
+  type EditorStoreReviews, type StoreOpinion, type StoreReviewsData,
 } from "@/lib/reviews";
 import { Stars } from "./ProductReviews";
 
@@ -62,11 +64,13 @@ function outerTheme(base: ProductDetailTheme, dark: boolean | null): ProductDeta
 
 const plural = (n: number) => (n === 1 ? "1 opinión" : `${n} opiniones`);
 
-export const StoreReviewsHome = ({ tenantId, templateId, preview }: {
+export const StoreReviewsHome = ({ tenantId, templateId, preview, editor }: {
   tenantId?: string | null;
   templateId?: string | null;
   /** Datos de muestra (revisión de legibilidad): no se consulta nada. */
   preview?: StoreReviewsData | null;
+  /** Editor visual: los datos ya vienen cargados (null = todavía cargando). */
+  editor?: EditorStoreReviews | null;
 }) => {
   const ids = useId();
   const ref = useRef<HTMLElement>(null);
@@ -74,24 +78,47 @@ export const StoreReviewsHome = ({ tenantId, templateId, preview }: {
   const [dark, setDark] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const base = useMemo(() => getProductDetailTheme(templateId), [templateId]);
-  const data = preview ?? loaded;
+  const inEditor = editor !== undefined;
+  const data = preview ?? (inEditor ? editor?.data ?? null : loaded);
+  const placeholder = inEditor && !data?.enabled && !!editor?.on;
 
   useEffect(() => {
-    if (preview || !tenantId) return;
+    if (preview || inEditor || !tenantId) return;
     let alive = true;
     void loadStoreReviews(tenantId).then((d) => { if (alive) setLoaded(d); });
     return () => { alive = false; };
-  }, [tenantId, preview]);
+  }, [tenantId, preview, inEditor]);
 
   // Se mide antes de pintar para que no se vea un parpadeo de color.
   useLayoutEffect(() => {
     if (ref.current) setDark(darkBehind(ref.current.parentElement ?? ref.current));
-  }, [data?.enabled, templateId]);
-
-  if (!data?.enabled || data.avg == null) return null;
+  }, [data?.enabled, placeholder, templateId]);
 
   const t = outerTheme(base, dark);
   const radius = cardRadius(base);
+
+  if (placeholder) {
+    const approved = editor?.approved ?? 0;
+    return (
+      <section ref={ref} data-store-reviews data-store-reviews-editor aria-labelledby={`${ids}-t`} className={`${t.fontFamily} py-10 md:py-16`}>
+        <div className="mx-auto max-w-6xl px-4 md:px-6">
+          <p className={`text-xs uppercase tracking-widest ${t.textSecondary}`}>Opiniones de clientes</p>
+          <h2 id={`${ids}-t`} data-store-reviews-title className={`${t.headingFont} ${t.textPrimary} mt-2 text-2xl font-semibold leading-tight md:text-3xl`}>
+            Lo que dicen quienes ya compraron
+          </h2>
+          <div className={`mt-6 border-2 border-dashed ${t.textSecondary} ${radius} px-5 py-8 text-center`} style={{ borderColor: "color-mix(in srgb, currentColor 45%, transparent)" }}>
+            <p className={`text-sm ${t.textPrimary}`}>Aquí van a salir las opiniones de tus clientes.</p>
+            <p data-store-reviews-sub className={`mt-1 text-sm ${t.textSecondary}`}>
+              {approved < 3 ? `En tu tienda se ven cuando tengas 3 aprobadas (llevas ${approved}). ` : ""}Solo tú ves este aviso.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!data?.enabled || data.avg == null) return null;
+
   const tags = STORE_TAGS.map((x) => ({ ...x, n: data.tags[x.id] ?? 0 })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
   const many = data.top.length > 1;
 
