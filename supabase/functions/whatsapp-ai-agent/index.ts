@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import { DESIGN_TOOLS, isDesignTool, executeDesignTool, TEMPLATE_NAMES } from '../_shared/designTools.ts';
 import { optimizeGeneratedImage } from '../_shared/optimizeGeneratedImage.ts';
+import { heroFrameFor, heroPromptSuffix, ratioValue } from '../_shared/heroPhoto.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,12 @@ function convertToolsToAnthropic(openAITools: any[]) {
 
 // Secciones del panel que Toogi puede abrir desde el chat del dashboard
 // (pestañas de Dashboard3 y sub-pestañas de Mi Perfil).
+// El chat del panel manda la imagen que generó Toogi al final de su mensaje
+// como «[Imagen generada: URL]» (ToogiDock). Se lee aquí y se quita antes de
+// dárselo al modelo.
+const GENERATED_MARK = /\[Imagen generada: (https:\/\/[^\s\]]+)\]/;
+const GENERATED_MARK_ALL = /\s*\[Imagen generada: https:\/\/[^\s\]]+\]/g;
+
 const PANEL_SECTIONS = [
   'productos', 'ordenes', 'pagos', 'envios', 'analytics', 'editor-visual', 'compartir', 'mi-perfil',
   'mis-datos', 'usuarios', 'mi-plan', 'mis-dominios', 'cupones', 'whatsapp-bot', 'legal',
@@ -79,7 +86,7 @@ const PANEL_SECTIONS = [
 const WRITE_ACTIONS: Record<string, string[]> = {
   manage_sale: ['set_sale', 'remove_sale'],
   manage_coupons: ['create', 'delete', 'toggle'],
-  manage_banners: ['create', 'update', 'delete'],
+  manage_banners: ['create', 'update', 'delete', 'set_hero_image'],
   manage_categories: ['create', 'update'],
 };
 function panelForTool(name: string, args: any): string | null {
@@ -229,7 +236,7 @@ serve(async (req) => {
   }
 
   try {
-    const { tenantId, message, conversationId, imageUrl, messageId, history, channel } = await req.json();
+    const { tenantId, message, conversationId: rawConversationId, imageUrl, messageId, history, channel } = await req.json();
     // 'dashboard' = chat de Toogi dentro del panel; cualquier otra cosa = WhatsApp.
     const inPanel = channel === 'dashboard';
 
@@ -285,25 +292,24 @@ serve(async (req) => {
         });
       }
 
+      // Toogi trabaja con la llave del servidor: SOLO la tienda que el usuario
+      // tiene abierta y SOLO si es suya (dueño) o es empleado administrador de
+      // ella. Nadie más, tampoco el superadmin de Toogo en tiendas ajenas: así lo
+      // pidió el dueño de Toogo (2026-12-25). No agregar otra entrada.
       const { data: role } = await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', callerUserId)
         .eq('tenant_id', tenantId)
+        .eq('role', 'tenant_admin')
         .maybeSingle();
 
       if (!role) {
         // Empleado administrador de la tienda (tenant_members). Toogi solo hace
         // cosas de productos, pedidos, cupones, banners, imágenes y marca.
         const { data: staffRole } = await supabase.rpc('staff_member_role', { _user_id: callerUserId, _tenant_id: tenantId });
-        const { data: superAdminRole } = staffRole === 'admin' ? { data: true } : await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', callerUserId)
-          .eq('role', 'super_admin')
-          .maybeSingle();
 
-        if (!superAdminRole) {
+        if (staffRole !== 'admin') {
           console.warn(`🚫 Unauthorized access attempt: user ${callerUserId} for tenant ${tenantId}`);
           return new Response(JSON.stringify({ error: 'Forbidden: no access to this tenant' }), {
             status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -318,7 +324,7 @@ serve(async (req) => {
           });
         }
       }
-      console.log(`✅ Authenticated user ${callerUserId} with role ${role?.role || 'super_admin'}`);
+      console.log(`✅ Authenticated user ${callerUserId} with role ${role?.role || 'staff admin'}`);
     }
 
     console.log('🤖 Processing AI request for tenant:', tenantId);
@@ -332,9 +338,24 @@ serve(async (req) => {
 
     if (tenantError) throw tenantError;
 
+    // La conversación de WhatsApp debe ser de ESTA tienda; si no, se ignora
+    // (no se leen ni se marcan mensajes de otra tienda).
+    let conversationId: string | null = null;
+    if (rawConversationId) {
+      const { data: conv } = await supabase
+        .from('whatsapp_conversations')
+        .select('id')
+        .eq('id', rawConversationId)
+        .eq('tenant_id', tenantId)
+        .maybeSingle();
+      if (conv) conversationId = conv.id;
+      else console.warn(`🚫 Conversación ${rawConversationId} no es de la tienda ${tenantId}: se ignora`);
+    }
+
     // Obtener historial de conversación (últimos 10 mensajes)
     let historyContext = '';
     let lastImageUrlFromHistory = '';
+    let lastGeneratedImageUrl = '';
     // Último mensaje de Toogi: en el panel viene en `history`; en WhatsApp, de la base.
     let lastAssistantText = '';
     if (Array.isArray(history)) {
@@ -348,6 +369,14 @@ serve(async (req) => {
           const hit = m?.role === 'user' && typeof m.content === 'string'
             ? m.content.match(/\[Imagen: (https:\/\/[^\s\]]+)\]/) : null;
           if (hit) { lastImageUrlFromHistory = hit[1]; break; }
+        }
+        // Y la última que GENERÓ Toogi (el panel la manda como «[Imagen generada: URL]»):
+        // sin esto, a «ponla en el hero» Toogi ya no sabía cuál imagen era y
+        // llamaba a manage_banners sin imagen.
+        for (const m of [...history].reverse()) {
+          const hit = m?.role === 'assistant' && typeof m.content === 'string'
+            ? m.content.match(GENERATED_MARK) : null;
+          if (hit) { lastGeneratedImageUrl = hit[1]; break; }
         }
       }
     }
@@ -421,6 +450,7 @@ serve(async (req) => {
     } catch (_e) { /* sin avance */ }
 
     const systemPrompt = `Eres el asistente personal con IA del dueño de ${tenant.name}, una tienda online.
+Solo ves y cambias ESTA tienda (${tenant.name}).
 ${storeUrl ? `\n🔗 **URL REAL DE LA TIENDA:** ${storeUrl}\nCuando el vendedor pida el link de su tienda, usa EXACTAMENTE esta URL. NUNCA inventes ni adivines dominios (.com, .mx, etc.) — si no aparece aquí, di que no la tienes.\n` : ''}
 
 Tu trabajo es ayudar al vendedor a gestionar su tienda de forma conversacional. Puedes:
@@ -581,9 +611,11 @@ El sistema detectará esta línea y enviará la imagen real por WhatsApp. Solo e
 2. Usas generate_image con el prompt
 3. Recibes URL de la imagen generada
 4. Le preguntas si le gusta y qué quiere hacer con ella
-5. Si quiere usarla como banner, consulta get_design_state y ofrece sólo las posiciones reales de template.capacidades.bannerSlots; con una posición principal y un pedido claro, úsala directamente
+5. Si quiere usarla como banner, consulta get_design_state y ofrece sólo las posiciones reales de template.capacidades.bannerSlots; con una posición principal y un pedido claro, úsala directamente. Si pide ponerla en la portada o el hero (la foto grande de arriba), usa manage_banners con action set_hero_image y la imageUrl de esa imagen
 6. Si hay varias posiciones y el pedido es ambiguo, pregunta cuál quiere y explica las posiciones de esa plantilla, sin asumir un carrusel de cuatro banners
 7. Con la posición resuelta, usa manage_banners con su sort real y el bannerId existente si ya hay una imagen en esa posición
+8. Si pide una foto nueva para la portada (por ejemplo porque cambió de diseño y no se ve bien), genérala tú con generate_image y purpose "hero", no solo le abras el editor. El sistema la hace a la medida del diseño que la tienda tiene en ese momento (proporción, encuadre y colores), también si lo acabas de cambiar; en el prompt describe solo qué debe salir. Si pidió ponerla en la portada, en el mismo turno ponla con manage_banners action set_hero_image y la imageUrl que te devolvió. Si no dijo qué debe salir, pregúntalo en una frase. Si cambias el diseño y la foto de la portada ya no le queda, ofrécele una nueva a la medida.
+9. Solo di que ya quedó (en la portada, en el banner, en el producto) si la herramienta te devolvió success EN ESTE TURNO. Si no la llamaste o devolvió error, dilo con honestidad y vuelve a intentarlo o pregunta lo que falta.
 
 📷 **SI TE MANDAN LA FOTO DE UN PRODUCTO (la ves en su mensaje):**
 - Mírala y arma tú la ficha: un nombre corto y claro (2 a 5 palabras) y una descripción vendedora de 2 a 4 frases con lo que SE VE (qué es, color, material aparente, estilo, para qué sirve). No inventes marca, medidas, peso, ingredientes ni nada que no se vea con seguridad.
@@ -619,7 +651,7 @@ SENTIMENT: neutral"
 
 ${historyContext ? `\n**Contexto de conversación reciente:**\n${historyContext}\n` : ''}
 ${lastImageUrlFromHistory ? `\n🖼️ **ÚLTIMA IMAGEN DEL HISTORIAL (úsala para asignar a productos):**\n${lastImageUrlFromHistory}\n` : ''}
-${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${activationNote(activation, inPanel)}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
+${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${imageUrl}\n\nPuedes usar esta URL con edit_image, create_product, update_product o manage_banners.` : ''}${lastGeneratedImageUrl ? `\n**ÚLTIMA IMAGEN QUE GENERASTE EN ESTA PLÁTICA (USA ESTA URL si pide ponerla en la portada, de banner o en un producto):**\n${lastGeneratedImageUrl}\nPara la foto grande de la portada (hero): manage_banners con action set_hero_image e imageUrl = esta URL. No la escribas en tu respuesta.` : ''}${activationNote(activation, inPanel)}${inPanel ? PANEL_CONTEXT : ''}${pendingQuestionOf(lastAssistantText) ? pendingNote(pendingQuestionOf(lastAssistantText)) : ''}`;
 
 
     // Definir tools disponibles (formato OpenAI para después convertir)
@@ -886,14 +918,14 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
         type: 'function',
         function: {
           name: 'manage_banners',
-          description: 'Gestiona los banners de la tienda: listar, crear, actualizar o eliminar',
+          description: 'Gestiona los banners (fotos) de la tienda: listar, crear, actualizar, eliminar, o poner la foto grande de la portada (set_hero_image). Para cambiar la foto principal del hero usa set_hero_image con imageUrl: cambia la foto que se ve primero en computadora, tablet y celular y la deja centrada.',
           parameters: {
             type: 'object',
             properties: {
               action: {
                 type: 'string',
-                enum: ['list', 'create', 'update', 'delete'],
-                description: 'Acción a realizar'
+                enum: ['list', 'create', 'update', 'delete', 'set_hero_image'],
+                description: 'Acción a realizar. set_hero_image: pone imageUrl como foto principal de la portada (hero).'
               },
               bannerId: {
                 type: 'string',
@@ -901,7 +933,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
               },
               imageUrl: {
                 type: 'string',
-                description: 'URL de la imagen del banner'
+                description: 'URL https de la imagen (la que te mandó el vendedor o la que generaste con generate_image). Obligatoria en create y set_hero_image.'
               },
               title: {
                 type: 'string',
@@ -932,13 +964,18 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
         type: 'function',
         function: {
           name: 'generate_image',
-          description: 'Genera una imagen NUEVA con IA basada en un prompt. Ideal para banners, promociones, etc.',
+          description: 'Genera una imagen NUEVA con IA basada en un prompt. Ideal para banners, promociones, etc. Para la foto principal de la portada (hero) usa purpose "hero": se hace a la medida del diseño que la tienda tiene en ese momento (proporción, encuadre y colores), también si acabas de cambiar el diseño.',
           parameters: {
             type: 'object',
             properties: {
               prompt: {
                 type: 'string',
-                description: 'Descripción detallada de la imagen a generar. Ej: "Banner promocional de navidad con fondo rojo y texto de descuentos"'
+                description: 'Descripción detallada de la imagen a generar. Ej: "Banner promocional de navidad con fondo rojo y texto de descuentos". Con purpose "hero" describe solo qué debe salir (la proporción y el encuadre los pone el sistema).'
+              },
+              purpose: {
+                type: 'string',
+                enum: ['hero', 'other'],
+                description: '"hero" si es para la foto principal de la portada; "other" para lo demás (producto, promoción, etc.).'
               }
             },
             required: ['prompt']
@@ -1122,6 +1159,16 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
         }
 
         case 'update_product': {
+          const { data: ownProduct } = await supabase
+            .from('products')
+            .select('id')
+            .eq('id', args.productId)
+            .eq('tenant_id', tenantId)
+            .maybeSingle();
+          if (!ownProduct) {
+            result = { success: false, error: 'Ese producto no está en esta tienda. No cambié nada.' };
+            break;
+          }
           const updates: any = {};
           if (args.price !== undefined) updates.price_mxn = args.price;
           if (args.stock !== undefined) updates.stock = args.stock;
@@ -1225,7 +1272,8 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
                 .from('products')
                 .select('price_mxn')
                 .eq('id', args.productId)
-                .single();
+                .eq('tenant_id', tenantId)
+                .maybeSingle();
 
               if (product) {
                 salePrice = Math.round(product.price_mxn * (1 - args.discountPercent / 100));
@@ -1380,28 +1428,62 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
                 };
               }
             }
-          } else if (args.action === 'update') {
-            if (!args.bannerId) {
+          } else if (args.action === 'update' || args.action === 'set_hero_image') {
+            const hero = args.action === 'set_hero_image';
+            const url = typeof args.imageUrl === 'string' ? args.imageUrl.trim() : undefined;
+            if (url !== undefined && !/^https:\/\/\S+$/.test(url)) {
+              result = { success: false, error: 'imageUrl debe ser una URL https de la imagen. No cambié nada.' };
+            } else if (hero && !url) {
+              result = { success: false, error: 'Falta imageUrl: no sé qué imagen poner en la portada. Si es la que generaste, usa su URL. No cambié nada.' };
+            } else if (!hero && !args.bannerId) {
               result = { success: false, error: 'Se requiere bannerId para actualizar' };
+            } else if (!hero && url === undefined && args.sort === undefined) {
+              // Antes respondía success sin cambiar nada y Toogi decía «Listo».
+              result = { success: false, error: 'No mandaste qué cambiar (imageUrl o sort). No cambié nada.' };
             } else {
-              const { data: current } = await supabase
+              const { data: rows } = await supabase
                 .from('visual_editor_data')
-                .select('data')
-                .eq('element_id', args.bannerId)
+                .select('element_id, data, created_at')
                 .eq('tenant_id', tenantId)
-                .single();
-
-              const updatedData: any = { ...(current?.data || {}) };
-              if (args.imageUrl !== undefined) updatedData.imageUrl = args.imageUrl;
-              if (args.sort !== undefined) updatedData.sort = args.sort;
-
-              const { error } = await supabase
-                .from('visual_editor_data')
-                .update({ data: updatedData })
-                .eq('element_id', args.bannerId)
-                .eq('tenant_id', tenantId);
-
-              result = error ? { success: false, error: error.message } : { success: true };
+                .eq('element_type', 'banner');
+              const list = (rows || []).slice().sort((a: any, b: any) =>
+                ((a.data?.sort ?? 0) - (b.data?.sort ?? 0)) || String(a.created_at).localeCompare(String(b.created_at)));
+              // La foto del hero es la que la tienda muestra primero (menor sort).
+              const target = hero ? list[0] : list.find((r: any) => r.element_id === args.bannerId);
+              if (!hero && !target) {
+                result = { success: false, error: `No existe el banner ${args.bannerId}. Usa action list para ver los que hay.` };
+              } else {
+                const bannerId = target?.element_id || 'banner_main';
+                const updatedData: any = { ...(target?.data || { sort: 0 }) };
+                if (url !== undefined && url !== updatedData.imageUrl) {
+                  // Imagen nueva: se ve igual en todos los tamaños de pantalla y
+                  // centrada (el recorte y las fotos por dispositivo eran de la anterior).
+                  updatedData.imageUrl = url;
+                  for (const k of ['image', 'imageUrlTablet', 'imageUrlMobile', 'positionTablet', 'positionMobile', 'demoUrl']) delete updatedData[k];
+                  updatedData.position = 'center center';
+                }
+                if (!hero && args.sort !== undefined) updatedData.sort = args.sort;
+                const write = target
+                  ? supabase.from('visual_editor_data').update({ data: updatedData }).eq('element_id', bannerId).eq('tenant_id', tenantId).eq('element_type', 'banner')
+                  : supabase.from('visual_editor_data').insert({ tenant_id: tenantId, element_type: 'banner', element_id: bannerId, data: updatedData });
+                const { error } = await write;
+                if (error) {
+                  result = { success: false, error: error.message };
+                } else {
+                  // Comprobar que quedó: se lee otra vez lo guardado.
+                  const { data: check } = await supabase
+                    .from('visual_editor_data')
+                    .select('data')
+                    .eq('element_id', bannerId)
+                    .eq('tenant_id', tenantId)
+                    .eq('element_type', 'banner')
+                    .maybeSingle();
+                  const ok = url === undefined || check?.data?.imageUrl === url;
+                  result = ok
+                    ? { success: true, bannerId, ...(hero ? { hero: true, note: 'Ya es la foto principal de la portada, centrada, en computadora, tablet y celular.' } : {}) }
+                    : { success: false, error: 'Guardé pero al revisar la imagen no quedó. Pídele que lo intente de nuevo.' };
+                }
+              }
             }
           } else if (args.action === 'delete') {
             if (!args.bannerId) {
@@ -1411,7 +1493,8 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
                 .from('visual_editor_data')
                 .delete()
                 .eq('element_id', args.bannerId)
-                .eq('tenant_id', tenantId);
+                .eq('tenant_id', tenantId)
+                .eq('element_type', 'banner');
 
               result = error ? { success: false, error: error.message } : { success: true };
             }
@@ -1423,20 +1506,46 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
           console.log('🎨 Generating image with prompt:', args.prompt);
 
           try {
-            // Usar Google Gemini 3 Pro Image directamente
-            const imageResponse = await fetch(
+            // Foto principal: a la medida del diseño que la tienda tiene AHORA
+            // (se lee aquí, así vale también si Toogi lo cambió en este turno).
+            const forHero = args.purpose === 'hero';
+            let heroRatio = '';
+            let heroTemplate = '';
+            let fullPrompt = String(args.prompt || '');
+            if (forHero) {
+              const { data: look } = await supabase
+                .from('tenant_settings')
+                .select('template_id, primary_color, secondary_color, store_background_color')
+                .eq('tenant_id', tenantId)
+                .maybeSingle();
+              heroTemplate = look?.template_id || 'default';
+              heroRatio = heroFrameFor(heroTemplate).ratio;
+              fullPrompt = `${fullPrompt}\n\n${heroPromptSuffix(heroTemplate, {
+                primary: look?.primary_color,
+                secondary: look?.secondary_color,
+                background: look?.store_background_color,
+              })}`;
+              console.log(`🎨 Hero para el diseño ${heroTemplate}: ${heroRatio}`);
+            }
+            const callGemini = (withAspect: boolean) => fetch(
               `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${googleApiKey}`,
               {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  contents: [{ parts: [{ text: args.prompt }] }],
-                  generationConfig: {
-                    responseModalities: ['IMAGE', 'TEXT']
-                  }
+                  contents: [{ parts: [{ text: fullPrompt }] }],
+                  generationConfig: withAspect
+                    ? { responseModalities: ['IMAGE', 'TEXT'], imageConfig: { aspectRatio: heroRatio } }
+                    : { responseModalities: ['IMAGE', 'TEXT'] }
                 })
               }
             );
+            let imageResponse = await callGemini(!!heroRatio);
+            if (!imageResponse.ok && imageResponse.status === 400 && heroRatio) {
+              // Si no acepta la proporción, se pide sin ella y se recorta abajo.
+              console.warn('⚠️ Gemini rechazó imageConfig; reintento sin proporción');
+              imageResponse = await callGemini(false);
+            }
 
             if (!imageResponse.ok) {
               const errorText = await imageResponse.text();
@@ -1457,7 +1566,8 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
                 // (~100 KB). Si no se puede, se sube el PNG como antes.
                 const rawBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
                 const { bytes: imageBytes, mimeType, ext: extension } =
-                  await optimizeGeneratedImage(rawBytes, rawMimeType, 1920);
+                  await optimizeGeneratedImage(rawBytes, rawMimeType, 1920,
+                    forHero ? { trimBands: true, aspect: ratioValue(heroRatio) } : {});
                 const fileName = `generated/${tenantId}/${Date.now()}.${extension}`;
 
                 const { error: uploadError } = await supabase.storage
@@ -1482,7 +1592,9 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
                   result = {
                     success: true,
                     imageUrl: publicUrl,
-                    message: 'Imagen generada exitosamente. Te la envío para que la revises.'
+                    message: forHero
+                      ? `Imagen generada a la medida del diseño ${TEMPLATE_NAMES[heroTemplate] || heroTemplate} (proporción ${heroRatio}). Todavía NO está en la portada: para ponerla usa manage_banners con action set_hero_image y esta imageUrl.`
+                      : 'Imagen generada exitosamente. Te la envío para que la revises.'
                   };
                 }
               } else {
@@ -1691,7 +1803,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
             m && (m.role === 'user' || m.role === 'assistant') &&
             typeof m.content === 'string' && m.content.trim())
           .slice(-12)
-          .map((m: any) => ({ role: m.role, content: m.content }))
+          .map((m: any) => ({ role: m.role, content: m.role === 'assistant' ? m.content.replace(GENERATED_MARK_ALL, '').trim() || '…' : m.content }))
       : [];
     const pendingQ = pendingQuestionOf(lastAssistantText);
     const photo = imageUrl ? await imageBlockFor(imageUrl) : null;
@@ -1710,7 +1822,7 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
     let toolsRun = 0;
     let nudged = false;
     const ranTools: { name: string; args: any }[] = [];
-    const CLAIM_REGEX = /\b(cambi[eé]|actualic[eé]|apliqu[eé]|modifiqu[eé]|puse|agregu[eé]|cre[eé]|elimin[eé]|borr[eé]|activ[eé]|desactiv[eé]|sub[ií] el|baj[eé] el|ya (qued[oó]|est[aá]) (cambiad|actualizad|aplicad|activ|publicad)|ahora (dice|tiene|es|est[aá]))\b/i;
+    const CLAIM_REGEX = /\b(cambi[eé]|actualic[eé]|apliqu[eé]|modifiqu[eé]|puse|agregu[eé]|cre[eé]|elimin[eé]|borr[eé]|activ[eé]|desactiv[eé]|reemplac[eé]|coloqu[eé]|sustitu[ií]|sub[ií] el|baj[eé] el|ya (qued[oó]|est[aá]) (cambiad|actualizad|aplicad|activ|publicad|puest|colocad|en (el|la|tu))|ahora (dice|tiene|es|est[aá]))\b/i;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       console.log(`📤 Calling Claude (round ${round + 1})...`);
@@ -1775,11 +1887,12 @@ ${imageUrl ? `\n🖼️ **IMAGEN ENVIADA EN ESTE MENSAJE (USA ESTA URL):**\n${im
     const sentimentMatch = responseText.match(sentimentRegex);
     if (sentimentMatch) {
       responseText = responseText.replace(sentimentRegex, '').trim();
-      if (messageId) {
+      if (messageId && conversationId) {
         const sentiment = sentimentMatch[1].toLowerCase();
         supabase.from('whatsapp_messages')
           .update({ sentiment })
           .eq('id', messageId)
+          .eq('conversation_id', conversationId)
           .then(({ error }: any) => { if (error) console.error('Error updating sentiment:', error); });
       }
     }

@@ -362,6 +362,9 @@ const Dashboard3 = () => {
         ventas de la portada. */}
     {panelTenantId && toogiAllowed && (
       <ToogiDock
+        // Una plática por tienda: al cambiar de tienda, Toogi empieza con la
+        // suya y nunca usa lo que se habló (o la imagen que generó) en otra.
+        key={panelTenantId}
         tenantId={panelTenantId}
         accent={panelDesign?.accentColor || TOOGO_BLUE}
         floating={!docked}

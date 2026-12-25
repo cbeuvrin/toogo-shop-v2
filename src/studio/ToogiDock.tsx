@@ -198,7 +198,15 @@ const firstNameOf = (meta: Record<string, unknown> | undefined) => {
 
 // Red de seguridad: el agente tiene prohibido el Markdown en el panel, pero si
 // se le escapa, que no se vean asteriscos ni almohadillas.
-const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,3}\s+/gm, '');
+// Texto plano y sin emojis (el chat de Toogi es minimalista aunque el modelo se los ponga).
+const plain = (s: string) => s
+  .replace(/\*\*(.+?)\*\*/g, '$1')
+  .replace(/^#{1,3}\s+/gm, '')
+  .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]\uFE0F?\u200D?/gu, '')
+  .replace(/\p{Emoji_Modifier}/gu, '')
+  .replace(/[ \t]{2,}/g, ' ')
+  .replace(/ +([.,;:!?])/g, '$1')
+  .trim();
 
 // Saludo grande, el mensaje y una tarjeta que abre la cámara o la galería.
 // Bienvenida y pasos: la carita de Toogi a un lado, como sus mensajes del chat.
@@ -583,7 +591,13 @@ export const ToogiDock = ({ tenantId, accent, collapsed, onCollapsedChange: setC
       .filter((m) => !isWelcome(m) && m.content !== WHATSAPP_OPENED)
       .slice(-MAX_HISTORY)
       // La foto va como «[Imagen: URL]»: así Toogi la tiene cuando le contestan el precio.
-      .map((m) => ({ role: m.role, content: m.image && m.role === 'user' ? `${m.content} [Imagen: ${m.image}]` : m.content }));
+      // La que generó Toogi, como «[Imagen generada: URL]»: así sabe cuál poner
+      // cuando le dicen «ponla en el hero» en el siguiente mensaje.
+      .map((m) => ({
+        role: m.role,
+        content: !m.image ? m.content
+          : m.role === 'user' ? `${m.content} [Imagen: ${m.image}]` : `${m.content} [Imagen generada: ${m.image}]`,
+      }));
     setMessages((m) => [...m, { role: 'user', content: text, image }]);
     setBusy(true);
     // Punto de restauración ANTES de que Toogi toque nada. Si al final el

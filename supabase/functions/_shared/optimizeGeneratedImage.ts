@@ -40,16 +40,19 @@ const extFor = (mimeType: string) => (mimeType.includes('jpeg') || mimeType.incl
  * @param opts.trimBands recorta franjas lisas (blancas o negras) arriba/abajo y a
  *   los lados. Gemini a veces entrega el banner "16:9" dentro de un cuadrado con
  *   franjas blancas, y en la tienda se veía una tira de foto en medio del hero.
+ * @param opts.aspect ancho/alto que debe tener la foto (la del diseño de la
+ *   tienda). Si Gemini no la respetó, se recorta al centro hasta tenerla.
  */
 export async function optimizeGeneratedImage(
   bytes: Uint8Array,
   mimeType: string,
   maxDim: number,
-  opts: { trimBands?: boolean } = {},
+  opts: { trimBands?: boolean; aspect?: number } = {},
 ): Promise<OptimizedImage> {
   const original: OptimizedImage = { bytes, mimeType, ext: extFor(mimeType) };
   try {
-    if (!isPng(bytes) || (bytes.length < SKIP_BELOW_BYTES && !opts.trimBands)) return original;
+    const shape = !!opts.trimBands || !!opts.aspect;
+    if (!isPng(bytes) || (bytes.length < SKIP_BELOW_BYTES && !shape)) return original;
 
     const started = performance.now();
     const png = await decodePng(bytes);
@@ -62,6 +65,16 @@ export async function optimizeGeneratedImage(
       if (box) {
         rgb = cropRgb(rgb, width, box);
         console.log(`[optimizeGeneratedImage] Franjas recortadas: ${width}x${height} -> ${box.w}x${box.h}`);
+        width = box.w;
+        height = box.h;
+        trimmed = true;
+      }
+    }
+    if (opts.aspect && opts.aspect > 0) {
+      const box = centerBox(width, height, opts.aspect);
+      if (box) {
+        rgb = cropRgb(rgb, width, box);
+        console.log(`[optimizeGeneratedImage] Proporción ajustada: ${width}x${height} -> ${box.w}x${box.h}`);
         width = box.w;
         height = box.h;
         trimmed = true;
@@ -699,6 +712,18 @@ function findBands(rgb: Uint8Array, w: number, h: number): Box | null {
   if (cutV >= h * 0.04) { top = Math.min(top + 2, bottom - 1); bottom = Math.max(bottom - 2, top + 1); } else { top = 0; bottom = h; }
   if (cutH >= w * 0.04) { left = Math.min(left + 2, right - 1); right = Math.max(right - 2, left + 1); } else { left = 0; right = w; }
   return { x: left, y: top, w: right - left, h: bottom - top };
+}
+
+/** Recorte al centro con la proporción pedida; null si ya la tiene (±3 %). */
+export function centerBox(w: number, h: number, aspect: number): Box | null {
+  const now = w / h;
+  if (Math.abs(now - aspect) / aspect <= 0.03) return null;
+  if (now > aspect) {
+    const cw = Math.max(1, Math.round(h * aspect));
+    return { x: Math.floor((w - cw) / 2), y: 0, w: cw, h };
+  }
+  const ch = Math.max(1, Math.round(w / aspect));
+  return { x: 0, y: Math.floor((h - ch) / 2), w, h: ch };
 }
 
 function cropRgb(rgb: Uint8Array, w: number, box: Box): Uint8Array {
